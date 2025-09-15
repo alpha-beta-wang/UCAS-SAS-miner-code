@@ -1,0 +1,186 @@
+#ifndef SAS_ARM_H
+#define SAS_ARM_H
+
+#include "CAN_receive.h"
+#include "robot_config.h"
+#include "robot_total_mode_task.h"
+#include "arm_math.h"
+#include "detect_task.h"
+#include "main.h"
+#include "pid.h"
+#include "remote_control.h"
+#include "user_lib.h"
+#include "struct_typedef.h"
+#include "referee.h"
+#include "debug_config.h"
+#include "INS_task.h"
+#include <math.h>
+#include "NUC_communicate.h"
+#include "OLED.h"
+#include "bsp_led.h"
+#include "bsp_laser.h"
+#include "cmsis_os.h"
+#include "serial_arm.h"
+#include <stdio.h>
+
+#define M_PI_2 1.57079632679489661923
+#define M_PI 3.14159265358979323846
+
+#define ARM_TASK_INIT_TIME 25000
+#define ARM_TASK_CTRL_TIME 2
+
+#define DM4310_MOTOR_SPD_MAX 2.0f
+#define DM8009_MOTOR_SPD_MAX 0.5f
+#define DM10010_MOTOR_SPD_MAX 0.5f
+
+#define M3508_HINGE_ARM_MOTOR_SPEED_PID_KP 7.0f
+#define M3508_HINGE_ARM_MOTOR_SPEED_PID_KI 0.3f
+#define M3508_HINGE_ARM_MOTOR_SPEED_PID_KD 0.8f
+#define HINGE_VOLT_MAX_OUT 20000.0f
+#define HINGE_VOLT_MAX_IOUT 5000.0f
+
+#define HINGE_MOTOR_SPEED_DEADLINE 40.0f
+#define HINGE_ECD_EDGE 700
+#define HINGE_SET_POS 20
+
+// 机械臂尺寸/mm
+#define ARM_R1 122.0f
+#define ARM_R2 325.0f
+#define ARM_R3 240.0f
+#define ARM_R4 66.0f
+#define ARM_R5 103.25f
+#define ARM_H  17.3f
+
+#define TRANSLATION_DELTA_MAX_RC 0.2f // 在2ms内最大平移改变量(遥控器控制)
+#define ORIENTATION_DELTA_MAX_RC 0.08f // 在2ms内最大朝向角度改变量(遥控器控制)
+#define HINGE_ARM_SPD_MAX_RC 500.0f
+#define TRANSLATION_RC_SEN (TRANSLATION_DELTA_MAX_RC / RC_CH_MAX)
+#define ORIENTATION_RC_SEN (ORIENTATION_DELTA_MAX_RC / RC_CH_MAX)
+#define HINGE_ARM_RC_SEN (HINGE_ARM_SPD_MAX_RC / RC_CH_MAX)
+
+#define TRANSLATION_DELTA_MAX_KEY 0.5f // 在2ms内最大平移改变量(键鼠控制)  待测
+#define ORIENTATION_DELTA_MAX_KEY 0.01f // 在2ms内最大朝向角度改变量(键鼠控制) 待测
+#define PRESS_LONG_TIME 1000   //长时间保持 （放到robot_config.h中与SENTRY保持一致？）
+#define LASER_CTRL_TIME ARM_TASK_CTRL_TIME
+
+#define HINGE_ARM_DELTA_MAX_KEY 500.0f  // 在5ms内最大改变量（键鼠控制） 待测
+
+#define MAP_PARA 1.0 // 暂无用
+#define MOTOR_1_MAX_LIMIT_ANGLE (0.52 * MAP_PARA)
+#define MOTOR_1_MIN_LIMIT_ANGLE (-0.77 * MAP_PARA)
+#define MOTOR_2_MAX_LIMIT_ANGLE (0.06 * MAP_PARA)
+#define MOTOR_2_MIN_LIMIT_ANGLE (-1.8 * MAP_PARA)
+#define MOTOR_3_MAX_LIMIT_ANGLE (2.65 * MAP_PARA)
+#define MOTOR_3_MIN_LIMIT_ANGLE (-2.2 * MAP_PARA)
+#define MOTOR_4_MAX_LIMIT_ANGLE (2.65 * MAP_PARA)
+#define MOTOR_4_MIN_LIMIT_ANGLE (-1.68 * MAP_PARA)
+#define MOTOR_5_MAX_LIMIT_ANGLE (0.96 * MAP_PARA)
+#define MOTOR_5_MIN_LIMIT_ANGLE (-3.85 * MAP_PARA)
+#define MOTOR_6_MAX_LIMIT_ANGLE (3.43 * MAP_PARA)
+#define MOTOR_6_MIN_LIMIT_ANGLE (-0.36 * MAP_PARA)
+
+#define SUCTION_MAX_X 1000.0f
+#define SUCTION_MIN_X -1000.0f
+#define SUCTION_MAX_Y 1000.0f
+#define SUCTION_MIN_Y -1000.0f
+#define SUCTION_MAX_Z 1000.0f
+#define SUCTION_MIN_Z -1000.0f
+
+#define MINE_STO_POS_1 1
+#define MINE_STO_POS_2 2
+#define MINE_STO_MODE_STORE 1
+#define MINE_STO_MODE_FETCH 0
+
+// 机械臂模式
+typedef enum{
+    DIRECTION,
+    ORIENTATION,
+    STORE_TEM,//正在进行放矿动作
+    STORE,
+    FETCH,
+    HINGE,
+    ARM_NULL,
+} arm_mode;
+
+typedef struct {
+    float data[4][4];
+} Matrix4x4;
+
+typedef struct {
+    uint16_t ecd;
+    int16_t nowSpeed;
+    int16_t wantedSpeed;
+    int16_t giveVolt;
+    int16_t revolutions;
+
+    uint8_t zeroCurrentMark;
+    uint8_t isInit;
+
+    pid_type_def spdPID; // 用于控制速度的PID环。输入转速rpm, 输出GM3508电压 int16
+} hingeMotorCtrl_t;
+
+#define limit_angle(input, output, min, max)    \
+    {                                           \
+        if ((input) > (max))                    \
+            {                                   \
+                (output) = (max);               \
+            }                                   \
+        else if ((input) < (min))               \
+            {                                   \
+                (output) = (min);               \
+            }                                   \
+        else                                    \
+            {                                   \
+                (output) = (input);             \
+            }                                   \
+    }
+
+#define limit_position(input, output, min, max, delta)    \
+    {                                                     \
+        if ((input) > (max))                              \
+            {                                             \
+                (output) = (max);                         \
+                (delta) = 0.0;                            \
+            }                                             \
+        else if ((input) < (min))                         \
+            {                                             \
+                (output) = (min);                         \
+                (delta) = 0.0;                            \
+            }                                             \
+        else                                              \
+            {                                             \
+                (output) = (input);                       \
+            }                                             \
+    }
+
+#define rc_deadband_limit(input, output, dealine)        \
+    {                                                    \
+        if ((input) > (dealine) || (input) < -(dealine)) \
+        {                                                \
+            (output) = (input);                          \
+        }                                                \
+        else                                             \
+        {                                                \
+            (output) = 0;                                \
+        }                                                \
+    }
+
+#define deadband_limit(input, output, dealine)          \
+    {                                                      \
+        if ((input) > (dealine) || (input) < -(dealine)) { \
+            (output) = (input);                            \
+        } else {                                           \
+            (output) = 0;                                  \
+        }                                                  \
+    }
+
+
+void arm_task(void const *pvParameters);
+
+Matrix4x4 joint_transform(float theta, float d, float a, float alpha);
+
+Matrix4x4 matrix_mult(Matrix4x4 a, Matrix4x4 b);
+
+Pose fkine(float value[7]);
+
+#endif
