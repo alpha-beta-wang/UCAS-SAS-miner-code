@@ -16,6 +16,9 @@ float Testangle5=0.0;
 float Testangle6=0.0;
 
 struct armMotorCtrl_t {
+    // 电机状态
+    uint8_t state;
+    uint8_t T_Rotor;
     // rads
     fp32 angle;
     fp32 delta_angle;
@@ -156,8 +159,11 @@ static void init_arm_ctrls(void)
 void refresh_motor_angle(void)
 {
     static int8_t rotate = 0;
-    for (uint8_t i = 1; i <= 6; i++)
+    for (uint8_t i = 1; i <= 6; i++) {
         armCtrl[i].angle = (get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1)->para.pos);
+        armCtrl[i].state = get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1)->para.state;
+        armCtrl[i].T_Rotor = get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1)->para.Tcoil;
+    }
     hingeCtrl.ecd = get_motor_measure_point(GIMBAL_ARM_LIFTING_M)->ecd;
     hingeCtrl.nowSpeed = get_motor_measure_point(GIMBAL_ARM_LIFTING_M)->speed_rpm;
     if (hingeCtrl.isInit) {
@@ -170,6 +176,14 @@ void refresh_motor_angle(void)
             else if (hingeCtrl.nowSpeed < 0)
                 hingeCtrl.revolutions++;
         }
+    }
+}
+
+void motor_reenable(void)
+{
+    for (uint8_t i = 1; i <= 6; i++) {
+        if (armCtrl[i].state != 1 && armCtrl[i].T_Rotor < 80) // 电机失能且温度正常
+            CAN_cmd_arm_motor_enable(i);
     }
 }
 
@@ -731,6 +745,7 @@ void arm_task(void const *pvParameters)
         CAN_cmd_betweentwoSTM2(rc_p->rc.ch[0], rc_p->rc.ch[1], rc_p->rc.ch[2], rc_p->rc.ch[3]);
         CAN_cmd_betweentwoSTM3(remoteControl_p->mouse_x, remoteControl_p->mouse_y);
         refresh_motor_angle();
+        motor_reenable(); // 电机失能重新使能
 #ifdef ARM_WITH_NUC
         cal_suction_pos(armCtrl);
 #endif  
