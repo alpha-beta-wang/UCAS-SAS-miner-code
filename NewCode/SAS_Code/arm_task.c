@@ -15,10 +15,11 @@ float Testangle4=0.0;
 float Testangle5=0.0;
 float Testangle6=0.0;
 
+// 机械臂电机控制结构体
 struct armMotorCtrl_t {
     // 电机状态
-    uint8_t state;
-    uint8_t T_Rotor;
+    uint8_t state; // 电机状态码，1为使能，其他错误
+    uint8_t T_Rotor; // DM电机绕组温度
     // rads
     fp32 angle;
     fp32 delta_angle;
@@ -40,9 +41,9 @@ static const uint8_t *robotMode;
 static arm_mode armMode;
 
 static uint8_t controller; // 是1否0使用自定义控制器
-static uint8_t isPumpOn;
+static uint8_t isPumpOn; // 吸盘泵状态
 
-uint8_t chassisOrArm;//用于键鼠信号的底盘与机械臂隔离
+uint8_t chassisOrArm;//用于键鼠信号的底盘与机械臂隔离，1表示键鼠控制机械臂
 // uint8_t whetherKeyChange;//双板通讯的键鼠信号是否改变
 
 // 控制指针
@@ -81,6 +82,14 @@ static fp32 kalmanFilter(KFP_t *kfp, fp32 input)
     return kfp->out;
 }
 
+/**
+ * @brief  判断铰链电机要停止，用于铰链电机初始化
+ * @note   通过检测电机速度在一段时间内是否持续为零来判断电机是否已到达物理限位
+ *         一旦检测到停止，则将铰链状态设置为已初始化(`isInit = 1`)
+ *         并将圈数(`revolutions`)清零，作为后续定位的参考零点
+ * @param  None
+ * @retval None
+ */
 static void whether_hinge_stop(void)
 {
     static uint8_t isSwitch = 0, wait = 0, stop = 0;
@@ -88,7 +97,7 @@ static void whether_hinge_stop(void)
     deadband_limit(hingeCtrl.nowSpeed, nowHingeSpeed, HINGE_MOTOR_SPEED_DEADLINE);
     nowHingeSpeed = fabs(nowHingeSpeed);
     wait++;
-    if (wait > 80) {
+    if (wait > 80) { // 非阻塞式延时启动，防止上电瞬间误判
         if (isSwitch == 0 && nowHingeSpeed > HINGE_MOTOR_SPEED_DEADLINE)
             isSwitch = 1;
         else if (isSwitch == 1 && nowHingeSpeed == 0.0f) {
@@ -98,7 +107,7 @@ static void whether_hinge_stop(void)
             hingeCtrl.revolutions = 0;
             wait = 0;
         }
-        if (nowHingeSpeed < HINGE_MOTOR_SPEED_DEADLINE)
+        if (nowHingeSpeed < HINGE_MOTOR_SPEED_DEADLINE) // 连续停止检测，不关心电机是否运动过，用于若一开始就在限位附近
             stop++;
         else 
             stop = 0;
@@ -112,12 +121,15 @@ static void whether_hinge_stop(void)
     }
 }
 
+/// @brief 铰链电机给定电压计算
 static void calc_give_volt(void)
 {
     PID_calc(&(hingeCtrl.spdPID), hingeCtrl.nowSpeed, hingeCtrl.wantedSpeed);
     hingeCtrl.giveVolt = hingeCtrl.spdPID.out;
 }
 
+/// @brief  发送所有机械臂电机控制命令
+/// @param interval 发送间隔
 static void CAN_cmd_all(uint32_t interval)
 {
     CAN_cmd_arm_motor(1, armCtrl[1].wantedAngle, armCtrl[1].zeroVoltMark ? 0 : DM10010_MOTOR_SPD_MAX);
@@ -130,25 +142,37 @@ static void CAN_cmd_all(uint32_t interval)
     }
 }
 
+/**
+ * @brief  初始化机械臂控制参数
+ * @note   为所有臂电机和铰链电机设置初始状态
+ *         - 将机械臂模式设置为方向控制
+ *         - 启用自定义控制器
+ *         - 初始化6个DM系列臂电机角度并使能
+ *         - 初始化铰链电机的PID控制器并设置初始速度
+ *         - 气泵关闭
+ *         - 向电机发送初始CAN命令
+ * @param  None
+ * @retval None
+ */
 static void init_arm_ctrls(void)
 {
     armMode = DIRECTION;
-    controller = 1;
+    controller = 1; // 启用自定义控制器
     isPumpOn = 0;
     chassisOrArm = 1;//初始化为机械臂
     // whetherKeyChange = 0;
     laser_off();
-    for (uint8_t j = 0; j < 3; j++)
+    for (uint8_t j = 0; j < 3; j++) // 每个电机初始化3次，确保所有电机都使能
         for (uint8_t i = 1; i <= 6; i++) {
             armCtrl[i].angle = 0;
             armCtrl[i].delta_angle = 0;
             armCtrl[i].wantedAngle = 0;
             armCtrl[i].zeroVoltMark = 0;
             CAN_cmd_arm_motor_enable(i);
-            osDelay(100);
+            osDelay(100); // 延时，避免短时内发送大量can报文，减少总线负载和冲突
         }
-    suctionPos.wantedPos = suctionPos.nowPos;
-    hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC;
+    suctionPos.wantedPos = suctionPos.nowPos; // 防止上电突然移动
+    hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC; // 铰链自动上升到最高点
     hingeCtrl.zeroCurrentMark = 0;
     hingeCtrl.isInit = 0;
     PID_init(&(hingeCtrl.spdPID), PID_POSITION, hingePID, HINGE_VOLT_MAX_OUT, HINGE_VOLT_MAX_IOUT);
@@ -156,20 +180,24 @@ static void init_arm_ctrls(void)
     CAN_cmd_all(100);
 }
 
+/// @brief 获取电机反馈数据
 void refresh_motor_angle(void)
 {
     static int8_t rotate = 0;
+    DM_motor_measure_t *dm_motor_feedback; 
     for (uint8_t i = 1; i <= 6; i++) {
-        armCtrl[i].angle = (get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1)->para.pos);
-        armCtrl[i].state = get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1)->para.state;
-        armCtrl[i].T_Rotor = get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1)->para.Tcoil;
+        dm_motor_feedback = get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1);
+        armCtrl[i].angle = dm_motor_feedback->para.pos;
+        armCtrl[i].state = dm_motor_feedback->para.state;
+        armCtrl[i].T_Rotor = dm_motor_feedback->para.Tcoil;
     }
     hingeCtrl.ecd = get_motor_measure_point(GIMBAL_ARM_LIFTING_M)->ecd;
     hingeCtrl.nowSpeed = get_motor_measure_point(GIMBAL_ARM_LIFTING_M)->speed_rpm;
+    // 基于ecd实现圈数计算
     if (hingeCtrl.isInit) {
-        if (rotate == 0 && hingeCtrl.ecd > HINGE_ECD_EDGE)
+        if (rotate == 0 && hingeCtrl.ecd > HINGE_ECD_EDGE) // 若ecd跨过某个“大数”，设置标志
             rotate = 1;
-        else if (rotate && hingeCtrl.ecd < HINGE_ECD_EDGE) {
+        else if (rotate && hingeCtrl.ecd < HINGE_ECD_EDGE) { // 设置的标志位 + ecd变小，说明转过了一圈
             rotate = 0;
             if (hingeCtrl.nowSpeed > 0)
                 hingeCtrl.revolutions--;
@@ -179,6 +207,7 @@ void refresh_motor_angle(void)
     }
 }
 
+/// @brief 机械臂电机重新使能
 void motor_reenable(void)
 {
     for (uint8_t i = 1; i <= 6; i++) {
@@ -409,6 +438,7 @@ void get_storage_keyboard(uint8_t minePOS, uint8_t mineMODE)
     }
 }
 
+/// @brief 获取机械臂控制信号 
 void get_arm_control_sig(void)
 {
     static int16_t left_LR_channel = 0, left_BF_channel = 0, right_BF_channel = 0, right_LR_channel = 0;
@@ -419,7 +449,7 @@ void get_arm_control_sig(void)
     static uint8_t minePOS = 3;//初始化为无效值
     static uint8_t mineMODE = 3;//初始化为无效值
     static uint8_t armCtrlKeyDir[6] = {0};//用于键鼠的方向模式控制
-    static uint8_t armCtrlKeyOri[6] = {0};//用于键鼠的方向模式控制
+    static uint8_t armCtrlKeyOri[6] = {0};//用于键鼠的朝向模式控制
     static uint8_t hingeCtrlKey[2] = {0};//用于键鼠的机械臂铰链控制
     hingeCtrl.zeroCurrentMark = 0;
     if (*robotMode == ROBOT_STATE_POWERLESS || controller != 1) {
@@ -730,12 +760,15 @@ Matrix4x4 joint_transform(float theta, float d, float a, float alpha) {
     return T;
 }
 
+/// @brief  机械臂任务函数
+/// @param pvParameters 
 void arm_task(void const *pvParameters)
 {
-    osDelay(ARM_TASK_INIT_TIME);
-    init_arm_ctrls();
-    robotMode = get_robot_present_mode();
+    osDelay(ARM_TASK_INIT_TIME); // 等待初始化
+    init_arm_ctrls(); 
+    robotMode = get_robot_present_mode(); // 获取机器人模式指针
     rc_p = get_remote_control_point(); // 获取遥控器数据和NUC数据指针
+    // 获取NUC数据指针
     nuc_p_1 = get_arm_serial_down_message_point_1();
     nuc_p_4 =get_arm_serial_down_message_point_4();
     remoteControl_p = get_usart_remote_control_p();
@@ -771,7 +804,7 @@ Testangle6=armCtrl[6].angle;
         CAN_cmd_arm_lifting(hingeCtrl.zeroCurrentMark ? 0 : hingeCtrl.giveVolt);
         if (!hingeCtrl.isInit)
             whether_hinge_stop();
-        osDelay(ARM_TASK_CTRL_TIME);
+        osDelay(ARM_TASK_CTRL_TIME);// 阻塞线程
     }
 }
 #endif

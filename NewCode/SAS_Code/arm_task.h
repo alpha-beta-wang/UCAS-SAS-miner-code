@@ -23,10 +23,10 @@
 #include "serial_arm.h"
 #include <stdio.h>
 
-#define M_PI_2 1.57079632679489661923
-#define M_PI 3.14159265358979323846
+#define M_PI_2 1.57079632679489661923 // pi/2
+#define M_PI 3.14159265358979323846 // pi
 
-#define ARM_TASK_INIT_TIME 25000
+#define ARM_TASK_INIT_TIME 25000 
 #define ARM_TASK_CTRL_TIME 2
 
 #define DM4310_MOTOR_SPD_MAX 2.0f
@@ -91,32 +91,35 @@
 #define MINE_STO_MODE_STORE 1
 #define MINE_STO_MODE_FETCH 0
 
-// 机械臂模式
+/**
+ * @brief 机械臂控制模式enum
+ */
 typedef enum{
-    DIRECTION,
-    ORIENTATION,
-    STORE_TEM,//正在进行放矿动作
-    STORE,
-    FETCH,
-    HINGE,
-    ARM_NULL,
+    DIRECTION,      ///< 方位控制模式，控制末端执行器的位置
+    ORIENTATION,    ///< 朝向控制模式，控制末端执行器的姿态
+    STORE_TEM,      ///< 正在执行放矿动作
+    STORE,          ///< 完成放矿
+    FETCH,          ///< 取矿模式
+    HINGE,          ///< 铰链控制模式
+    ARM_NULL,       ///< 机械臂空闲/无操作模式
 } arm_mode;
 
 typedef struct {
     float data[4][4];
 } Matrix4x4;
 
+// 铰链电机（M3508）控制结构体
 typedef struct {
-    uint16_t ecd;
-    int16_t nowSpeed;
-    int16_t wantedSpeed;
-    int16_t giveVolt;
-    int16_t revolutions;
+    uint16_t ecd;               ///< 电机编码器值
+    int16_t nowSpeed;           ///< 当前转速 (rpm)
+    int16_t wantedSpeed;        ///< 期望转速 (rpm)
+    int16_t giveVolt;           ///< 给定电压
+    int16_t revolutions;        ///< 电机旋转圈数
 
-    uint8_t zeroCurrentMark;
-    uint8_t isInit;
+    uint8_t zeroCurrentMark;    ///< 电流清零标志
+    uint8_t isInit;             ///< 初始化完成标志
 
-    pid_type_def spdPID; // 用于控制速度的PID环。输入转速rpm, 输出GM3508电压 int16
+    pid_type_def spdPID;        ///< 速度环PID控制器。输入转速rpm, 输出GM3508电压 int16
 } hingeMotorCtrl_t;
 
 #define limit_angle(input, output, min, max)    \
@@ -165,6 +168,13 @@ typedef struct {
         }                                                \
     }
 
+/**
+ * @brief          死区限制宏，过滤控制噪声
+ * @param[in]      input: 输入值
+ * @param[out]     output: 输出值
+ * @param[in]      dealine: 死区阈值
+ * @note           如果输入值的绝对值小于死区阈值，则输出为0，否则输出等于输入
+ */
 #define deadband_limit(input, output, dealine)          \
     {                                                      \
         if ((input) > (dealine) || (input) < -(dealine)) { \
