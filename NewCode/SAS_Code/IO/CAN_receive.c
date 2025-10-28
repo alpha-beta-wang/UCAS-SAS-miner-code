@@ -372,6 +372,16 @@
 
 #ifdef MINER
 
+    /**
+     * @brief  通过CAN总线发送板间通信数据帧1
+     * @param  robotMode: 机器人模式
+     * @param  switch_A: 开关A状态
+     * @param  switch_B: 开关B状态
+     * @param  keyboard_value: 键盘键值
+     * @param  chassisOrArm: 底盘或机械臂控制标志
+     * @param  whetherKeyChange: 键盘状态是否改变
+     * @retval None
+     */
     void CAN_cmd_betweentwoSTM1(uint8_t robotMode, uint8_t switch_A, uint8_t switch_B, int16_t keyboard_value, uint8_t chassisOrArm, uint8_t whetherKeyChange)
     {
         uint32_t send_mail_box;
@@ -390,6 +400,14 @@
         HAL_CAN_AddTxMessage(&BETWEEN_TWO_STM_CAN, &can_tx_message, can_send_data, &send_mail_box);
     }
 
+    /**
+     * @brief  通过CAN总线发送板间通信数据帧2
+     * @param  rc_ch1: 遥控器通道1的值
+     * @param  rc_ch2: 遥控器通道2的值
+     * @param  rc_ch3: 遥控器通道3的值
+     * @param  rc_ch4: 遥控器通道4的值
+     * @retval None
+     */
     void CAN_cmd_betweentwoSTM2(int16_t rc_ch1, int16_t rc_ch2, int16_t rc_ch3, int16_t rc_ch4)
     {
         uint32_t send_mail_box;
@@ -408,6 +426,12 @@
         HAL_CAN_AddTxMessage(&BETWEEN_TWO_STM_CAN, &can_tx_message, can_send_data, &send_mail_box);
     }
 
+    /**
+     * @brief  通过CAN总线发送板间通信数据帧3
+     * @param  mouseX: 鼠标X移动值
+     * @param  mouseY: 鼠标Y移动值
+     * @retval None
+     */
     void CAN_cmd_betweentwoSTM3(int16_t mouseX, int16_t mouseY){
         uint32_t send_mail_box;
         can_tx_message.StdId = CAN_G_STM3_CAN_ID;
@@ -500,6 +524,8 @@
         HAL_CAN_AddTxMessage(&GIMBAL_CAMERA_CAN, &can_tx_message, can_send_data, &send_mail_box);  
     }
 
+    /// @brief  机械臂电机使能
+    /// @param motor_id 机械臂电机编号，从根部到末端依次为1~6
     void CAN_cmd_arm_motor_enable(uint16_t motor_id){
         uint32_t send_mail_box;
         can_tx_message.StdId = motor_id + 0x100;//位置速度模式偏移量0x100
@@ -543,6 +569,8 @@
         HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);  
     }
     
+    /// @brief  机械臂铰链电机控制
+    /// @param motor1 铰链电机电压
     void CAN_cmd_arm_lifting(int16_t motor1){
         uint32_t send_mail_box;
         can_tx_message.StdId = CAN_LIFTING_ALL_ID;
@@ -967,6 +995,12 @@ void decode_serial(uint8_t datas[8], NUC_can_cmd_decoded_t* output)
     //output->shoot = edata_p->yawshoot & 0x1;
 }
 
+/**
+ * @brief  编码SerialArm_down_t
+ * @param  input: 浮点数表示的待编码关节数据
+ * @param  data: 编码后的整型数据
+ * @retval None
+ */
 void SerialArm_down_encode(SerialArm_down_t input, SerialArm_down_formated_t data)
 {
 
@@ -979,6 +1013,12 @@ void SerialArm_down_encode(SerialArm_down_t input, SerialArm_down_formated_t dat
     // memcpy(data_formated, &data, sizeof(SerialArm_down_formated_t));
 }
 
+/**
+ * @brief  编码SerialArm_down_t
+ * @param  input: 浮点数表示的待编码关节数据
+ * @param  data: 编码后的整型数据 
+ * @retval None
+ */
 void SerialArm_up_angle_encode(SerialArm_down_t input, SerialArm_down_formated_t data)
 {
 
@@ -991,6 +1031,12 @@ void SerialArm_up_angle_encode(SerialArm_down_t input, SerialArm_down_formated_t
     // memcpy(data_formated, &data, sizeof(SerialArm_down_formated_t));
 }
 
+/**
+ * @brief  将接收到的串口数据解码到 SerialArm_down_t
+ * @param  data_formated: 接收到的原始字节数据
+ * @param  output: 解码后的浮点数据
+ * @retval None
+ */
 void SerialArm_down_decode(uint8_t* data_formated, SerialArm_down_t *output)
 {
     SerialArm_down_formated_t data;
@@ -1003,7 +1049,12 @@ void SerialArm_down_decode(uint8_t* data_formated, SerialArm_down_t *output)
     output->joint36 = (float)data.joint36 * PI / INT16_MAX;
 }
 
-
+/**
+ * @brief  编码 Pose 结构体
+ * @param  input: 待编码姿态数据（浮点）
+ * @param  data: 编码后整型数据
+ * @retval None
+ */
 void SerialArm_up_encode(Pose input, SerialArm_up_formated_t* data)
 {
     // SerialArm_up_formated_t data;
@@ -1017,6 +1068,12 @@ void SerialArm_up_encode(Pose input, SerialArm_up_formated_t* data)
     // memcpy(data_formated, &data, sizeof(SerialArm_up_formated_t));
 }
 
+/**
+ * @brief  解码SerialArm_up_formated_t
+ * @param  data: 编码后整型姿态数据
+ * @param  output: 解码后浮点数位姿数据
+ * @retval None
+ */
 void SerialArm_up_decode(SerialArm_up_formated_t data, Pose *output)
 {
     // SerialArm_up_formated_t data;
