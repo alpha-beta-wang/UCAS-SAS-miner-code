@@ -202,12 +202,12 @@
       
 // MINER_ARM
       //CAN_ARM_ALL_ID = 0x201,//can2
-      CAN_ARM_M1_ID = 0x101, //DM10010
-      CAN_ARM_M2_ID = 0x102, //DM8009
-      CAN_ARM_M3_ID = 0x103, //后四个均为DM4310
-      CAN_ARM_M4_ID = 0x104,
-      CAN_ARM_M5_ID = 0x105,
-      CAN_ARM_M6_ID = 0x106,
+      CAN_ARM_M1_ID = 0x11, //DM10010
+      CAN_ARM_M2_ID = 0x12, //DM8009
+      CAN_ARM_M3_ID = 0x13, //后四个均为DM4310
+      CAN_ARM_M4_ID = 0x14,
+      CAN_ARM_M5_ID = 0x15,
+      CAN_ARM_M6_ID = 0x16,
 
       CAN_LIFTING_ALL_ID = 0x200,
       CAN_ARM_LIFTING_ID = 0x201,

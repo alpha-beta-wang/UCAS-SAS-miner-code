@@ -26,6 +26,7 @@ struct armMotorCtrl_t {
     fp32 wantedAngle;
     // 控制量
     uint8_t zeroVoltMark;
+    DM_motor_measure_t tmp;
 };
 // 吸盘位置
 struct armPosition {

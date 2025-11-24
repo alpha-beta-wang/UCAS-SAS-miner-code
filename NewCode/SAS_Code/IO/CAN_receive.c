@@ -544,7 +544,7 @@
         HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);  
     }
   
-    void CAN_cmd_arm_motor(uint16_t motor_id, fp32 pos, fp32 vel){     
+    void CAN_cmd_arm_motor_vel(uint16_t motor_id, fp32 pos, fp32 vel){     
         uint16_t id;
         uint8_t *pbuf, *vbuf;
         
@@ -569,6 +569,36 @@
         HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);  
     }
     
+    /// @brief MIT模式控制帧
+    void CAN_cmd_arm_motor_MIT(uint16_t motor_id, DM_motor_measure_t tmp, fp32 pos, fp32 vel, fp32 kp, fp32 kd, fp32 tor){     
+        uint16_t id;
+        uint16_t pos_tmp, vel_tmp, kp_tmp, kd_tmp, tor_tmp;
+        
+        id = motor_id;
+        pos_tmp = float_to_uint(pos, tmp.PMAX, tmp.PMAX, 16);
+        vel_tmp = float_to_uint(vel, tmp.VMAX, tmp.VMAX, 12);
+        tor_tmp = float_to_uint(tor, tmp.TMAX, tmp.TMAX, 12);
+        kp_tmp  = float_to_uint(kp,  ARM_KP_MIN, ARM_KP_MAX, 12);
+        kd_tmp  = float_to_uint(kd,  ARM_KD_MIN, ARM_KD_MAX, 12);
+    
+        uint32_t send_mail_box;
+        can_tx_message.StdId=id;
+        can_tx_message.IDE=CAN_ID_STD;
+        can_tx_message.RTR=CAN_RTR_DATA;
+        can_tx_message.DLC = 0x08;
+        
+        can_send_data[0] = (pos_tmp >> 8);
+        can_send_data[1] = pos_tmp;
+        can_send_data[2] = (vel_tmp >> 4);
+        can_send_data[3] = ((vel_tmp&0xF)<<4)|(kp_tmp>>8);
+        can_send_data[4] = kp_tmp;
+        can_send_data[5] = (kd_tmp >> 4);
+        can_send_data[6] = ((kd_tmp&0xF)<<4)|(tor_tmp>>8);
+        can_send_data[7] = tor_tmp;            
+
+        HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);  
+    }
+
     /// @brief  机械臂铰链电机控制
     /// @param motor1 铰链电机电压
     void CAN_cmd_arm_lifting(int16_t motor1){
@@ -835,6 +865,7 @@
       return &DM_motor_robot[i-GIMBAL_ARM_M1];//减去虚拟ID偏移量
   }
   
+  /// @brief MIT 命令采用浮点数据等比例转换成整数发送到驱动器，驱动器再将接收到的整数等比例转换成浮点数数据 。 这部分转换使用到 uint_to_float 、float_to_uint 两个转换函数进行转换
   uint32_t float_to_uint(fp32 x_float, fp32 x_min, fp32 x_max, int32_t bits)
   {
       /* Converts a float to an unsigned int, given range and number of bits */

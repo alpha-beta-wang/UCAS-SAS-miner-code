@@ -26,13 +26,36 @@
 #define M_PI_2 1.57079632679489661923 // pi/2
 #define M_PI 3.14159265358979323846 // pi
 
+#define ARM_MOTOR_CAN_ID_BAIS 0x10 // 代码中对机械臂电机的ID编号依次为1-6，实际发送can消息时需加该偏移量转换为实际id
+
 #define ARM_TASK_INIT_TIME 25000 
 #define ARM_TASK_CTRL_TIME 2
 
+// 机械臂电机限速
 #define DM4310_MOTOR_SPD_MAX 2.0f
 #define DM8009_MOTOR_SPD_MAX 0.5f
 #define DM10010_MOTOR_SPD_MAX 0.5f
 
+// 机械臂电机控制参数
+#define ARM_KP_MIN 0.0f // 机械臂KP KD限制，用于MIT模式的转换函数，数值来源于官方手册
+#define ARM_KP_MAX 500.0f
+#define ARM_KD_MIN 0.0f
+#define ARM_KD_MAX 5.0f
+
+#define DM4310_MOTOR_KP_MAX
+#define DM8009_MOTOR_KP_MAX
+#define DM10010_MOTOR_KP_MAX
+
+#define DM4310_MOTOR_KD_MAX 
+#define DM8009_MOTOR_KD_MAX
+#define DM10010_MOTOR_KD_MAX
+
+
+#define DM4310_MOTOR_T_MAX 
+#define DM8009_MOTOR_T_MAX
+#define DM10010_MOTOR_T_MAX
+
+// 铰链电机控制参数
 #define M3508_HINGE_ARM_MOTOR_SPEED_PID_KP 7.0f
 #define M3508_HINGE_ARM_MOTOR_SPEED_PID_KI 0.3f
 #define M3508_HINGE_ARM_MOTOR_SPEED_PID_KD 0.8f
