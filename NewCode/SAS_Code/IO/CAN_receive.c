@@ -524,11 +524,12 @@
         HAL_CAN_AddTxMessage(&GIMBAL_CAMERA_CAN, &can_tx_message, can_send_data, &send_mail_box);  
     }
 
-    /// @brief  机械臂电机使能
+    /// @brief  机械臂达妙电机使能
     /// @param motor_id 机械臂电机编号，从根部到末端依次为1~6
-    void CAN_cmd_arm_motor_enable(uint16_t motor_id){
+    /// @param ctrl_mode 控制模式，MIT模式为0，位置速度模式0x100，速度模式0x200，力位混控模式0x300
+    void CAN_cmd_arm_motor_enable(uint16_t motor_id, uint16_t ctrl_mode){
         uint32_t send_mail_box;
-        can_tx_message.StdId = motor_id + 0x100;//位置速度模式偏移量0x100
+        can_tx_message.StdId = motor_id + ctrl_mode;
         can_tx_message.IDE=CAN_ID_STD;
         can_tx_message.RTR=CAN_RTR_DATA;
         can_tx_message.DLC = 0x08;
@@ -639,7 +640,7 @@
         can_send_data[5] = 0xFF;
         can_send_data[6] = 0xFF;
         can_send_data[7] = 0xFB;      
-                                                 
+
         HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);  
     }
 

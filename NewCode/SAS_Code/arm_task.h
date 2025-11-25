@@ -31,6 +31,12 @@
 #define ARM_TASK_INIT_TIME 25000 
 #define ARM_TASK_CTRL_TIME 2
 
+// 机械臂电机控制模式
+#define MIT_MODE 0x000
+#define POS_VEL_MODE 0x100
+#define VEL_MODE 0x200
+#define TOR_POS_MIX_MODE 0x300
+
 // 机械臂电机限速
 #define DM4310_MOTOR_SPD_MAX 2.0f
 #define DM8009_MOTOR_SPD_MAX 0.5f

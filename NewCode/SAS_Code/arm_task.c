@@ -25,6 +25,7 @@ struct armMotorCtrl_t {
     fp32 delta_angle;
     fp32 wantedAngle;
     // 控制量
+    uint8_t ctrl_mode; // 电机控制模式，
     uint8_t zeroVoltMark;
     DM_motor_measure_t tmp;
 };
@@ -169,7 +170,7 @@ static void init_arm_ctrls(void)
             armCtrl[i].delta_angle = 0;
             armCtrl[i].wantedAngle = 0;
             armCtrl[i].zeroVoltMark = 0;
-            CAN_cmd_arm_motor_enable(i);
+            CAN_cmd_arm_motor_enable(i + ARM_MOTOR_CAN_ID_BAIS, MIT_MODE);
             osDelay(100); // 延时，避免短时内发送大量can报文，减少总线负载和冲突
         }
     suctionPos.wantedPos = suctionPos.nowPos; // 防止上电突然移动
@@ -213,7 +214,7 @@ void motor_reenable(void)
 {
     for (uint8_t i = 1; i <= 6; i++) {
         if (armCtrl[i].state != 1 && armCtrl[i].T_Rotor < 80) // 电机失能且温度正常
-            CAN_cmd_arm_motor_enable(i);
+            CAN_cmd_arm_motor_enable(i + ARM_MOTOR_CAN_ID_BAIS, MIT_MODE);
     }
 }
 
