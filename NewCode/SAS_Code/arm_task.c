@@ -15,6 +15,8 @@ float Testangle4=0.0;
 float Testangle5=0.0;
 float Testangle6=0.0;
 
+uint8_t enableArm_NOT_HAL_OK[7] = {0};
+
 // 机械臂电机控制结构体
 struct armMotorCtrl_t {
     // 电机状态
@@ -164,15 +166,27 @@ static void init_arm_ctrls(void)
     chassisOrArm = 1;//初始化为机械臂
     // whetherKeyChange = 0;
     laser_off();
-    for (uint8_t j = 0; j < 3; j++) // 每个电机初始化3次，确保所有电机都使能
-        for (uint8_t i = 1; i <= 6; i++) {
-            armCtrl[i].angle = 0;
-            armCtrl[i].delta_angle = 0;
-            armCtrl[i].wantedAngle = 0;
-            armCtrl[i].zeroVoltMark = 0;
-            CAN_cmd_arm_motor_enable(i + ARM_MOTOR_CAN_ID_BAIS, MIT_MODE_CAN_BAIS);
-            osDelay(100); // 延时，避免短时内发送大量can报文，减少总线负载和冲突
+
+    // 机械臂电机初始化
+    uint8_t retryCnt = 0;
+    do{    
+        enableArm_NOT_HAL_OK[i] = CAN_cmd_arm_motor_enable(i + ARM_MOTOR_CAN_TX_ID_BAIS);
+
+        // 测试用代码，观察can负载状态
+        if (!enableArm_NOT_HAL_OK[i]){
+                // osDelay(5000);// 给从STM Studio上观察动态变化的时间
         }
+
+        const DM_motor_measure_t *dm_motor_feedback;
+        dm_motor_feedback = get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1);
+        armCtrl[i].state = dm_motor_feedback->para.state;
+        // armCtrl[i].angle = dm_motor_feedback->para.pos;
+        // armCtrl[i].speed = dm_motor_feedback->para.vel;
+        retryCnt++;
+        osDelay(10);
+
+    }while(armCtrl[i].state != 1 && retryCnt < ARM_MOTOR_INIT_MAX_RETRY);
+
     suctionPos.wantedPos = suctionPos.nowPos; // 防止上电突然移动
     hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC; // 铰链自动上升到最高点
     hingeCtrl.zeroCurrentMark = 0;
@@ -214,7 +228,7 @@ void motor_reenable(void)
 {
     for (uint8_t i = 1; i <= 6; i++) {
         if (armCtrl[i].state != 1 && armCtrl[i].T_Rotor < 80) // 电机失能且温度正常
-            CAN_cmd_arm_motor_enable(i + ARM_MOTOR_CAN_ID_BAIS, MIT_MODE_CAN_BAIS);
+            CAN_cmd_arm_motor_enable(i + ARM_MOTOR_CAN_TX_ID_BAIS, MIT_MODE_CAN_BAIS);
     }
 }
 

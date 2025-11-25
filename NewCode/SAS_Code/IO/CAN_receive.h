@@ -251,7 +251,7 @@
   extern void CAN_cmd_shoot(int16_t motor5, int16_t motor6);
   extern void DM_GET_MOTOR_MEASURE(DM_motor_measure_t* ptr, uint8_t* data);
   extern betweenTwoSTM_t *get_between_two_STM_message_point(void);
-  extern void CAN_cmd_arm_motor_enable(uint16_t motor_id, uint16_t ctrl_mode);
+  extern uint8_t CAN_cmd_arm_motor_enable(uint16_t motor_id, uint16_t ctrl_mode);
   extern void CAN_cmd_camare_motor_enable(uint16_t motor_id);
   extern void CAN_cmd_arm_motor_write_reg(uint16_t motor_id, uint8_t rid, uint8_t d0, uint8_t d1, uint8_t d2, uint8_t d3);
   extern void CAN_cmd_arm_motor_vel(uint16_t motor_id, fp32 pos, fp32 vel);

@@ -527,7 +527,7 @@
     /// @brief  机械臂达妙电机使能
     /// @param motor_id 机械臂电机编号，从根部到末端依次为1~6
     /// @param ctrl_mode 控制模式，MIT模式为0，位置速度模式0x100，速度模式0x200，力位混控模式0x300
-    void CAN_cmd_arm_motor_enable(uint16_t motor_id, uint16_t ctrl_mode){
+    uint8_t CAN_cmd_arm_motor_enable(uint16_t motor_id, uint16_t ctrl_mode){
         uint32_t send_mail_box;
         can_tx_message.StdId = motor_id + ctrl_mode;
         can_tx_message.IDE=CAN_ID_STD;
@@ -542,10 +542,11 @@
         can_send_data[5] = 0xff;
         can_send_data[6] = 0xff;
         can_send_data[7] = 0xfc;                                             
-        HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);  
+        HAL_StatusTypeDef status = HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);  
+        return (status != HAL_OK) ? 1 : 0;
     }
 
-    /// @brief 达妙电机写寄存器参数函数，寄存器中数据易失，需要每次上电后重新发送
+    /// @brief 达妙电机写寄存器参数函数，寄存器中数据易失，需要每次上电后重新发送，该函数可用于每次上电后向寄存器写入控制模式
     /// @param motor_id 电机ID
     /// @param rid 寄存器地址
     void CAN_cmd_arm_motor_write_reg(uint16_t motor_id, uint8_t rid, uint8_t d0, uint8_t d1, uint8_t d2, uint8_t d3){     

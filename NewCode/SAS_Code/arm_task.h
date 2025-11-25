@@ -26,10 +26,11 @@
 #define M_PI_2 1.57079632679489661923 // pi/2
 #define M_PI 3.14159265358979323846 // pi
 
-#define ARM_MOTOR_CAN_ID_BAIS 0x10 // 代码中对机械臂电机的ID编号依次为1-6，实际发送can消息时需加该偏移量转换为实际id
+#define ARM_MOTOR_CAN_TX_ID_BAIS 0x10 // 代码中对机械臂电机的ID编号依次为1-6，实际发送can消息时需加该偏移量转换为实际id
 
 #define ARM_TASK_INIT_TIME 25000 
 #define ARM_TASK_CTRL_TIME 2
+#define ARM_MOTOR_INIT_MAX_RETRY 5
 
 // 机械臂电机控制模式
 #define MIT_MODE_ID_WRITE_REG 1 // 用于寄存器写的模式id号
