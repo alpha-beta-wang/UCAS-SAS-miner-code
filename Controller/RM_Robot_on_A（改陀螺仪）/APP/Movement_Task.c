@@ -20,7 +20,7 @@ extern int key4;
 extern int key5;
 extern int key6;
 extern int key7;
-extern int wheel_num;   //¹öÂÖ
+extern int wheel_num;   //æ»šè½®
 extern int cmd_mode;
 extern Move_cmd X,Y;
 
@@ -136,7 +136,7 @@ void show_gyro_move(void)
 	}
 }
 
-void Arrows_Left_Up(unsigned int color)      //»­Ïò×óÉÏµÄ¼ıÍ·
+void Arrows_Left_Up(unsigned int color)      //ç”»å‘å·¦ä¸Šçš„ç®­å¤´
 {
 	Gui_DrawLine(100,75,100,40,color);
 	Gui_DrawLine(100,75,135,75,color);
@@ -144,7 +144,7 @@ void Arrows_Left_Up(unsigned int color)      //»­Ïò×óÉÏµÄ¼ıÍ·
 	Gui_DrawLine(105,70,135,70,color);	
 }
 
-void Arrows_Left_Down(unsigned int color)      //»­Ïò×óÏÂµÄ¼ıÍ·
+void Arrows_Left_Down(unsigned int color)      //ç”»å‘å·¦ä¸‹çš„ç®­å¤´
 {
 	Gui_DrawLine(120,185,120,150,color);
 	Gui_DrawLine(120,185,85,185,color);
@@ -152,7 +152,7 @@ void Arrows_Left_Down(unsigned int color)      //»­Ïò×óÏÂµÄ¼ıÍ·
 	Gui_DrawLine(115,180,115,150,color);	
 }
 
-void Arrows_Right_Up(unsigned int color)      //»­ÏòÓÒÉÏµÄ¼ıÍ·
+void Arrows_Right_Up(unsigned int color)      //ç”»å‘å³ä¸Šçš„ç®­å¤´
 {
 	Gui_DrawLine(200,55,235,55,color);
 	Gui_DrawLine(200,55,200,90,color);
@@ -160,7 +160,7 @@ void Arrows_Right_Up(unsigned int color)      //»­ÏòÓÒÉÏµÄ¼ıÍ·
 	Gui_DrawLine(205,60,205,90,color);	
 }
 
-void Arrows_Right_Down(unsigned int color)      //»­ÏòÓÒÏÂµÄ¼ıÍ·
+void Arrows_Right_Down(unsigned int color)      //ç”»å‘å³ä¸‹çš„ç®­å¤´
 {
 	Gui_DrawLine(185,165,220,165,color);
 	Gui_DrawLine(185,170,215,170,color);
@@ -168,7 +168,7 @@ void Arrows_Right_Down(unsigned int color)      //»­ÏòÓÒÏÂµÄ¼ıÍ·
 	Gui_DrawLine(215,170,215,200,color);	
 }
 
-void Arrows_UP(unsigned int color)      //»­ÏòÉÏµÄ¼ıÍ·
+void Arrows_UP(unsigned int color)      //ç”»å‘ä¸Šçš„ç®­å¤´
 {
 	Gui_DrawLine(160,5,135,30,color);
 	Gui_DrawLine(160,5,185,30,color);
@@ -176,7 +176,7 @@ void Arrows_UP(unsigned int color)      //»­ÏòÉÏµÄ¼ıÍ·
 	Gui_DrawLine(160,15,180,35,color);	
 }
 
-void Arrows_Down(unsigned int color)      //»­ÏòÏÂµÄ¼ıÍ·
+void Arrows_Down(unsigned int color)      //ç”»å‘ä¸‹çš„ç®­å¤´
 {
 	Gui_DrawLine(160,235,135,210,color);
 	Gui_DrawLine(160,235,185,210,color);
@@ -184,7 +184,7 @@ void Arrows_Down(unsigned int color)      //»­ÏòÏÂµÄ¼ıÍ·
 	Gui_DrawLine(160,225,180,205,color);
 }
 
-void Arrows_Left(unsigned int color)      //»­Ïò×óµÄ¼ıÍ·
+void Arrows_Left(unsigned int color)      //ç”»å‘å·¦çš„ç®­å¤´
 {
 	Gui_DrawLine(45,120,70,145,color);
 	Gui_DrawLine(45,120,70,95,color);
@@ -192,7 +192,7 @@ void Arrows_Left(unsigned int color)      //»­Ïò×óµÄ¼ıÍ·
 	Gui_DrawLine(55,120,75,100,color);	
 }
 
-void Arrows_Right(unsigned int color)      //»­ÏòÓÒµÄ¼ıÍ·
+void Arrows_Right(unsigned int color)      //ç”»å‘å³çš„ç®­å¤´
 {
 	Gui_DrawLine(275,120,250,145,color);
 	Gui_DrawLine(275,120,250,95,color);
@@ -230,9 +230,9 @@ void show_char(void)
 	Gui_DrawFont_GBK16(0,30,RED,BLACK,"PITCH");
 	Gui_DrawFont_GBK16(0,60,RED,BLACK,"ROLL");
 	Gui_DrawFont_GBK16(0,90,RED,BLACK,"YAW");
-	Gui_DrawFont_GBK16(0,120,RED,BLACK,"Ç°Éì");
-	Gui_DrawFont_GBK16(0,150,RED,BLACK,"ºáÒÆ");
-	Gui_DrawFont_GBK16(0,180,RED,BLACK,"Ì§Éı");
+	Gui_DrawFont_GBK16(0,120,RED,BLACK,"å‰ä¼¸");
+	Gui_DrawFont_GBK16(0,150,RED,BLACK,"æ¨ªç§»");
+	Gui_DrawFont_GBK16(0,180,RED,BLACK,"æŠ¬å‡");
 	
 	Gui_DrawFont_GBK16(54,5,RED,BLACK,"MODE");
 	
@@ -270,7 +270,7 @@ void show_gyro(void)
 	
 }
 
-// ½Ç¶È ¸öÊ®°ÙÎ» ÒÔ¼°ÈıÎ»Ğ¡Êı
+// è§’åº¦ ä¸ªåç™¾ä½ ä»¥åŠä¸‰ä½å°æ•°
 void show_angle(float angle, int x, int y)
 {
 	int angle_int = angle*1000;

@@ -5,10 +5,10 @@
 
 
 u16 BACK_COLOR, POINT_COLOR;   
-//´ÓILI93xx¶Á³öµÄÊı¾İÎªGBR¸ñÊ½£¬¶øÎÒÃÇĞ´ÈëµÄÊ±ºòÎªRGB¸ñÊ½¡£
-//Í¨¹ı¸Ãº¯Êı×ª»»
-//c:GBR¸ñÊ½µÄÑÕÉ«Öµ
-//·µ»ØÖµ£ºRGB¸ñÊ½µÄÑÕÉ«Öµ
+//ä»ILI93xxè¯»å‡ºçš„æ•°æ®ä¸ºGBRæ ¼å¼ï¼Œè€Œæˆ‘ä»¬å†™å…¥çš„æ—¶å€™ä¸ºRGBæ ¼å¼ã€‚
+//é€šè¿‡è¯¥å‡½æ•°è½¬æ¢
+//c:GBRæ ¼å¼çš„é¢œè‰²å€¼
+//è¿”å›å€¼ï¼šRGBæ ¼å¼çš„é¢œè‰²å€¼
 u16 LCD_BGR2RGB(u16 c)
 {
   u16  r,g,b,rgb;   
@@ -22,7 +22,7 @@ u16 LCD_BGR2RGB(u16 c)
 
 
 void Gui_Circle(u16 X,u16 Y,u16 R,u16 fc) 
-{//BresenhamËã·¨ 
+{//Bresenhamç®—æ³• 
     unsigned short  a,b; 
     int c; 
     a=0; 
@@ -60,7 +60,7 @@ void Gui_Circle(u16 X,u16 Y,u16 R,u16 fc)
     } 
 	
 } 
-//»­Ïßº¯Êı£¬Ê¹ÓÃBresenham »­ÏßËã·¨
+//ç”»çº¿å‡½æ•°ï¼Œä½¿ç”¨Bresenham ç”»çº¿ç®—æ³•
 void Gui_DrawLine(u16 x0, u16 y0,u16 x1, u16 y1,u16 Color)   
 {
 int dx,             // difference in x's
@@ -74,8 +74,8 @@ int dx,             // difference in x's
 
 
 	Lcd_SetXY(x0,y0);
-	dx = x1-x0;//¼ÆËãx¾àÀë
-	dy = y1-y0;//¼ÆËãy¾àÀë
+	dx = x1-x0;//è®¡ç®—xè·ç¦»
+	dy = y1-y0;//è®¡ç®—yè·ç¦»
 
 	if (dx>=0)
 	{
@@ -100,35 +100,35 @@ int dx,             // difference in x's
 	dx2 = dx << 1;
 	dy2 = dy << 1;
 
-	if (dx > dy)//x¾àÀë´óÓÚy¾àÀë£¬ÄÇÃ´Ã¿¸öxÖáÉÏÖ»ÓĞÒ»¸öµã£¬Ã¿¸öyÖáÉÏÓĞÈô¸É¸öµã
-	{//ÇÒÏßµÄµãÊıµÈÓÚx¾àÀë£¬ÒÔxÖáµİÔö»­µã
+	if (dx > dy)//xè·ç¦»å¤§äºyè·ç¦»ï¼Œé‚£ä¹ˆæ¯ä¸ªxè½´ä¸Šåªæœ‰ä¸€ä¸ªç‚¹ï¼Œæ¯ä¸ªyè½´ä¸Šæœ‰è‹¥å¹²ä¸ªç‚¹
+	{//ä¸”çº¿çš„ç‚¹æ•°ç­‰äºxè·ç¦»ï¼Œä»¥xè½´é€’å¢ç”»ç‚¹
 		// initialize error term
 		error = dy2 - dx; 
 
 		// draw the line
-		for (index=0; index <= dx; index++)//Òª»­µÄµãÊı²»»á³¬¹ıx¾àÀë
+		for (index=0; index <= dx; index++)//è¦ç”»çš„ç‚¹æ•°ä¸ä¼šè¶…è¿‡xè·ç¦»
 		{
-			//»­µã
+			//ç”»ç‚¹
 			Gui_DrawPoint(x0,y0,Color);
 			
 			// test if error has overflowed
-			if (error >= 0) //ÊÇ·ñĞèÒªÔö¼Óy×ø±êÖµ
+			if (error >= 0) //æ˜¯å¦éœ€è¦å¢åŠ yåæ ‡å€¼
 			{
 				error-=dx2;
 
 				// move to next line
-				y0+=y_inc;//Ôö¼Óy×ø±êÖµ
+				y0+=y_inc;//å¢åŠ yåæ ‡å€¼
 			} // end if error overflowed
 
 			// adjust the error term
 			error+=dy2;
 
 			// move to the next pixel
-			x0+=x_inc;//x×ø±êÖµÃ¿´Î»­µãºó¶¼µİÔö1
+			x0+=x_inc;//xåæ ‡å€¼æ¯æ¬¡ç”»ç‚¹åéƒ½é€’å¢1
 		} // end for
 	} // end if |slope| <= 1
-	else//yÖá´óÓÚxÖá£¬ÔòÃ¿¸öyÖáÉÏÖ»ÓĞÒ»¸öµã£¬xÖáÈô¸É¸öµã
-	{//ÒÔyÖáÎªµİÔö»­µã
+	else//yè½´å¤§äºxè½´ï¼Œåˆ™æ¯ä¸ªyè½´ä¸Šåªæœ‰ä¸€ä¸ªç‚¹ï¼Œxè½´è‹¥å¹²ä¸ªç‚¹
+	{//ä»¥yè½´ä¸ºé€’å¢ç”»ç‚¹
 		// initialize error term
 		error = dx2 - dy; 
 
@@ -190,9 +190,9 @@ void Gui_box2(u16 x,u16 y,u16 w,u16 h, u8 mode)
 
 
 /**************************************************************************************
-¹¦ÄÜÃèÊö: ÔÚÆÁÄ»ÏÔÊ¾Ò»Í¹ÆğµÄ°´Å¥¿ò
-Êä    Èë: u16 x1,y1,x2,y2 °´Å¥¿ò×óÉÏ½ÇºÍÓÒÏÂ½Ç×ø±ê
-Êä    ³ö: ÎŞ
+åŠŸèƒ½æè¿°: åœ¨å±å¹•æ˜¾ç¤ºä¸€å‡¸èµ·çš„æŒ‰é’®æ¡†
+è¾“    å…¥: u16 x1,y1,x2,y2 æŒ‰é’®æ¡†å·¦ä¸Šè§’å’Œå³ä¸‹è§’åæ ‡
+è¾“    å‡º: æ— 
 **************************************************************************************/
 void DisplayButtonDown(u16 x1,u16 y1,u16 x2,u16 y2)
 {
@@ -205,9 +205,9 @@ void DisplayButtonDown(u16 x1,u16 y1,u16 x2,u16 y2)
 }
 
 /**************************************************************************************
-¹¦ÄÜÃèÊö: ÔÚÆÁÄ»ÏÔÊ¾Ò»°¼ÏÂµÄ°´Å¥¿ò
-Êä    Èë: u16 x1,y1,x2,y2 °´Å¥¿ò×óÉÏ½ÇºÍÓÒÏÂ½Ç×ø±ê
-Êä    ³ö: ÎŞ
+åŠŸèƒ½æè¿°: åœ¨å±å¹•æ˜¾ç¤ºä¸€å‡¹ä¸‹çš„æŒ‰é’®æ¡†
+è¾“    å…¥: u16 x1,y1,x2,y2 æŒ‰é’®æ¡†å·¦ä¸Šè§’å’Œå³ä¸‹è§’åæ ‡
+è¾“    å‡º: æ— 
 **************************************************************************************/
 void DisplayButtonUp(u16 x1,u16 y1,u16 x2,u16 y2)
 {
@@ -606,7 +606,7 @@ void showhanzi(unsigned int x,unsigned int y,unsigned char index)
 {  
 	unsigned char i,j;
 	unsigned char *temp=hanzi;    
-    Address_set(x,y,x+31,y+31); //ÉèÖÃÇøÓò      
+    Address_set(x,y,x+31,y+31); //è®¾ç½®åŒºåŸŸ      
 	temp+=index*128;	
 	for(j=0;j<128;j++)
 	{
@@ -625,7 +625,7 @@ void showhanzi(unsigned int x,unsigned int y,unsigned char index)
 	 }
 }
 
-//ÏÔÊ¾Í¼Æ¬
+//æ˜¾ç¤ºå›¾ç‰‡
 void showimage(const unsigned char *p) 
 {//??128*128 ??
   int i; 

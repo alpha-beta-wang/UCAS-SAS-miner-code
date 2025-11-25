@@ -4,28 +4,28 @@
 #include <main.h>
 #define MOTOR_SPEED_MAX 5000
 
-#define FRAME_HEADER_LENGTH 5 // Ö¡Í·Êı¾İ³¤¶È
-#define CMD_ID_LENGTH 2       // ÃüÁîÂëIDÊı¾İ³¤¶È
-#define CONTR_DATA_LENGTH 30        // Êı¾İ¶Î³¤¶È
-#define FRAME_TAIL_LENGTH 2   // Ö¡Î²Êı¾İ³¤¶È
+#define FRAME_HEADER_LENGTH 5 // å¸§å¤´æ•°æ®é•¿åº¦
+#define CMD_ID_LENGTH 2       // å‘½ä»¤ç IDæ•°æ®é•¿åº¦
+#define CONTR_DATA_LENGTH 30        // æ•°æ®æ®µé•¿åº¦
+#define FRAME_TAIL_LENGTH 2   // å¸§å°¾æ•°æ®é•¿åº¦
 
-#define DATA_FRAME_LENGTH 39 // Õû¸öÊı¾İÖ¡µÄ³¤¶È
+#define DATA_FRAME_LENGTH 39 // æ•´ä¸ªæ•°æ®å¸§çš„é•¿åº¦
 
-#define CONTROLLER_CMD_ID 0x0302 // ×Ô¶¨Òå¿ØÖÆÆ÷ÃüÁîÂë
+#define CONTROLLER_CMD_ID 0x0302 // è‡ªå®šä¹‰æ§åˆ¶å™¨å‘½ä»¤ç 
 
 typedef __packed struct
 {
     __packed struct
     {
-        uint8_t sof;              // ÆğÊ¼×Ö½Ú£¬¹Ì¶¨ÖµÎª0xA5
-        uint16_t data_length;     // Êı¾İÖ¡ÖĞdataµÄ³¤¶È
-        uint8_t seq;              // °üĞòºÅ
-        uint8_t crc8;             // Ö¡Í·CRC8Ğ£Ñé
-    } frame_header;               // Ö¡Í·
-    __packed uint16_t cmd_id;     // ÃüÁîÂë
-    __packed uint8_t data[30];    // ×Ô¶¨Òå¿ØÖÆÆ÷µÄÊı¾İÖ¡
-    __packed uint16_t frame_tail; // Ö¡Î²CRC16Ğ£Ñé
-} Controller_t;                   // ×Ô¶¨Òå¿ØÖÆÆ÷Êı¾İ°ü
+        uint8_t sof;              // èµ·å§‹å­—èŠ‚ï¼Œå›ºå®šå€¼ä¸º0xA5
+        uint16_t data_length;     // æ•°æ®å¸§ä¸­dataçš„é•¿åº¦
+        uint8_t seq;              // åŒ…åºå·
+        uint8_t crc8;             // å¸§å¤´CRC8æ ¡éªŒ
+    } frame_header;               // å¸§å¤´
+    __packed uint16_t cmd_id;     // å‘½ä»¤ç 
+    __packed uint8_t data[30];    // è‡ªå®šä¹‰æ§åˆ¶å™¨çš„æ•°æ®å¸§
+    __packed uint16_t frame_tail; // å¸§å°¾CRC16æ ¡éªŒ
+} Controller_t;                   // è‡ªå®šä¹‰æ§åˆ¶å™¨æ•°æ®åŒ…
 
 
 void Send_Vofa(void);

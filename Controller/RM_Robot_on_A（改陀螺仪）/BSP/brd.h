@@ -107,11 +107,11 @@ typedef struct{
 	uint8_t KEY_Z;
 	uint8_t LEFT_SHIFT;
 	uint8_t LEFT_CTRL; 
-	uint8_t ENTER; //回车
+	uint8_t ENTER; //鍥炶溅
 	uint8_t ESC;
-	uint8_t BACKSPACE; //后退
+	uint8_t BACKSPACE; //鍚庨��
 	uint8_t TAB;
-	uint8_t SPACE; //空格 
+	uint8_t SPACE; //绌烘牸 
 }key_board_list;
 
 #endif

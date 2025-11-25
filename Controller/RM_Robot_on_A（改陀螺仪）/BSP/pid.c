@@ -6,7 +6,7 @@ PID_typedef Motor_pid[14];
 
 
 /**
-  * @brief          Êä³öÖµÏÞÖÆ
+  * @brief          è¾“å‡ºå€¼é™åˆ¶
   * @retval         none
   */
 #define LimitMax(input, max)   \
@@ -24,24 +24,24 @@ PID_typedef Motor_pid[14];
 
 
 /**
-  * @brief          pid struct data init£¬½á¹¹Ìå³õÊ¼»¯£¬¼ÆËãµÄÏà¹Ø²ÎÊýÍ¨¹ýº¯Êý²ÎÊý´«µ½pid½á¹¹Ìå
-  * @param[out]     pid: PID½á¹¹Êý¾ÝÖ¸Õë
-  * @param[in]      mode: PID_POSITION_SPEED: Î»ÖÃÊ½PID£¬ËÙ¶È
-  *                 			PID_POSITION_ANGLE: Î»ÖÃÊ½PID£¬½Ç¶È
-	*  											PID_DELTA_SPEED		£ºÔöÁ¿Ê½PID£¬ËÙ¶È
-  * @param[in]      kp:PID²ÎÊýp
-	* @param[in] 			ki:PID²ÎÊýi
-	* @param[in] 			kd:PID²ÎÊýd
-  * @param[in]      Max_iout:pid×î´ó»ý·ÖÊä³ö
-  * @param[in]      Max_out:pid×î´óÊä³ö
-	* @param[in]			deadband:PIDËÀÇø
+  * @brief          pid struct data initï¼Œç»“æž„ä½“åˆå§‹åŒ–ï¼Œè®¡ç®—çš„ç›¸å…³å‚æ•°é€šè¿‡å‡½æ•°å‚æ•°ä¼ åˆ°pidç»“æž„ä½“
+  * @param[out]     pid: PIDç»“æž„æ•°æ®æŒ‡é’ˆ
+  * @param[in]      mode: PID_POSITION_SPEED: ä½ç½®å¼PIDï¼Œé€Ÿåº¦
+  *                 			PID_POSITION_ANGLE: ä½ç½®å¼PIDï¼Œè§’åº¦
+	*  											PID_DELTA_SPEED		ï¼šå¢žé‡å¼PIDï¼Œé€Ÿåº¦
+  * @param[in]      kp:PIDå‚æ•°p
+	* @param[in] 			ki:PIDå‚æ•°i
+	* @param[in] 			kd:PIDå‚æ•°d
+  * @param[in]      Max_iout:pidæœ€å¤§ç§¯åˆ†è¾“å‡º
+  * @param[in]      Max_out:pidæœ€å¤§è¾“å‡º
+	* @param[in]			deadband:PIDæ­»åŒº
   * @retval         none
   */
 void PID_Init(PID_typedef *PID,PID_mode Mode,float kp,float ki,float kd,float Max_iout,float Max_out,float deadband)
 {
 	if(PID == NULL)	return;
 	
-	PID->mode = Mode;																														//°Ñº¯Êý²ÎÊý´«Èë¶ÔÓ¦µÄ½á¹¹ÌåÖÐ
+	PID->mode = Mode;																														//æŠŠå‡½æ•°å‚æ•°ä¼ å…¥å¯¹åº”çš„ç»“æž„ä½“ä¸­
 	PID->Kp = kp;
 	PID->Ki = ki;
 	PID->Kd = kd;
@@ -52,10 +52,10 @@ void PID_Init(PID_typedef *PID,PID_mode Mode,float kp,float ki,float kd,float Ma
 
 
 /**
-  * @brief          pid¼ÆËã
-  * @param[out]     pid: PID½á¹¹Êý¾ÝÖ¸Õë
-  * @param[in]      measure:·´À¡²âÁ¿Êý¾Ý
-	* @param[in] 			target: Ä¿±êÖµ
+  * @brief          pidè®¡ç®—
+  * @param[out]     pid: PIDç»“æž„æ•°æ®æŒ‡é’ˆ
+  * @param[in]      measure:åé¦ˆæµ‹é‡æ•°æ®
+	* @param[in] 			target: ç›®æ ‡å€¼
   * @retval         none
   */
 float PID_calc(PID_typedef *PID, float measure, float target)
@@ -64,42 +64,42 @@ float PID_calc(PID_typedef *PID, float measure, float target)
 		return 0;
 	
 	
-	PID->error[2] = PID->error[1];																							//Îó²îÖµ´«µÝ£¬1ÎªÉÏÒ»´Î£¬2ÎªÉÏÉÏ´Î
-	PID->error[1] = PID->error[0];																							//Îó²îÖµ´«µÝ£¬0Îª×îÐÂÎó²î£¬1ÎªÉÏÒ»´Î
-	PID->measure = measure;																											//²ÎÊý´«µÝ£¬ÏÂÍ¬
+	PID->error[2] = PID->error[1];																							//è¯¯å·®å€¼ä¼ é€’ï¼Œ1ä¸ºä¸Šä¸€æ¬¡ï¼Œ2ä¸ºä¸Šä¸Šæ¬¡
+	PID->error[1] = PID->error[0];																							//è¯¯å·®å€¼ä¼ é€’ï¼Œ0ä¸ºæœ€æ–°è¯¯å·®ï¼Œ1ä¸ºä¸Šä¸€æ¬¡
+	PID->measure = measure;																											//å‚æ•°ä¼ é€’ï¼Œä¸‹åŒ
 	PID->target = target;
-	PID->error[0] =target - measure;																						//Îó²îÖµ¼ÆËã£¬Ä¿±êÖµ-²âÁ¿Öµ
+	PID->error[0] =target - measure;																						//è¯¯å·®å€¼è®¡ç®—ï¼Œç›®æ ‡å€¼-æµ‹é‡å€¼
 	
-	//if(fabsf(PID->error[0]) > PID->DeadBand || PID->DeadBand==0){								//ÅÐ¶ÏËÀÇø£¬²»ËÀÇøÄÚ->¼ÆËã
+	//if(fabsf(PID->error[0]) > PID->DeadBand || PID->DeadBand==0){								//åˆ¤æ–­æ­»åŒºï¼Œä¸æ­»åŒºå†…->è®¡ç®—
 		
-		if(PID->mode == PID_POSITION_SPEED || PID->mode == PID_POSITION_ANGLE){		//Î»ÖÃÊ½PID¼ÆËã
+		if(PID->mode == PID_POSITION_SPEED || PID->mode == PID_POSITION_ANGLE){		//ä½ç½®å¼PIDè®¡ç®—
 			
-			if(PID->mode == PID_POSITION_ANGLE){																		//Î»ÖÃÊ½PID-½Ç¶È»·
-				if(PID->error[0]>4096)	PID->error[0]=PID->error[0]-8191;							//½Ç¶È»·Îó²î´¦Àí£¬ÏÞÖÆÔÚ-4096 ~~ +4096
+			if(PID->mode == PID_POSITION_ANGLE){																		//ä½ç½®å¼PID-è§’åº¦çŽ¯
+				if(PID->error[0]>4096)	PID->error[0]=PID->error[0]-8191;							//è§’åº¦çŽ¯è¯¯å·®å¤„ç†ï¼Œé™åˆ¶åœ¨-4096 ~~ +4096
 				else if(PID->error[0]<-4096)	PID->error[0]=PID->error[0]+8191;
 			}
-			PID->Pout = PID->Kp * PID->error[0];																		//pÊä³ö
-			PID->Iout += PID->Ki * PID->error[0];																		//iÊä³ö£¬ÀÛ¼Ó																			//Ç°ºóÎó²î²îÖµ´«µÝ£¬0Îª×îÐÂ²îÖµ
-			PID->D_item = (PID->error[0] - PID->error[1]);													//Î¢·ÖÏî¼ÆËã
-			PID->Dout = PID->Kd * PID->D_item;																			//dÊä³ö£¬Í¨¹ýÎ¢·ÖÏî
-			LimitMax(PID->Iout,PID->Max_iout);																			//iÊä³öÏÞÖÆ
-			PID->OUT = PID->Pout + PID->Iout + PID->Dout;														//×ÜÊä³ö
-			LimitMax(PID->OUT,PID->Max_out);																				//Êä³öÏÞÖÆ
+			PID->Pout = PID->Kp * PID->error[0];																		//pè¾“å‡º
+			PID->Iout += PID->Ki * PID->error[0];																		//iè¾“å‡ºï¼Œç´¯åŠ 																			//å‰åŽè¯¯å·®å·®å€¼ä¼ é€’ï¼Œ0ä¸ºæœ€æ–°å·®å€¼
+			PID->D_item = (PID->error[0] - PID->error[1]);													//å¾®åˆ†é¡¹è®¡ç®—
+			PID->Dout = PID->Kd * PID->D_item;																			//dè¾“å‡ºï¼Œé€šè¿‡å¾®åˆ†é¡¹
+			LimitMax(PID->Iout,PID->Max_iout);																			//iè¾“å‡ºé™åˆ¶
+			PID->OUT = PID->Pout + PID->Iout + PID->Dout;														//æ€»è¾“å‡º
+			LimitMax(PID->OUT,PID->Max_out);																				//è¾“å‡ºé™åˆ¶
 		}
-		else if(PID->mode == PID_DELTA_SPEED){																		//ÔöÁ¿Ê½PID-ËÙ¶È»·
-			PID->Pout = PID->Kp * (PID->error[0] - PID->error[1]);									//pÊä³ö
-			PID->Iout = PID->Ki * PID->error[0];																		//iÊä³ö
-			PID->D_item = (PID->error[0] - 2.0f*PID->error[1] + PID->error[2]);			//Î¢·ÖÏî¼ÆËã
-			PID->Dout = PID->Kd * PID->D_item;																			//dÊä³ö£¬Í¨¹ýÎ¢·ÖÏî
-			PID->OUT += PID->Pout + PID->Iout + PID->Dout;													//×ÜÊä³ö
-			LimitMax(PID->OUT, PID->Max_out);																				//Êä³öÏÞÖÆ
+		else if(PID->mode == PID_DELTA_SPEED){																		//å¢žé‡å¼PID-é€Ÿåº¦çŽ¯
+			PID->Pout = PID->Kp * (PID->error[0] - PID->error[1]);									//pè¾“å‡º
+			PID->Iout = PID->Ki * PID->error[0];																		//iè¾“å‡º
+			PID->D_item = (PID->error[0] - 2.0f*PID->error[1] + PID->error[2]);			//å¾®åˆ†é¡¹è®¡ç®—
+			PID->Dout = PID->Kd * PID->D_item;																			//dè¾“å‡ºï¼Œé€šè¿‡å¾®åˆ†é¡¹
+			PID->OUT += PID->Pout + PID->Iout + PID->Dout;													//æ€»è¾“å‡º
+			LimitMax(PID->OUT, PID->Max_out);																				//è¾“å‡ºé™åˆ¶
 		}
 	//}
 	else{
-        PID->OUT=0;																														//Îó²îÔÚËÀÇøÄÚ£¬Êä³öÎª0
+        PID->OUT=0;																														//è¯¯å·®åœ¨æ­»åŒºå†…ï¼Œè¾“å‡ºä¸º0
 	}
 	
-	return PID->OUT;																														//·µ»ØÊä³öÖµ
+	return PID->OUT;																														//è¿”å›žè¾“å‡ºå€¼
 }
 
 float PID_calc2(PID_typedef *PID, float measure, float target, float speed)
@@ -108,42 +108,42 @@ float PID_calc2(PID_typedef *PID, float measure, float target, float speed)
 		return 0;
 	
 	
-	PID->error[2] = PID->error[1];																							//Îó²îÖµ´«µÝ£¬1ÎªÉÏÒ»´Î£¬2ÎªÉÏÉÏ´Î
-	PID->error[1] = PID->error[0];																							//Îó²îÖµ´«µÝ£¬0Îª×îÐÂÎó²î£¬1ÎªÉÏÒ»´Î
-	PID->measure = measure;																											//²ÎÊý´«µÝ£¬ÏÂÍ¬
+	PID->error[2] = PID->error[1];																							//è¯¯å·®å€¼ä¼ é€’ï¼Œ1ä¸ºä¸Šä¸€æ¬¡ï¼Œ2ä¸ºä¸Šä¸Šæ¬¡
+	PID->error[1] = PID->error[0];																							//è¯¯å·®å€¼ä¼ é€’ï¼Œ0ä¸ºæœ€æ–°è¯¯å·®ï¼Œ1ä¸ºä¸Šä¸€æ¬¡
+	PID->measure = measure;																											//å‚æ•°ä¼ é€’ï¼Œä¸‹åŒ
 	PID->target = target;
-	PID->error[0] =target - measure;																						//Îó²îÖµ¼ÆËã£¬Ä¿±êÖµ-²âÁ¿Öµ
+	PID->error[0] =target - measure;																						//è¯¯å·®å€¼è®¡ç®—ï¼Œç›®æ ‡å€¼-æµ‹é‡å€¼
 	
-	//if(fabsf(PID->error[0]) > PID->DeadBand || PID->DeadBand==0){								//ÅÐ¶ÏËÀÇø£¬²»ËÀÇøÄÚ->¼ÆËã
+	//if(fabsf(PID->error[0]) > PID->DeadBand || PID->DeadBand==0){								//åˆ¤æ–­æ­»åŒºï¼Œä¸æ­»åŒºå†…->è®¡ç®—
 		
-		if(PID->mode == PID_POSITION_SPEED || PID->mode == PID_POSITION_ANGLE){		//Î»ÖÃÊ½PID¼ÆËã
+		if(PID->mode == PID_POSITION_SPEED || PID->mode == PID_POSITION_ANGLE){		//ä½ç½®å¼PIDè®¡ç®—
 			
-			if(PID->mode == PID_POSITION_ANGLE){																		//Î»ÖÃÊ½PID-½Ç¶È»·
-				if(PID->error[0]>4096)	PID->error[0]=PID->error[0]-8191;							//½Ç¶È»·Îó²î´¦Àí£¬ÏÞÖÆÔÚ-4096 ~~ +4096
+			if(PID->mode == PID_POSITION_ANGLE){																		//ä½ç½®å¼PID-è§’åº¦çŽ¯
+				if(PID->error[0]>4096)	PID->error[0]=PID->error[0]-8191;							//è§’åº¦çŽ¯è¯¯å·®å¤„ç†ï¼Œé™åˆ¶åœ¨-4096 ~~ +4096
 				else if(PID->error[0]<-4096)	PID->error[0]=PID->error[0]+8191;
 			}
-			PID->Pout = PID->Kp * PID->error[0];																		//pÊä³ö
-			PID->Iout += PID->Ki * PID->error[0];																		//iÊä³ö£¬ÀÛ¼Ó																			//Ç°ºóÎó²î²îÖµ´«µÝ£¬0Îª×îÐÂ²îÖµ
-//			PID->D_item = (PID->error[0] - PID->error[1]);													//Î¢·ÖÏî¼ÆËã
-			PID->Dout = - PID->Kd * speed;																			//dÊä³ö£¬Í¨¹ýÎ¢·ÖÏî
-			LimitMax(PID->Iout,PID->Max_iout);																			//iÊä³öÏÞÖÆ
-			PID->OUT = PID->Pout + PID->Iout + PID->Dout;														//×ÜÊä³ö
-			LimitMax(PID->OUT,PID->Max_out);																				//Êä³öÏÞÖÆ
+			PID->Pout = PID->Kp * PID->error[0];																		//pè¾“å‡º
+			PID->Iout += PID->Ki * PID->error[0];																		//iè¾“å‡ºï¼Œç´¯åŠ 																			//å‰åŽè¯¯å·®å·®å€¼ä¼ é€’ï¼Œ0ä¸ºæœ€æ–°å·®å€¼
+//			PID->D_item = (PID->error[0] - PID->error[1]);													//å¾®åˆ†é¡¹è®¡ç®—
+			PID->Dout = - PID->Kd * speed;																			//dè¾“å‡ºï¼Œé€šè¿‡å¾®åˆ†é¡¹
+			LimitMax(PID->Iout,PID->Max_iout);																			//iè¾“å‡ºé™åˆ¶
+			PID->OUT = PID->Pout + PID->Iout + PID->Dout;														//æ€»è¾“å‡º
+			LimitMax(PID->OUT,PID->Max_out);																				//è¾“å‡ºé™åˆ¶
 		}
-		else if(PID->mode == PID_DELTA_SPEED){																		//ÔöÁ¿Ê½PID-ËÙ¶È»·
-			PID->Pout = PID->Kp * (PID->error[0] - PID->error[1]);									//pÊä³ö
-			PID->Iout = PID->Ki * PID->error[0];																		//iÊä³ö
-			PID->D_item = (PID->error[0] - 2.0f*PID->error[1] + PID->error[2]);			//Î¢·ÖÏî¼ÆËã
-			PID->Dout = PID->Kd * PID->D_item;																			//dÊä³ö£¬Í¨¹ýÎ¢·ÖÏî
-			PID->OUT += PID->Pout + PID->Iout + PID->Dout;													//×ÜÊä³ö
-			LimitMax(PID->OUT, PID->Max_out);																				//Êä³öÏÞÖÆ
+		else if(PID->mode == PID_DELTA_SPEED){																		//å¢žé‡å¼PID-é€Ÿåº¦çŽ¯
+			PID->Pout = PID->Kp * (PID->error[0] - PID->error[1]);									//pè¾“å‡º
+			PID->Iout = PID->Ki * PID->error[0];																		//iè¾“å‡º
+			PID->D_item = (PID->error[0] - 2.0f*PID->error[1] + PID->error[2]);			//å¾®åˆ†é¡¹è®¡ç®—
+			PID->Dout = PID->Kd * PID->D_item;																			//dè¾“å‡ºï¼Œé€šè¿‡å¾®åˆ†é¡¹
+			PID->OUT += PID->Pout + PID->Iout + PID->Dout;													//æ€»è¾“å‡º
+			LimitMax(PID->OUT, PID->Max_out);																				//è¾“å‡ºé™åˆ¶
 		}
 	//}
 	else{
-        PID->OUT=0;																														//Îó²îÔÚËÀÇøÄÚ£¬Êä³öÎª0
+        PID->OUT=0;																														//è¯¯å·®åœ¨æ­»åŒºå†…ï¼Œè¾“å‡ºä¸º0
 	}
 	
-	return PID->OUT;																														//·µ»ØÊä³öÖµ
+	return PID->OUT;																														//è¿”å›žè¾“å‡ºå€¼
 }
 
 void PID_Total_Init(void)

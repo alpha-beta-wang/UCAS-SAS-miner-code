@@ -6,15 +6,15 @@
 #include "referee_protocol.h"
 #include "rm_referee.h"
 
-#pragma pack(1) // °´1×Ö½Ú¶ÔÆë
+#pragma pack(1) // æŒ‰1å­—èŠ‚å¯¹é½
 
-/* ´Ë´¦µÄ¶¨ÒåÖ»ÓëUI»æÖÆÓĞ¹Ø */
+/* æ­¤å¤„çš„å®šä¹‰åªä¸UIç»˜åˆ¶æœ‰å…³ */
 typedef struct
 {
    xFrameHeader FrameHeader;
    uint16_t CmdID;
    ext_student_interactive_header_data_t datahead;
-   uint8_t Delete_Operate; // É¾³ı²Ù×÷
+   uint8_t Delete_Operate; // åˆ é™¤æ“ä½œ
    uint8_t Layer;
    uint16_t frametail;
 } UI_delete_t;

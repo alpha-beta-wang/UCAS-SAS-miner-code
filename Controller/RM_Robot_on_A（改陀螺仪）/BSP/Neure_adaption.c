@@ -29,13 +29,13 @@ void Neure_ang_spd_init(Neure_ang_spd_pid * PID, float angle_error_w, float spee
 
 void Neure_init(Neure_pid * PID, float wp, float wi, float wd, float K, float Np, float Ni, float Nd, float max_out, float I_out)
 {
-	//Êä³öËÙÂÊ
+	//è¾“å‡ºé€ŸçŽ‡
 	PID->K = K;
-	//Ñ§Ï°ËÙÂÊ
+	//å­¦ä¹ é€ŸçŽ‡
 	PID->n[0] = Np;
 	PID->n[1] = Ni;
 	PID->n[2] = Nd;
-	//È¨ÖØËÙÂÊ
+	//æƒé‡é€ŸçŽ‡
 	PID->w[0] = wp;
 	PID->w[1] = wi;
 	PID->w[2] = wd;
@@ -43,34 +43,34 @@ void Neure_init(Neure_pid * PID, float wp, float wi, float wd, float K, float Np
 	PID->max_I_out = I_out;
 }
 
-float Neure_pid_cal(Neure_pid * PID, float measure, float target)    //ÔöÁ¿Ê½
+float Neure_pid_cal(Neure_pid * PID, float measure, float target)    //å¢žé‡å¼
 {
 	if(PID == NULL)
 		return 0;
 	
-	PID->error[2] = PID->error[1];																							//Îó²îÖµ´«µÝ£¬1ÎªÉÏÒ»´Î£¬2ÎªÉÏÉÏ´Î
-	PID->error[1] = PID->error[0];																							//Îó²îÖµ´«µÝ£¬0Îª×îÐÂÎó²î£¬1ÎªÉÏÒ»´Î
-	PID->measure = measure;																											//²ÎÊý´«µÝ£¬ÏÂÍ¬
+	PID->error[2] = PID->error[1];																							//è¯¯å·®å€¼ä¼ é€’ï¼Œ1ä¸ºä¸Šä¸€æ¬¡ï¼Œ2ä¸ºä¸Šä¸Šæ¬¡
+	PID->error[1] = PID->error[0];																							//è¯¯å·®å€¼ä¼ é€’ï¼Œ0ä¸ºæœ€æ–°è¯¯å·®ï¼Œ1ä¸ºä¸Šä¸€æ¬¡
+	PID->measure = measure;																											//å‚æ•°ä¼ é€’ï¼Œä¸‹åŒ
 	PID->target = target;
 	PID->error[0] =target - measure;
 	
-	if(PID->error[0]>4096)	PID->error[0]=PID->error[0]-8191;							//½Ç¶È»·Îó²î´¦Àí£¬ÏÞÖÆÔÚ-4096 ~~ +4096
+	if(PID->error[0]>4096)	PID->error[0]=PID->error[0]-8191;							//è§’åº¦çŽ¯è¯¯å·®å¤„ç†ï¼Œé™åˆ¶åœ¨-4096 ~~ +4096
 	else if(PID->error[0]<-4096)	PID->error[0]=PID->error[0]+8191;
 	
-	PID->x[0] = PID->error[0] - PID->error[1];                                                                              //ÊäÈë²ÎÊý¸üÐÂ
+	PID->x[0] = PID->error[0] - PID->error[1];                                                                              //è¾“å…¥å‚æ•°æ›´æ–°
 	PID->x[1] = PID->error[0];
 	PID->x[2] = PID->error[0] - 2 * PID->error[1] + PID->error[2];
 	
-	PID->w[0] = PID->w[0] + PID->n[0] * PID->error[0] * PID->x[0] * PID->u_out;                                             //È¨ÖØ±È¸üÐÂ
+	PID->w[0] = PID->w[0] + PID->n[0] * PID->error[0] * PID->x[0] * PID->u_out;                                             //æƒé‡æ¯”æ›´æ–°
 	PID->w[1] = PID->w[1] + PID->n[1] * PID->error[0] * PID->x[1] * PID->u_out;
 	PID->w[2] = PID->w[2] + PID->n[2] * PID->error[0] * PID->x[2] * PID->u_out;
 	PID->w[3] = abs_num(PID->w[0]) + abs_num(PID->w[1]) + abs_num(PID->w[2]);
 	
-	PID->w[0] = PID->w[0] / PID->w[3];                                                                                      //È¨ÖØ¹é1»¯´¦Àí
+	PID->w[0] = PID->w[0] / PID->w[3];                                                                                      //æƒé‡å½’1åŒ–å¤„ç†
 	PID->w[1] = PID->w[1] / PID->w[3];
 	PID->w[2] = PID->w[2] / PID->w[3];
 	
-	PID->P_out = PID->w[0] * PID->x[0];                                                                                      //PIDÊä³ö¼ÆËã
+	PID->P_out = PID->w[0] * PID->x[0];                                                                                      //PIDè¾“å‡ºè®¡ç®—
 	PID->I_out = PID->w[1] * PID->x[1];
 	PID->I_out = limitmax(PID->I_out, PID->max_I_out);
 	PID->D_out = PID->w[2] * PID->x[2];
@@ -85,32 +85,32 @@ float Neure_pid_angle_speed_cal(Neure_ang_spd_pid * PID, float measure, float ta
 {
 	if(PID == NULL)
 		return 0;
-	//´«µÝ²ÎÊý
+	//ä¼ é€’å‚æ•°
 	PID->measure = measure;
 	PID->target = target;
 	PID->speed = speed;
 	PID->angle_error = target - measure;
 	
-	if(PID->angle_error>4096)	PID->angle_error=PID->angle_error-8191;							//½Ç¶È»·Îó²î´¦Àí£¬ÏÞÖÆÔÚ-4096 ~~ +4096
+	if(PID->angle_error>4096)	PID->angle_error=PID->angle_error-8191;							//è§’åº¦çŽ¯è¯¯å·®å¤„ç†ï¼Œé™åˆ¶åœ¨-4096 ~~ +4096
 	else if(PID->angle_error<-4096)	PID->angle_error=PID->angle_error+8191;
-	//µÚÒ»²ã Î»ÖÃ²ã È¨ÖØ ¸üÐÂ
+	//ç¬¬ä¸€å±‚ ä½ç½®å±‚ æƒé‡ æ›´æ–°
 	PID->angle_error_w = PID->angle_error_w + abs_num(PID->angle_error_n * PID->angle_error * (PID->speed_target - PID->speed) * PID->s_out);
 	PID->speed_w = PID->speed_w - abs_num(PID->speed_n * (PID->speed_target - PID->speed) * PID->s_out);
-	PID->first_add = abs_num(PID->angle_error_w) + abs_num(PID->speed_w);                        //È¨ÖØ¹é1»¯´¦Àí
+	PID->first_add = abs_num(PID->angle_error_w) + abs_num(PID->speed_w);                        //æƒé‡å½’1åŒ–å¤„ç†
 	PID->angle_error_w = PID->angle_error_w/PID->first_add * PID->first_w_add;
 	PID->speed_w = PID->speed_w/PID->first_add * PID->first_w_add;
-	//µÚÒ»²ã Î»ÖÃ²ã Êä³ö¼ÆËã 
+	//ç¬¬ä¸€å±‚ ä½ç½®å±‚ è¾“å‡ºè®¡ç®— 
 	PID->s_out = PID->first_K * (PID->angle_error * PID->angle_error_w + PID->speed * PID->speed_w);
 	PID->speed_target = limitmax(PID->s_out, PID->max_speed);
-	//µÚÒ»²ã Êä³ö×÷Îª²ÎÊý´«ÈëµÚ¶þ²ã ËÙ¶È²ã
+	//ç¬¬ä¸€å±‚ è¾“å‡ºä½œä¸ºå‚æ•°ä¼ å…¥ç¬¬äºŒå±‚ é€Ÿåº¦å±‚
 	PID->speed_error = PID->speed_target - PID->speed;
-	//µÚ¶þ²ã È¨ÖØ¸üÐÂ
+	//ç¬¬äºŒå±‚ æƒé‡æ›´æ–°
 	PID->speed_error_w = PID->speed_error_w + abs_num(PID->speed_error_n * PID->speed_error * PID->angle_error * PID->u_out);
 	PID->angle_w = PID->angle_w + abs_num(PID->angle_n * PID->angle_error * PID->angle_error * PID->u_out);
-	PID->scrond_add = abs_num(PID->speed_error_w) + abs_num(PID->angle_w);                        //È¨ÖØ¹é1»¯´¦Àí
+	PID->scrond_add = abs_num(PID->speed_error_w) + abs_num(PID->angle_w);                        //æƒé‡å½’1åŒ–å¤„ç†
 	PID->speed_error_w = PID->speed_error_w/PID->scrond_add * PID->scrond_w_add;
 	PID->angle_w = PID->angle_w/PID->scrond_add * PID->scrond_w_add;
-	//¼ÆËã×ÜÊä³ö
+	//è®¡ç®—æ€»è¾“å‡º
 	PID->u_out = PID->scrond_K * (PID->speed_error_w * PID->speed_error + PID->angle_w * PID->angle_error);
 	PID->output = limitmax(PID->u_out, PID->max_output);
 	

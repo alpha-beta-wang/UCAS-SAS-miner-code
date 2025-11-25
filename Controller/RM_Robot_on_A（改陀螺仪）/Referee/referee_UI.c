@@ -7,15 +7,15 @@
 
 uint8_t UI_Seq;  
 
-/********************************************É¾³ı²Ù×÷*************************************
-**²ÎÊı£º_id ¶ÔÓ¦µÄid½á¹¹Ìå
-		Del_Operate  ¶ÔÓ¦Í·ÎÄ¼şÉ¾³ı²Ù×÷
-		Del_Layer    ÒªÉ¾³ıµÄ²ã È¡Öµ0-9
+/********************************************åˆ é™¤æ“ä½œ*************************************
+**å‚æ•°ï¼š_id å¯¹åº”çš„idç»“æ„ä½“
+		Del_Operate  å¯¹åº”å¤´æ–‡ä»¶åˆ é™¤æ“ä½œ
+		Del_Layer    è¦åˆ é™¤çš„å±‚ å–å€¼0-9
 *****************************************************************************************/
 void UIDelete(referee_id_t *_id, uint8_t Del_Operate, uint8_t Del_Layer)
 {
 	static UI_delete_t UI_delete_data;
-	uint8_t temp_datalength = Interactive_Data_LEN_Head + UI_Operate_LEN_Del; // ¼ÆËã½»»¥Êı¾İ³¤¶È
+	uint8_t temp_datalength = Interactive_Data_LEN_Head + UI_Operate_LEN_Del; // è®¡ç®—äº¤äº’æ•°æ®é•¿åº¦
 
 	UI_delete_data.FrameHeader.SOF = REFEREE_SOF;
 	UI_delete_data.FrameHeader.DataLength = temp_datalength;
@@ -28,35 +28,35 @@ void UIDelete(referee_id_t *_id, uint8_t Del_Operate, uint8_t Del_Layer)
 	UI_delete_data.datahead.receiver_ID = _id->Cilent_ID;
 	UI_delete_data.datahead.sender_ID = _id->Robot_ID;
 
-	UI_delete_data.Delete_Operate = Del_Operate; // É¾³ı²Ù×÷
+	UI_delete_data.Delete_Operate = Del_Operate; // åˆ é™¤æ“ä½œ
 	UI_delete_data.Layer = Del_Layer;
 
 	UI_delete_data.frametail = Get_CRC16_Check_Sum((uint8_t *)&UI_delete_data, LEN_HEADER + LEN_CMDID + temp_datalength, 0xFFFF);
-	/* ÌîÈë0xFFFF,¹ØÓÚcrcĞ£Ñé */
+	/* å¡«å…¥0xFFFF,å…³äºcrcæ ¡éªŒ */
 
-	RefereeSend((uint8_t *)&UI_delete_data, LEN_HEADER + LEN_CMDID + temp_datalength + LEN_TAIL); // ·¢ËÍ
+	RefereeSend((uint8_t *)&UI_delete_data, LEN_HEADER + LEN_CMDID + temp_datalength + LEN_TAIL); // å‘é€
 
-	UI_Seq++; // °üĞòºÅ+1
+	UI_Seq++; // åŒ…åºå·+1
 }
 
-/************************************************»æÖÆÖ±Ïß*************************************************
-**²ÎÊı£º*graph Graph_DataÀàĞÍ±äÁ¿Ö¸Õë£¬ÓÃÓÚ´æ·ÅÍ¼ĞÎÊı¾İ
-		graphname[3]   Í¼Æ¬Ãû³Æ£¬ÓÃÓÚ±êÊ¶¸ü¸Ä
-		Graph_Operate   Í¼Æ¬²Ù×÷£¬¼ûÍ·ÎÄ¼ş
-		Graph_Layer    Í¼²ã0-9
-		Graph_Color    Í¼ĞÎÑÕÉ«
-		Graph_Width    Í¼ĞÎÏß¿í
-		Start_x¡¢Start_y  Æğµãxy×ø±ê
-		End_x¡¢End_y   ÖÕµãxy×ø±ê
+/************************************************ç»˜åˆ¶ç›´çº¿*************************************************
+**å‚æ•°ï¼š*graph Graph_Dataç±»å‹å˜é‡æŒ‡é’ˆï¼Œç”¨äºå­˜æ”¾å›¾å½¢æ•°æ®
+		graphname[3]   å›¾ç‰‡åç§°ï¼Œç”¨äºæ ‡è¯†æ›´æ”¹
+		Graph_Operate   å›¾ç‰‡æ“ä½œï¼Œè§å¤´æ–‡ä»¶
+		Graph_Layer    å›¾å±‚0-9
+		Graph_Color    å›¾å½¢é¢œè‰²
+		Graph_Width    å›¾å½¢çº¿å®½
+		Start_xã€Start_y  èµ·ç‚¹xyåæ ‡
+		End_xã€End_y   ç»ˆç‚¹xyåæ ‡
 **********************************************************************************************************/
 
 void Line_Draw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, uint32_t Graph_Layer, uint32_t Graph_Color,
 			   uint32_t Graph_Width, uint32_t Start_x, uint32_t Start_y, uint32_t End_x, uint32_t End_y)
 {
 	int i;
-	for (i = 0; i < 3 && graphname[i] != '\0'; i++) // Ìî³äÖÁ¡®0¡¯ÎªÖ¹
+	for (i = 0; i < 3 && graphname[i] != '\0'; i++) // å¡«å……è‡³â€˜0â€™ä¸ºæ­¢
 	{
-		graph->graphic_name[2 - i] = graphname[i]; // °´ÄÚ´æµØÖ·Ôö´ó·½ÏòÌî³ä£¬ËùÒÔ»áÓĞiÓë2-i
+		graph->graphic_name[2 - i] = graphname[i]; // æŒ‰å†…å­˜åœ°å€å¢å¤§æ–¹å‘å¡«å……ï¼Œæ‰€ä»¥ä¼šæœ‰iä¸2-i
 	}
 
 	graph->operate_tpye = Graph_Operate;
@@ -74,15 +74,15 @@ void Line_Draw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, u
 	graph->end_y = End_y;
 }
 
-/************************************************»æÖÆ¾ØĞÎ*************************************************
-**²ÎÊı£º*graph Graph_DataÀàĞÍ±äÁ¿Ö¸Õë£¬ÓÃÓÚ´æ·ÅÍ¼ĞÎÊı¾İ
-		graphname[3]   Í¼Æ¬Ãû³Æ£¬ÓÃÓÚ±êÊ¶¸ü¸Ä
-		Graph_Operate   Í¼Æ¬²Ù×÷£¬¼ûÍ·ÎÄ¼ş
-		Graph_Layer    Í¼²ã0-9
-		Graph_Color    Í¼ĞÎÑÕÉ«
-		Graph_Width    Í¼ĞÎÏß¿í
-		Start_x¡¢Start_y    Æğµãxy×ø±ê
-		End_x¡¢End_y        ¶Ô½Ç¶¥µãxy×ø±ê
+/************************************************ç»˜åˆ¶çŸ©å½¢*************************************************
+**å‚æ•°ï¼š*graph Graph_Dataç±»å‹å˜é‡æŒ‡é’ˆï¼Œç”¨äºå­˜æ”¾å›¾å½¢æ•°æ®
+		graphname[3]   å›¾ç‰‡åç§°ï¼Œç”¨äºæ ‡è¯†æ›´æ”¹
+		Graph_Operate   å›¾ç‰‡æ“ä½œï¼Œè§å¤´æ–‡ä»¶
+		Graph_Layer    å›¾å±‚0-9
+		Graph_Color    å›¾å½¢é¢œè‰²
+		Graph_Width    å›¾å½¢çº¿å®½
+		Start_xã€Start_y    èµ·ç‚¹xyåæ ‡
+		End_xã€End_y        å¯¹è§’é¡¶ç‚¹xyåæ ‡
 **********************************************************************************************************/
 void Rectangle_Draw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, uint32_t Graph_Layer, uint32_t Graph_Color,
 					uint32_t Graph_Width, uint32_t Start_x, uint32_t Start_y, uint32_t End_x, uint32_t End_y)
@@ -108,15 +108,15 @@ void Rectangle_Draw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Opera
 	graph->end_y = End_y;
 }
 
-/************************************************»æÖÆÕûÔ²*************************************************
-**²ÎÊı£º*graph Graph_DataÀàĞÍ±äÁ¿Ö¸Õë£¬ÓÃÓÚ´æ·ÅÍ¼ĞÎÊı¾İ
-		graphname[3]   Í¼Æ¬Ãû³Æ£¬ÓÃÓÚ±êÊ¶¸ü¸Ä
-		Graph_Operate   Í¼Æ¬²Ù×÷£¬¼ûÍ·ÎÄ¼ş
-		Graph_Layer    Í¼²ã0-9
-		Graph_Color    Í¼ĞÎÑÕÉ«
-		Graph_Width    Í¼ĞÎÏß¿í
-		Start_x¡¢Start_y    Ô²ĞÄxy×ø±ê
-		Graph_Radius  Ô²ĞÎ°ë¾¶
+/************************************************ç»˜åˆ¶æ•´åœ†*************************************************
+**å‚æ•°ï¼š*graph Graph_Dataç±»å‹å˜é‡æŒ‡é’ˆï¼Œç”¨äºå­˜æ”¾å›¾å½¢æ•°æ®
+		graphname[3]   å›¾ç‰‡åç§°ï¼Œç”¨äºæ ‡è¯†æ›´æ”¹
+		Graph_Operate   å›¾ç‰‡æ“ä½œï¼Œè§å¤´æ–‡ä»¶
+		Graph_Layer    å›¾å±‚0-9
+		Graph_Color    å›¾å½¢é¢œè‰²
+		Graph_Width    å›¾å½¢çº¿å®½
+		Start_xã€Start_y    åœ†å¿ƒxyåæ ‡
+		Graph_Radius  åœ†å½¢åŠå¾„
 **********************************************************************************************************/
 
 void Circle_Draw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, uint32_t Graph_Layer, uint32_t Graph_Color,
@@ -143,15 +143,15 @@ void Circle_Draw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate,
 	graph->end_y = 0;
 }
 
-/************************************************»æÖÆÍÖÔ²*************************************************
-**²ÎÊı£º*graph Graph_DataÀàĞÍ±äÁ¿Ö¸Õë£¬ÓÃÓÚ´æ·ÅÍ¼ĞÎÊı¾İ
-		graphname[3]   Í¼Æ¬Ãû³Æ£¬ÓÃÓÚ±êÊ¶¸ü¸Ä
-		Graph_Operate   Í¼Æ¬²Ù×÷£¬¼ûÍ·ÎÄ¼ş
-		Graph_Layer    Í¼²ã0-9
-		Graph_Color    Í¼ĞÎÑÕÉ«
-		Graph_Width    Í¼ĞÎÏß¿í
-		Start_x¡¢Start_y    Ô²ĞÄxy×ø±ê
-		End_x¡¢End_y        xy°ëÖá³¤¶È
+/************************************************ç»˜åˆ¶æ¤­åœ†*************************************************
+**å‚æ•°ï¼š*graph Graph_Dataç±»å‹å˜é‡æŒ‡é’ˆï¼Œç”¨äºå­˜æ”¾å›¾å½¢æ•°æ®
+		graphname[3]   å›¾ç‰‡åç§°ï¼Œç”¨äºæ ‡è¯†æ›´æ”¹
+		Graph_Operate   å›¾ç‰‡æ“ä½œï¼Œè§å¤´æ–‡ä»¶
+		Graph_Layer    å›¾å±‚0-9
+		Graph_Color    å›¾å½¢é¢œè‰²
+		Graph_Width    å›¾å½¢çº¿å®½
+		Start_xã€Start_y    åœ†å¿ƒxyåæ ‡
+		End_xã€End_y        xyåŠè½´é•¿åº¦
 **********************************************************************************************************/
 void Elliptical_Draw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, uint32_t Graph_Layer, uint32_t Graph_Color,
 					 uint32_t Graph_Width, uint32_t Start_x, uint32_t Start_y, uint32_t end_x, uint32_t end_y)
@@ -178,16 +178,16 @@ void Elliptical_Draw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Oper
 	graph->end_y = end_y;
 }
 
-/************************************************»æÖÆÔ²»¡*************************************************
-**²ÎÊı£º*graph Graph_DataÀàĞÍ±äÁ¿Ö¸Õë£¬ÓÃÓÚ´æ·ÅÍ¼ĞÎÊı¾İ
-		graphname[3]   Í¼Æ¬Ãû³Æ£¬ÓÃÓÚ±êÊ¶¸ü¸Ä
-		Graph_Operate   Í¼Æ¬²Ù×÷£¬¼ûÍ·ÎÄ¼ş
-		Graph_Layer    Í¼²ã0-9
-		Graph_Color    Í¼ĞÎÑÕÉ«
-		Graph_StartAngle,Graph_EndAngle    ÆğÊ¼ÖÕÖ¹½Ç¶È
-		Graph_Width    Í¼ĞÎÏß¿í
-		Start_y,Start_y    Ô²ĞÄxy×ø±ê
-		x_Length,y_Length   xy°ëÖá³¤¶È
+/************************************************ç»˜åˆ¶åœ†å¼§*************************************************
+**å‚æ•°ï¼š*graph Graph_Dataç±»å‹å˜é‡æŒ‡é’ˆï¼Œç”¨äºå­˜æ”¾å›¾å½¢æ•°æ®
+		graphname[3]   å›¾ç‰‡åç§°ï¼Œç”¨äºæ ‡è¯†æ›´æ”¹
+		Graph_Operate   å›¾ç‰‡æ“ä½œï¼Œè§å¤´æ–‡ä»¶
+		Graph_Layer    å›¾å±‚0-9
+		Graph_Color    å›¾å½¢é¢œè‰²
+		Graph_StartAngle,Graph_EndAngle    èµ·å§‹ç»ˆæ­¢è§’åº¦
+		Graph_Width    å›¾å½¢çº¿å®½
+		Start_y,Start_y    åœ†å¿ƒxyåæ ‡
+		x_Length,y_Length   xyåŠè½´é•¿åº¦
 **********************************************************************************************************/
 
 void Arc_Draw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, uint32_t Graph_Layer, uint32_t Graph_Color,
@@ -215,17 +215,17 @@ void Arc_Draw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, ui
 	graph->end_y = end_y;
 }
 
-/************************************************»æÖÆ¸¡µãĞÍÊı¾İ*************************************************
-**²ÎÊı£º*graph Graph_DataÀàĞÍ±äÁ¿Ö¸Õë£¬ÓÃÓÚ´æ·ÅÍ¼ĞÎÊı¾İ
-		graphname[3]   Í¼Æ¬Ãû³Æ£¬ÓÃÓÚ±êÊ¶¸ü¸Ä
-		Graph_Operate   Í¼Æ¬²Ù×÷£¬¼ûÍ·ÎÄ¼ş
-		Graph_Layer    Í¼²ã0-9
-		Graph_Color    Í¼ĞÎÑÕÉ«
-		Graph_Size     ×ÖºÅ
-		Graph_Digit    Ğ¡ÊıÎ»Êı
-		Graph_Width    Í¼ĞÎÏß¿í
-		Start_x¡¢Start_y    ¿ªÊ¼×ø±ê
-		radius=a&0x3FF;   aÎª¸¡µãÊı³ËÒÔ1000ºóµÄ32Î»ÕûĞÍÊı
+/************************************************ç»˜åˆ¶æµ®ç‚¹å‹æ•°æ®*************************************************
+**å‚æ•°ï¼š*graph Graph_Dataç±»å‹å˜é‡æŒ‡é’ˆï¼Œç”¨äºå­˜æ”¾å›¾å½¢æ•°æ®
+		graphname[3]   å›¾ç‰‡åç§°ï¼Œç”¨äºæ ‡è¯†æ›´æ”¹
+		Graph_Operate   å›¾ç‰‡æ“ä½œï¼Œè§å¤´æ–‡ä»¶
+		Graph_Layer    å›¾å±‚0-9
+		Graph_Color    å›¾å½¢é¢œè‰²
+		Graph_Size     å­—å·
+		Graph_Digit    å°æ•°ä½æ•°
+		Graph_Width    å›¾å½¢çº¿å®½
+		Start_xã€Start_y    å¼€å§‹åæ ‡
+		radius=a&0x3FF;   aä¸ºæµ®ç‚¹æ•°ä¹˜ä»¥1000åçš„32ä½æ•´å‹æ•°
 		end_x=(a>>10)&0x7FF;
 		end_y=(a>>21)&0x7FF;
 **********************************************************************************************************/
@@ -255,16 +255,16 @@ void Float_Draw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate, 
 	graph->end_y = (Graph_Float >> 21) & 0x7FF;
 }
 
-/************************************************»æÖÆÕûĞÍÊı¾İ*************************************************
-**²ÎÊı£º*graph Graph_DataÀàĞÍ±äÁ¿Ö¸Õë£¬ÓÃÓÚ´æ·ÅÍ¼ĞÎÊı¾İ
-		graphname[3]   Í¼Æ¬Ãû³Æ£¬ÓÃÓÚ±êÊ¶¸ü¸Ä
-		Graph_Operate   Í¼Æ¬²Ù×÷£¬¼ûÍ·ÎÄ¼ş
-		Graph_Layer    Í¼²ã0-9
-		Graph_Color    Í¼ĞÎÑÕÉ«
-		Graph_Size     ×ÖºÅ
-		Graph_Width    Í¼ĞÎÏß¿í
-		Start_x¡¢Start_y    ¿ªÊ¼×ø±ê
-		radius=a&0x3FF;   aÎª32Î»ÕûĞÍÊı
+/************************************************ç»˜åˆ¶æ•´å‹æ•°æ®*************************************************
+**å‚æ•°ï¼š*graph Graph_Dataç±»å‹å˜é‡æŒ‡é’ˆï¼Œç”¨äºå­˜æ”¾å›¾å½¢æ•°æ®
+		graphname[3]   å›¾ç‰‡åç§°ï¼Œç”¨äºæ ‡è¯†æ›´æ”¹
+		Graph_Operate   å›¾ç‰‡æ“ä½œï¼Œè§å¤´æ–‡ä»¶
+		Graph_Layer    å›¾å±‚0-9
+		Graph_Color    å›¾å½¢é¢œè‰²
+		Graph_Size     å­—å·
+		Graph_Width    å›¾å½¢çº¿å®½
+		Start_xã€Start_y    å¼€å§‹åæ ‡
+		radius=a&0x3FF;   aä¸º32ä½æ•´å‹æ•°
 		end_x=(a>>10)&0x7FF;
 		end_y=(a>>21)&0x7FF;
 **********************************************************************************************************/
@@ -291,19 +291,19 @@ void Integer_Draw(Graph_Data_t *graph, char graphname[3], uint32_t Graph_Operate
 	graph->end_y = (Graph_Integer >> 21) & 0x7FF;
 }
 
-/************************************************»æÖÆ×Ö·ûĞÍÊı¾İ*************************************************
-**²ÎÊı£º*graph Graph_DataÀàĞÍ±äÁ¿Ö¸Õë£¬ÓÃÓÚ´æ·ÅÍ¼ĞÎÊı¾İ
-		graphname[3]   Í¼Æ¬Ãû³Æ£¬ÓÃÓÚ±êÊ¶¸ü¸Ä
-		Graph_Operate   Í¼Æ¬²Ù×÷£¬¼ûÍ·ÎÄ¼ş
-		Graph_Layer    Í¼²ã0-9
-		Graph_Color    Í¼ĞÎÑÕÉ«
-		Graph_Size     ×ÖºÅ
-		Graph_Width    Í¼ĞÎÏß¿í
-		Start_x¡¢Start_y    ¿ªÊ¼×ø±ê
+/************************************************ç»˜åˆ¶å­—ç¬¦å‹æ•°æ®*************************************************
+**å‚æ•°ï¼š*graph Graph_Dataç±»å‹å˜é‡æŒ‡é’ˆï¼Œç”¨äºå­˜æ”¾å›¾å½¢æ•°æ®
+		graphname[3]   å›¾ç‰‡åç§°ï¼Œç”¨äºæ ‡è¯†æ›´æ”¹
+		Graph_Operate   å›¾ç‰‡æ“ä½œï¼Œè§å¤´æ–‡ä»¶
+		Graph_Layer    å›¾å±‚0-9
+		Graph_Color    å›¾å½¢é¢œè‰²
+		Graph_Size     å­—å·
+		Graph_Width    å›¾å½¢çº¿å®½
+		Start_xã€Start_y    å¼€å§‹åæ ‡
 
-**²ÎÊı£º*graph Graph_DataÀàĞÍ±äÁ¿Ö¸Õë£¬ÓÃÓÚ´æ·ÅÍ¼ĞÎÊı¾İ
-		fmtĞèÒªÏÔÊ¾µÄ×Ö·û´®
-		´Ëº¯ÊıµÄÊµÏÖºÍ¾ßÌåÊ¹ÓÃÀàËÆÓÚprintfº¯Êı
+**å‚æ•°ï¼š*graph Graph_Dataç±»å‹å˜é‡æŒ‡é’ˆï¼Œç”¨äºå­˜æ”¾å›¾å½¢æ•°æ®
+		fmtéœ€è¦æ˜¾ç¤ºçš„å­—ç¬¦ä¸²
+		æ­¤å‡½æ•°çš„å®ç°å’Œå…·ä½“ä½¿ç”¨ç±»ä¼¼äºprintfå‡½æ•°
 **********************************************************************************************************/
 void Char_Draw(String_Data_t *graph, char graphname[3], uint32_t Graph_Operate, uint32_t Graph_Layer, uint32_t Graph_Color,
 			   uint32_t Graph_Size, uint32_t Graph_Width, uint32_t Start_x, uint32_t Start_y, char *fmt, ...)
@@ -329,27 +329,27 @@ void Char_Draw(String_Data_t *graph, char graphname[3], uint32_t Graph_Operate, 
 
 	va_list ap;
 	va_start(ap, fmt);
-	vsprintf((char *)graph->show_Data, fmt, ap); // Ê¹ÓÃ²ÎÊıÁĞ±í½øĞĞ¸ñÊ½»¯²¢Êä³öµ½×Ö·û´®
+	vsprintf((char *)graph->show_Data, fmt, ap); // ä½¿ç”¨å‚æ•°åˆ—è¡¨è¿›è¡Œæ ¼å¼åŒ–å¹¶è¾“å‡ºåˆ°å­—ç¬¦ä¸²
 	va_end(ap);
 	graph->Graph_Control.end_angle = strlen((const char *)graph->show_Data);
 }
 
-/* UIÍÆËÍº¯Êı£¨Ê¹¸ü¸ÄÉúĞ§£©
-   ²ÎÊı£º cnt   Í¼ĞÎ¸öÊı
-			...   Í¼ĞÎ±äÁ¿²ÎÊı
-   Tips£º£º¸Ãº¯ÊıÖ»ÄÜÍÆËÍ1£¬2£¬5£¬7¸öÍ¼ĞÎ£¬ÆäËûÊıÄ¿Ğ­ÒéÎ´Éæ¼°
+/* UIæ¨é€å‡½æ•°ï¼ˆä½¿æ›´æ”¹ç”Ÿæ•ˆï¼‰
+   å‚æ•°ï¼š cnt   å›¾å½¢ä¸ªæ•°
+			...   å›¾å½¢å˜é‡å‚æ•°
+   Tipsï¼šï¼šè¯¥å‡½æ•°åªèƒ½æ¨é€1ï¼Œ2ï¼Œ5ï¼Œ7ä¸ªå›¾å½¢ï¼Œå…¶ä»–æ•°ç›®åè®®æœªæ¶‰åŠ
  */
 void UI_ReFresh(referee_id_t *_id, int cnt, ...)
 {
 	UI_GraphReFresh_t UI_GraphReFresh_data;
 	Graph_Data_t graphData;
 
-	uint8_t temp_datalength = LEN_HEADER + LEN_CMDID + Interactive_Data_LEN_Head + UI_Operate_LEN_PerDraw * cnt + LEN_TAIL; // ¼ÆËã½»»¥Êı¾İ³¤¶È
+	uint8_t temp_datalength = LEN_HEADER + LEN_CMDID + Interactive_Data_LEN_Head + UI_Operate_LEN_PerDraw * cnt + LEN_TAIL; // è®¡ç®—äº¤äº’æ•°æ®é•¿åº¦
 
-	static uint8_t buffer[512]; // ½»»¥Êı¾İ»º´æ
+	static uint8_t buffer[512]; // äº¤äº’æ•°æ®ç¼“å­˜
 
-	va_list ap;		   // ´´½¨Ò»¸ö va_list ÀàĞÍ±äÁ¿
-	va_start(ap, cnt); // ³õÊ¼»¯ va_list ±äÁ¿ÎªÒ»¸ö²ÎÊıÁĞ±í
+	va_list ap;		   // åˆ›å»ºä¸€ä¸ª va_list ç±»å‹å˜é‡
+	va_start(ap, cnt); // åˆå§‹åŒ– va_list å˜é‡ä¸ºä¸€ä¸ªå‚æ•°åˆ—è¡¨
 
 	UI_GraphReFresh_data.FrameHeader.SOF = REFEREE_SOF;
 	UI_GraphReFresh_data.FrameHeader.DataLength = Interactive_Data_LEN_Head + cnt * UI_Operate_LEN_PerDraw;
@@ -376,25 +376,25 @@ void UI_ReFresh(referee_id_t *_id, int cnt, ...)
 
 	UI_GraphReFresh_data.datahead.receiver_ID = _id->Cilent_ID;
 	UI_GraphReFresh_data.datahead.sender_ID = _id->Robot_ID;
-	memcpy(buffer, (uint8_t *)&UI_GraphReFresh_data, LEN_HEADER + LEN_CMDID + Interactive_Data_LEN_Head); // ½«Ö¡Í·¡¢ÃüÁîÂë¡¢½»»¥Êı¾İÖ¡Í·Èı²¿·Ö¸´ÖÆµ½»º´æÖĞ
+	memcpy(buffer, (uint8_t *)&UI_GraphReFresh_data, LEN_HEADER + LEN_CMDID + Interactive_Data_LEN_Head); // å°†å¸§å¤´ã€å‘½ä»¤ç ã€äº¤äº’æ•°æ®å¸§å¤´ä¸‰éƒ¨åˆ†å¤åˆ¶åˆ°ç¼“å­˜ä¸­
 
-	for (uint8_t i = 0; i < cnt; i++) // ·¢ËÍ½»»¥Êı¾İµÄÊı¾İÖ¡£¬²¢¼ÆËãCRC16Ğ£ÑéÖµ
+	for (uint8_t i = 0; i < cnt; i++) // å‘é€äº¤äº’æ•°æ®çš„æ•°æ®å¸§ï¼Œå¹¶è®¡ç®—CRC16æ ¡éªŒå€¼
 	{
-		graphData = va_arg(ap, Graph_Data_t); // ·ÃÎÊ²ÎÊıÁĞ±íÖĞµÄÃ¿¸öÏî,µÚ¶ş¸ö²ÎÊıÊÇÄãÒª·µ»ØµÄ²ÎÊıµÄÀàĞÍ,ÔÚÈ¡ÖµÊ±ĞèÒª½«ÆäÇ¿ÖÆ×ª»¯ÎªÖ¸¶¨ÀàĞÍµÄ±äÁ¿
+		graphData = va_arg(ap, Graph_Data_t); // è®¿é—®å‚æ•°åˆ—è¡¨ä¸­çš„æ¯ä¸ªé¡¹,ç¬¬äºŒä¸ªå‚æ•°æ˜¯ä½ è¦è¿”å›çš„å‚æ•°çš„ç±»å‹,åœ¨å–å€¼æ—¶éœ€è¦å°†å…¶å¼ºåˆ¶è½¬åŒ–ä¸ºæŒ‡å®šç±»å‹çš„å˜é‡
 		memcpy(buffer + (LEN_HEADER + LEN_CMDID + Interactive_Data_LEN_Head + UI_Operate_LEN_PerDraw * i), (uint8_t *)&graphData, UI_Operate_LEN_PerDraw);
 	}
 	Append_CRC16_Check_Sum(buffer, temp_datalength);
 	RefereeSend(buffer, temp_datalength);
 
-	va_end(ap); // ½áÊø¿É±ä²ÎÊıµÄ»ñÈ¡
+	va_end(ap); // ç»“æŸå¯å˜å‚æ•°çš„è·å–
 }
 
-/************************************************UIÍÆËÍ×Ö·û£¨Ê¹¸ü¸ÄÉúĞ§£©*********************************/
+/************************************************UIæ¨é€å­—ç¬¦ï¼ˆä½¿æ›´æ”¹ç”Ÿæ•ˆï¼‰*********************************/
 void Char_ReFresh(referee_id_t *_id, String_Data_t string_Data)
 {
 	static UI_CharReFresh_t UI_CharReFresh_data;
 
-	uint8_t temp_datalength = Interactive_Data_LEN_Head + UI_Operate_LEN_DrawChar; // ¼ÆËã½»»¥Êı¾İ³¤¶È
+	uint8_t temp_datalength = Interactive_Data_LEN_Head + UI_Operate_LEN_DrawChar; // è®¡ç®—äº¤äº’æ•°æ®é•¿åº¦
 
 	UI_CharReFresh_data.FrameHeader.SOF = REFEREE_SOF;
 	UI_CharReFresh_data.FrameHeader.DataLength = temp_datalength;
@@ -412,7 +412,7 @@ void Char_ReFresh(referee_id_t *_id, String_Data_t string_Data)
 
 	UI_CharReFresh_data.frametail = Get_CRC16_Check_Sum((uint8_t *)&UI_CharReFresh_data, LEN_HEADER + LEN_CMDID + temp_datalength, 0xFFFF);
 
-	RefereeSend((uint8_t *)&UI_CharReFresh_data, LEN_HEADER + LEN_CMDID + temp_datalength + LEN_TAIL); // ·¢ËÍ
+	RefereeSend((uint8_t *)&UI_CharReFresh_data, LEN_HEADER + LEN_CMDID + temp_datalength + LEN_TAIL); // å‘é€
 
-	UI_Seq++; // °üĞòºÅ+1
+	UI_Seq++; // åŒ…åºå·+1
 }

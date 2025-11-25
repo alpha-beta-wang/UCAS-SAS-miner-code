@@ -150,7 +150,7 @@ int main(void)
     usart1_tx_dma_init();
     nuc_control_init();
     const static RC_ctrl_t *rc_p;
-    rc_p = get_remote_control_point(); // »ñÈ¡Ò£¿ØÆ÷Êı¾İ
+    rc_p = get_remote_control_point(); // è·å–é¥æ§å™¨æ•°æ®
     
   /* USER CODE END 2 */
 

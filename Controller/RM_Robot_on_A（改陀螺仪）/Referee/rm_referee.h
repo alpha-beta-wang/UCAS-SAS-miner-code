@@ -11,7 +11,7 @@ extern uint8_t UI_Seq;
 
 #pragma pack(1)
 #define RE_TX_BUFFER_SIZE 1024
-//·¢ËÍ»º³åÇø½á¹¹Ìå¶¨Òå
+//å‘é€ç¼“å†²åŒºç»“æ„ä½“å®šä¹‰
 typedef struct
 {
 	uint8_t buffer[RE_TX_BUFFER_SIZE];
@@ -20,18 +20,18 @@ typedef struct
 
 typedef struct
 {
-	uint8_t Robot_Color;		// »úÆ÷ÈËÑÕÉ«
-	uint16_t Robot_ID;			// ±¾»úÆ÷ÈËID
-	uint16_t Cilent_ID;			// ±¾»úÆ÷ÈË¶ÔÓ¦µÄ¿Í»§¶ËID
-	uint16_t Receiver_Robot_ID; // »úÆ÷ÈË³µ¼äÍ¨ĞÅÊ±½ÓÊÕÕßµÄID£¬±ØĞëºÍ±¾»úÆ÷ÈËÍ¬ÑÕÉ«
+	uint8_t Robot_Color;		// æœºå™¨äººé¢œè‰²
+	uint16_t Robot_ID;			// æœ¬æœºå™¨äººID
+	uint16_t Cilent_ID;			// æœ¬æœºå™¨äººå¯¹åº”çš„å®¢æˆ·ç«¯ID
+	uint16_t Receiver_Robot_ID; // æœºå™¨äººè½¦é—´é€šä¿¡æ—¶æ¥æ”¶è€…çš„IDï¼Œå¿…é¡»å’Œæœ¬æœºå™¨äººåŒé¢œè‰²
 }referee_id_t;
 
-// ´Ë½á¹¹Ìå°üº¬²ÃÅĞÏµÍ³½ÓÊÕÊı¾İÒÔ¼°UI»æÖÆÓë»úÆ÷ÈË³µ¼äÍ¨ĞÅµÄÏà¹ØĞÅÏ¢
+// æ­¤ç»“æ„ä½“åŒ…å«è£åˆ¤ç³»ç»Ÿæ¥æ”¶æ•°æ®ä»¥åŠUIç»˜åˆ¶ä¸æœºå™¨äººè½¦é—´é€šä¿¡çš„ç›¸å…³ä¿¡æ¯
 typedef struct
 {
 	referee_id_t referee_id;
 
-	xFrameHeader FrameHeader; // ½ÓÊÕµ½µÄÖ¡Í·ĞÅÏ¢
+	xFrameHeader FrameHeader; // æ¥æ”¶åˆ°çš„å¸§å¤´ä¿¡æ¯
 	uint16_t CmdID;
 	game_state_t GameState;							   		// 0x0001
 	game_result_t GameResult;						   		// 0x0002
@@ -59,14 +59,14 @@ typedef struct
 	map_command_t MapCommand;								// 0x0303
 	remote_control_t RemoteControl;                         // 0x0304
 	
-	// ×Ô¶¨Òå½»»¥Êı¾İµÄ½ÓÊÕ
+	// è‡ªå®šä¹‰äº¤äº’æ•°æ®çš„æ¥æ”¶
 	Communicate_ReceiveData_t ReceiveData;
 
 	uint8_t init_flag;
 
 }referee_info_t;
 
-extern referee_info_t referee_info;			  // ²ÃÅĞÏµÍ³Êı¾İ
+extern referee_info_t referee_info;			  // è£åˆ¤ç³»ç»Ÿæ•°æ®
 
 typedef struct
 {
@@ -78,12 +78,12 @@ typedef struct
 	uint32_t Power_flag : 1;
 } Referee_Interactive_Flag_t;
 
-// ´Ë½á¹¹Ìå°üº¬UI»æÖÆÓë»úÆ÷ÈË³µ¼äÍ¨ĞÅµÄĞèÒªµÄÆäËû·Ç²ÃÅĞÏµÍ³Êı¾İ
+// æ­¤ç»“æ„ä½“åŒ…å«UIç»˜åˆ¶ä¸æœºå™¨äººè½¦é—´é€šä¿¡çš„éœ€è¦çš„å…¶ä»–éè£åˆ¤ç³»ç»Ÿæ•°æ®
 typedef struct
 {
 	ui_mode_e ui_mode;
 	Referee_Interactive_Flag_t Referee_Interactive_Flag;
-	// ÎªUI»æÖÆÒÔ¼°½»»¥Êı¾İËùÓÃ
+	// ä¸ºUIç»˜åˆ¶ä»¥åŠäº¤äº’æ•°æ®æ‰€ç”¨
 	
 	ChassisModel_e ChassisModel;
 	LoaderModel_e ShootModel;
@@ -101,19 +101,19 @@ typedef struct
 #pragma pack()
 
 /**
- * @brief ²ÃÅĞÏµÍ³Í¨ĞÅ³õÊ¼»¯,¸Ãº¯Êı»á³õÊ¼»¯²ÃÅĞÏµÍ³´®¿Ú,¿ªÆôÖĞ¶Ï
+ * @brief è£åˆ¤ç³»ç»Ÿé€šä¿¡åˆå§‹åŒ–,è¯¥å‡½æ•°ä¼šåˆå§‹åŒ–è£åˆ¤ç³»ç»Ÿä¸²å£,å¼€å¯ä¸­æ–­
  *
- * @param referee_usart_handle ´®¿Úhandle,C°åÒ»°ãÓÃ´®¿Ú6
- * @return referee_info_t* ·µ»Ø²ÃÅĞÏµÍ³·´À¡µÄÊı¾İ,°üÀ¨ÈÈÁ¿/ÑªÁ¿/×´Ì¬µÈ
+ * @param referee_usart_handle ä¸²å£handle,Cæ¿ä¸€èˆ¬ç”¨ä¸²å£6
+ * @return referee_info_t* è¿”å›è£åˆ¤ç³»ç»Ÿåé¦ˆçš„æ•°æ®,åŒ…æ‹¬çƒ­é‡/è¡€é‡/çŠ¶æ€ç­‰
  */
 referee_info_t *RefereeInit(UART_HandleTypeDef *referee_usart_handle);
 
 /**
- * @brief UI»æÖÆºÍ½»»¥ÊıµÄ·¢ËÍ½Ó¿Ú,ÓÉUI»æÖÆÈÎÎñºÍ¶à»úÍ¨ĞÅº¯Êıµ÷ÓÃ
- * @note ÄÚ²¿°üº¬ÁËÒ»¸öÊµÊ±ÏµÍ³µÄÑÓÊ±º¯Êı,ÕâÊÇÒòÎª²ÃÅĞÏµÍ³½ÓÊÕCMDÊı¾İÖÁ¸ßÎ»10Hz
+ * @brief UIç»˜åˆ¶å’Œäº¤äº’æ•°çš„å‘é€æ¥å£,ç”±UIç»˜åˆ¶ä»»åŠ¡å’Œå¤šæœºé€šä¿¡å‡½æ•°è°ƒç”¨
+ * @note å†…éƒ¨åŒ…å«äº†ä¸€ä¸ªå®æ—¶ç³»ç»Ÿçš„å»¶æ—¶å‡½æ•°,è¿™æ˜¯å› ä¸ºè£åˆ¤ç³»ç»Ÿæ¥æ”¶CMDæ•°æ®è‡³é«˜ä½10Hz
  *
- * @param send ·¢ËÍÊı¾İÊ×µØÖ·
- * @param tx_len ·¢ËÍ³¤¶È
+ * @param send å‘é€æ•°æ®é¦–åœ°å€
+ * @param tx_len å‘é€é•¿åº¦
  */
 void RefereeSend(uint8_t *send, uint16_t tx_len);
 

@@ -6,12 +6,12 @@
 #define REFEREE_SOF 0XA5
 #define Robot_Red 0
 #define Robot_Blue 1
-#define Communicate_Data_LEN 5 // ×Ô¶¨Òå½»»¥Êı¾İ³¤¶È£¬¸Ã³¤¶È¾ö¶¨ÁËÎÒ·½·¢ËÍºÍËû·½½ÓÊÕ£¬×Ô¶¨Òå½»»¥Êı¾İĞ­Òé¸ü¸ÄÊ±Ö»ĞèÒª¸ü¸Ä´Ëºê¶¨Òå¼´¿É
+#define Communicate_Data_LEN 5 // è‡ªå®šä¹‰äº¤äº’æ•°æ®é•¿åº¦ï¼Œè¯¥é•¿åº¦å†³å®šäº†æˆ‘æ–¹å‘é€å’Œä»–æ–¹æ¥æ”¶ï¼Œè‡ªå®šä¹‰äº¤äº’æ•°æ®åè®®æ›´æ”¹æ—¶åªéœ€è¦æ›´æ”¹æ­¤å®å®šä¹‰å³å¯
 
 
 #pragma pack(1)
 
-/* Í¨ĞÅĞ­Òé¸ñÊ½Æ«ÒÆ£¬Ã¶¾ÙÀàĞÍ,´úÌæ#defineÉùÃ÷ */
+/* é€šä¿¡åè®®æ ¼å¼åç§»ï¼Œæšä¸¾ç±»å‹,ä»£æ›¿#defineå£°æ˜ */
 typedef enum
 {
 	FRAME_HEADER_Offset = 0,
@@ -19,28 +19,28 @@ typedef enum
 	DATA_Offset = 7,
 }JudgeFrameOffset_e;
 
-/* Í¨ĞÅĞ­Òé³¤¶È */
+/* é€šä¿¡åè®®é•¿åº¦ */
 typedef enum
 {
-	LEN_HEADER = 5, // Ö¡Í·³¤
-	LEN_CMDID = 2,	// ÃüÁîÂë³¤¶È
-	LEN_TAIL = 2,	// Ö¡Î²CRC16
+	LEN_HEADER = 5, // å¸§å¤´é•¿
+	LEN_CMDID = 2,	// å‘½ä»¤ç é•¿åº¦
+	LEN_TAIL = 2,	// å¸§å°¾CRC16
 
-	LEN_CRC8 = 4, // Ö¡Í·CRC8Ğ£Ñé³¤¶È=Ö¡Í·+Êı¾İ³¤+°üĞòºÅ
+	LEN_CRC8 = 4, // å¸§å¤´CRC8æ ¡éªŒé•¿åº¦=å¸§å¤´+æ•°æ®é•¿+åŒ…åºå·
 }JudgeFrameLength_e;
 
-/****************************Ö¡Í·****************************/
+/****************************å¸§å¤´****************************/
 
-/* Ö¡Í·Æ«ÒÆ */
+/* å¸§å¤´åç§» */
 typedef enum
 {
-	SOF = 0,		 // ÆğÊ¼Î»
-	DATA_LENGTH = 1, // Ö¡ÄÚÊı¾İ³¤¶È,¸ù¾İÕâ¸öÀ´»ñÈ¡Êı¾İ³¤¶È
-	SEQ = 3,		 // °üĞòºÅ
+	SOF = 0,		 // èµ·å§‹ä½
+	DATA_LENGTH = 1, // å¸§å†…æ•°æ®é•¿åº¦,æ ¹æ®è¿™ä¸ªæ¥è·å–æ•°æ®é•¿åº¦
+	SEQ = 3,		 // åŒ…åºå·
 	CRC8 = 4		 // CRC8
 }FrameHeaderOffset_e;
 
-/* Ö¡Í·¶¨Òå */
+/* å¸§å¤´å®šä¹‰ */
 typedef struct
 {
 	uint8_t SOF;
@@ -49,44 +49,44 @@ typedef struct
 	uint8_t CRC8;
 }xFrameHeader;
 
-/****************************cmd_idÃüÁîÂëËµÃ÷****************************/
-/****************************cmd_idÃüÁîÂëËµÃ÷****************************/
+/****************************cmd_idå‘½ä»¤ç è¯´æ˜****************************/
+/****************************cmd_idå‘½ä»¤ç è¯´æ˜****************************/
 
-/* ÃüÁîÂëID,ÓÃÀ´ÅĞ¶Ï½ÓÊÕµÄÊÇÊ²Ã´Êı¾İ */
+/* å‘½ä»¤ç ID,ç”¨æ¥åˆ¤æ–­æ¥æ”¶çš„æ˜¯ä»€ä¹ˆæ•°æ® */
 typedef enum
 {
-	ID_game_state = 0x0001,				   // ±ÈÈü×´Ì¬Êı¾İ
-	ID_game_result = 0x0002,			   // ±ÈÈü½á¹ûÊı¾İ
-	ID_game_robot_survivors = 0x0003,	   // ±ÈÈü»úÆ÷ÈËÑªÁ¿Êı¾İ
-	ID_event_data = 0x0101,				   // ³¡µØÊÂ¼şÊı¾İ
-	ID_supply_projectile_action = 0x0102,  // ³¡µØ²¹¸øÕ¾¶¯×÷±êÊ¶Êı¾İ
-	ID_referee_warning = 0x0104,           // ¼º·½×îºóÒ»´ÎÊÜµ½ÅĞ·£µÄµÈ¼¶
-	ID_dart_info = 0x0105,				   // ·ÉïÚÏà¹ØÊı¾İ
-	ID_game_robot_state = 0x0201,		   // »úÆ÷ÈË×´Ì¬Êı¾İ
-	ID_power_heat_data = 0x0202,		   // ÊµÊ±¹¦ÂÊÈÈÁ¿Êı¾İ
-	ID_robot_pos = 0x0203,			       // »úÆ÷ÈËÎ»ÖÃÊı¾İ
-	ID_buff = 0x0204,				       // »úÆ÷ÈËÔöÒæÊı¾İ
-	ID_air_support_data = 0x0205,	       // ¿ÕÖĞ»úÆ÷ÈËÄÜÁ¿×´Ì¬Êı¾İ
-	ID_hurt_data = 0x0206,				   // ÉËº¦×´Ì¬Êı¾İ
-	ID_shoot_data = 0x0207,				   // ÊµÊ±Éä»÷Êı¾İ
-	ID_projectile_allowance = 0x0208,	   // µ¯ÍèÔÊĞí·¢ÉäÁ¿ÓëÊ£Óà½ğ±ÒÊı
-	ID_rfid_status = 0x0209,			   // RFID×´Ì¬
-	ID_dart_client_cmd = 0x020A,		   // ·ÉïÚÏà¹ØÊı¾İ
-	ID_ground_robot_position = 0x020B,     // ¼º·½»úÆ÷ÈË×ø±êÎ»ÖÃ
-	ID_radar_mark_data = 0x020C,           // À×´ï±ê¼Ç½ø¶È
-	ID_sentry_info = 0x020D,               // ÉÚ±øĞÅÏ¢Êı¾İ
-	ID_radar_info = 0x020E,			       // À×´ïĞÅÏ¢Êı¾İ
-	ID_student_interactive = 0x0301,	   // »úÆ÷ÈË¼ä½»»¥Êı¾İ
-	ID_custom_robot_data = 0x0302,         // ×Ô¶¨Òå¿ØÖÆÆ÷Óë»úÆ÷ÈË½»»¥Êı¾İ
-	ID_map_command = 0x0303,               // Ğ¡µØÍ¼½»»¥Êı¾İ
-	ID_remote_control = 0x0304,			   // ¼üÊóÒ£¿ØÊı¾İ
-	ID_map_robot_data = 0x0305,            // À×´ï·¢ËÍ¶Ô·½»úÆ÷ÈË×ø±êÊı¾İ
-	ID_custom_client_data = 0x0306,        // ×Ô¶¨Òå¿ØÖÆÆ÷Ä£Äâ¼üÊó²Ù×÷Ñ¡ÊÖ¶Ë
-	ID_map_data = 0x0307,                  // ×Ô¶¯¿ØÖÆ»úÆ÷ÈË·¢ËÍÂ·¾¶×ø±êÊı¾İ
-	ID_custom_info = 0x0308,               // »úÆ÷ÈËÏò¿Í»§¶Ë·¢ËÍ×Ô¶¨ÒåÊı¾İ
+	ID_game_state = 0x0001,				   // æ¯”èµ›çŠ¶æ€æ•°æ®
+	ID_game_result = 0x0002,			   // æ¯”èµ›ç»“æœæ•°æ®
+	ID_game_robot_survivors = 0x0003,	   // æ¯”èµ›æœºå™¨äººè¡€é‡æ•°æ®
+	ID_event_data = 0x0101,				   // åœºåœ°äº‹ä»¶æ•°æ®
+	ID_supply_projectile_action = 0x0102,  // åœºåœ°è¡¥ç»™ç«™åŠ¨ä½œæ ‡è¯†æ•°æ®
+	ID_referee_warning = 0x0104,           // å·±æ–¹æœ€åä¸€æ¬¡å—åˆ°åˆ¤ç½šçš„ç­‰çº§
+	ID_dart_info = 0x0105,				   // é£é•–ç›¸å…³æ•°æ®
+	ID_game_robot_state = 0x0201,		   // æœºå™¨äººçŠ¶æ€æ•°æ®
+	ID_power_heat_data = 0x0202,		   // å®æ—¶åŠŸç‡çƒ­é‡æ•°æ®
+	ID_robot_pos = 0x0203,			       // æœºå™¨äººä½ç½®æ•°æ®
+	ID_buff = 0x0204,				       // æœºå™¨äººå¢ç›Šæ•°æ®
+	ID_air_support_data = 0x0205,	       // ç©ºä¸­æœºå™¨äººèƒ½é‡çŠ¶æ€æ•°æ®
+	ID_hurt_data = 0x0206,				   // ä¼¤å®³çŠ¶æ€æ•°æ®
+	ID_shoot_data = 0x0207,				   // å®æ—¶å°„å‡»æ•°æ®
+	ID_projectile_allowance = 0x0208,	   // å¼¹ä¸¸å…è®¸å‘å°„é‡ä¸å‰©ä½™é‡‘å¸æ•°
+	ID_rfid_status = 0x0209,			   // RFIDçŠ¶æ€
+	ID_dart_client_cmd = 0x020A,		   // é£é•–ç›¸å…³æ•°æ®
+	ID_ground_robot_position = 0x020B,     // å·±æ–¹æœºå™¨äººåæ ‡ä½ç½®
+	ID_radar_mark_data = 0x020C,           // é›·è¾¾æ ‡è®°è¿›åº¦
+	ID_sentry_info = 0x020D,               // å“¨å…µä¿¡æ¯æ•°æ®
+	ID_radar_info = 0x020E,			       // é›·è¾¾ä¿¡æ¯æ•°æ®
+	ID_student_interactive = 0x0301,	   // æœºå™¨äººé—´äº¤äº’æ•°æ®
+	ID_custom_robot_data = 0x0302,         // è‡ªå®šä¹‰æ§åˆ¶å™¨ä¸æœºå™¨äººäº¤äº’æ•°æ®
+	ID_map_command = 0x0303,               // å°åœ°å›¾äº¤äº’æ•°æ®
+	ID_remote_control = 0x0304,			   // é”®é¼ é¥æ§æ•°æ®
+	ID_map_robot_data = 0x0305,            // é›·è¾¾å‘é€å¯¹æ–¹æœºå™¨äººåæ ‡æ•°æ®
+	ID_custom_client_data = 0x0306,        // è‡ªå®šä¹‰æ§åˆ¶å™¨æ¨¡æ‹Ÿé”®é¼ æ“ä½œé€‰æ‰‹ç«¯
+	ID_map_data = 0x0307,                  // è‡ªåŠ¨æ§åˆ¶æœºå™¨äººå‘é€è·¯å¾„åæ ‡æ•°æ®
+	ID_custom_info = 0x0308,               // æœºå™¨äººå‘å®¢æˆ·ç«¯å‘é€è‡ªå®šä¹‰æ•°æ®
 }CmdID_e;
 
-/* ÃüÁîÂëÊı¾İ¶Î³¤,¸ù¾İ¹Ù·½Ğ­ÒéÀ´¶¨Òå³¤¶È£¬»¹ÓĞ×Ô¶¨ÒåÊı¾İ³¤¶È */
+/* å‘½ä»¤ç æ•°æ®æ®µé•¿,æ ¹æ®å®˜æ–¹åè®®æ¥å®šä¹‰é•¿åº¦ï¼Œè¿˜æœ‰è‡ªå®šä¹‰æ•°æ®é•¿åº¦ */
 typedef enum
 {
 	LEN_game_state = 11,						 // 0x0001
@@ -120,7 +120,7 @@ typedef enum
 	LEN_custom_info = 34,						 // 0x0308
 }JudgeDataLength_e;
 
-/* ID: 0x0001  Byte:  11    ±ÈÈü×´Ì¬Êı¾İ */
+/* ID: 0x0001  Byte:  11    æ¯”èµ›çŠ¶æ€æ•°æ® */
 typedef struct 
 {
 	uint8_t game_type : 4;
@@ -129,13 +129,13 @@ typedef struct
 	uint64_t SyncTimeStamp;
 }game_state_t;
 
-/* ID: 0x0002  Byte:  11    ±ÈÈü½á¹ûÊı¾İ */
+/* ID: 0x0002  Byte:  11    æ¯”èµ›ç»“æœæ•°æ® */
 typedef struct
 {
 	uint8_t winner;
 }game_result_t;
 
-/* ID: 0x0003  Byte:  32    »úÆ÷ÈËÑªÁ¿Êı¾İ */
+/* ID: 0x0003  Byte:  32    æœºå™¨äººè¡€é‡æ•°æ® */
 typedef struct
 {
 	uint16_t red_1_robot_HP;
@@ -156,13 +156,13 @@ typedef struct
 	uint16_t blue_base_HP;
 }game_robot_HP_t;
 
-/* ID: 0x0101  Byte:  4    ³¡µØÊÂ¼şÊı¾İ */
+/* ID: 0x0101  Byte:  4    åœºåœ°äº‹ä»¶æ•°æ® */
 typedef struct 
 {
 	uint32_t event_type;
 }event_data_t;
 
-/* ID: 0x0102  Byte:  4     ²¹¸øÕ¾¶¯×÷±êÊ¶Êı¾İ */
+/* ID: 0x0102  Byte:  4     è¡¥ç»™ç«™åŠ¨ä½œæ ‡è¯†æ•°æ® */
 typedef struct 
 {
 	uint8_t reserved;
@@ -171,7 +171,7 @@ typedef struct
 	uint8_t supply_projectile_num;
 }ext_supply_projectile_action_t;
 
-/* ID: 0x0104  Byte:  3     ²ÃÅĞ¾¯¸æÊı¾İ */
+/* ID: 0x0104  Byte:  3     è£åˆ¤è­¦å‘Šæ•°æ® */
 typedef struct
 {
 	uint8_t level;
@@ -179,75 +179,75 @@ typedef struct
 	uint8_t count;
 }referee_warning_t;
 
-/* ID: 0x0105  Byte:  3     ·ÉïÚ·¢ÉäÏà¹ØÊı¾İ */
+/* ID: 0x0105  Byte:  3     é£é•–å‘å°„ç›¸å…³æ•°æ® */
 typedef struct
 {
 	uint8_t dart_remaining_time;
 	uint16_t dart_info;
 }dart_info_t;
 
-/* ID: 0x0201  Byte:  13     »úÆ÷ÈËĞÔÄÜÌåÏµÊı¾İ */
+/* ID: 0x0201  Byte:  13     æœºå™¨äººæ€§èƒ½ä½“ç³»æ•°æ® */
 typedef struct 
 {
-	uint8_t robot_id;//±¾»úÆ÷ÈË ID
-	uint8_t robot_level;//»úÆ÷ÈËµÈ¼¶
-	uint16_t remain_HP;//»úÆ÷ÈËÊ£ÓàÑªÁ¿
-	uint16_t max_HP;//»úÆ÷ÈËÉÏÏŞÑªÁ¿
+	uint8_t robot_id;//æœ¬æœºå™¨äºº ID
+	uint8_t robot_level;//æœºå™¨äººç­‰çº§
+	uint16_t remain_HP;//æœºå™¨äººå‰©ä½™è¡€é‡
+	uint16_t max_HP;//æœºå™¨äººä¸Šé™è¡€é‡
 
-	uint16_t shooter_barrel_cooling_value;//»úÆ÷ÈËÇ¹¿ÚÈÈÁ¿Ã¿ÃëÀäÈ´Öµ
-	uint16_t shooter_barrel_heat_limit;//»úÆ÷ÈËÇ¹¿ÚÈÈÁ¿ÉÏÏŞ
-	uint16_t chassis_power_limit;//»úÆ÷ÈËµ×ÅÌ¹¦ÂÊÉÏÏŞ
+	uint16_t shooter_barrel_cooling_value;//æœºå™¨äººæªå£çƒ­é‡æ¯ç§’å†·å´å€¼
+	uint16_t shooter_barrel_heat_limit;//æœºå™¨äººæªå£çƒ­é‡ä¸Šé™
+	uint16_t chassis_power_limit;//æœºå™¨äººåº•ç›˜åŠŸç‡ä¸Šé™
 
-	uint8_t mains_power_gimbal_output : 1;//gimbal ¿ÚÊä³ö£º 1 ÎªÓĞ 24V Êä³ö£¬0 ÎªÎŞ 24v Êä³ö£»
-	uint8_t mains_power_chassis_output : 1;//£ºchassis ¿ÚÊä³ö£º1 ÎªÓĞ 24V Êä³ö£¬0 ÎªÎŞ 24v Êä³ö£»
-	uint8_t mains_power_shooter_output : 1;//shooter ¿ÚÊä³ö£º1 ÎªÓĞ 24V Êä³ö£¬0 ÎªÎŞ 24v Êä³ö£»
+	uint8_t mains_power_gimbal_output : 1;//gimbal å£è¾“å‡ºï¼š 1 ä¸ºæœ‰ 24V è¾“å‡ºï¼Œ0 ä¸ºæ—  24v è¾“å‡ºï¼›
+	uint8_t mains_power_chassis_output : 1;//ï¼šchassis å£è¾“å‡ºï¼š1 ä¸ºæœ‰ 24V è¾“å‡ºï¼Œ0 ä¸ºæ—  24v è¾“å‡ºï¼›
+	uint8_t mains_power_shooter_output : 1;//shooter å£è¾“å‡ºï¼š1 ä¸ºæœ‰ 24V è¾“å‡ºï¼Œ0 ä¸ºæ—  24v è¾“å‡ºï¼›
 }robot_status_t;
 
-/* ID: 0x0202  Byte:  16    ÊµÊ±µ×ÅÌ¹¦ÂÊºÍÇ¹¿ÚÈÈÁ¿Êı¾İ */
+/* ID: 0x0202  Byte:  16    å®æ—¶åº•ç›˜åŠŸç‡å’Œæªå£çƒ­é‡æ•°æ® */
 typedef struct
 {
-	uint16_t chassis_voltage;//µ×ÅÌÊä³öµçÑ¹ µ¥Î» ºÁ·ü
-	uint16_t chassis_current;//µ×ÅÌÊä³öµçÁ÷ µ¥Î» ºÁ°²
-	float chassis_power;//µ×ÅÌÊä³ö¹¦ÂÊ µ¥Î» W Íß
-	uint16_t chassis_power_buffer;//µ×ÅÌ¹¦ÂÊ»º³å µ¥Î» J ½¹¶ú ±¸×¢£º·ÉÆÂ¸ù¾İ¹æÔòÔö¼ÓÖÁ 250J
-	uint16_t shooter_id1_17mm_barrel_heat;//1 ºÅ 17mm Ç¹¿ÚÈÈÁ¿
-	uint16_t shooter_id2_17mm_barrel_heat;//2 ºÅ 17mm Ç¹¿ÚÈÈÁ¿
-	uint16_t shooter_id1_42mm_barrel_heat;//	 42mm Ç¹¿ÚÈÈÁ¿
+	uint16_t chassis_voltage;//åº•ç›˜è¾“å‡ºç”µå‹ å•ä½ æ¯«ä¼
+	uint16_t chassis_current;//åº•ç›˜è¾“å‡ºç”µæµ å•ä½ æ¯«å®‰
+	float chassis_power;//åº•ç›˜è¾“å‡ºåŠŸç‡ å•ä½ W ç“¦
+	uint16_t chassis_power_buffer;//åº•ç›˜åŠŸç‡ç¼“å†² å•ä½ J ç„¦è€³ å¤‡æ³¨ï¼šé£å¡æ ¹æ®è§„åˆ™å¢åŠ è‡³ 250J
+	uint16_t shooter_id1_17mm_barrel_heat;//1 å· 17mm æªå£çƒ­é‡
+	uint16_t shooter_id2_17mm_barrel_heat;//2 å· 17mm æªå£çƒ­é‡
+	uint16_t shooter_id1_42mm_barrel_heat;//	 42mm æªå£çƒ­é‡
 }power_heat_data_t;
 
-/* ID: 0x0203  Byte:  16    »úÆ÷ÈËÎ»ÖÃÊı¾İ */
+/* ID: 0x0203  Byte:  16    æœºå™¨äººä½ç½®æ•°æ® */
 typedef struct //0x0203
 {
 	float x;
 	float y;
-	float yaw;//»úÆ÷ÈË²âËÙÄ£¿é³¯Ïò
+	float yaw;//æœºå™¨äººæµ‹é€Ÿæ¨¡å—æœå‘
 }robot_pos_t;
 
-/* ID: 0x0204  Byte:  6     »úÆ÷ÈËÔöÒæÊı¾İ */
+/* ID: 0x0204  Byte:  6     æœºå™¨äººå¢ç›Šæ•°æ® */
 typedef struct 
 {
-	uint8_t recovery_buff;//»úÆ÷ÈË»ØÑªÔöÒæ(ÒÔÏÂ¶¼ÊÇ°Ù·Ö±È)
-	uint8_t cooling_buff;//»úÆ÷ÈËÇ¹¿ÚÀäÈ´±¶ÂÊ
-	uint8_t defence_buff;//»úÆ÷ÈË·ÀÓùÔöÒæ
-	uint8_t vulnerability_buff;//»úÆ÷ÈË¸º·ÀÓùÔöÒæ
-	uint8_t attack_buff;//»úÆ÷ÈË¹¥»÷ÔöÒæ
+	uint8_t recovery_buff;//æœºå™¨äººå›è¡€å¢ç›Š(ä»¥ä¸‹éƒ½æ˜¯ç™¾åˆ†æ¯”)
+	uint8_t cooling_buff;//æœºå™¨äººæªå£å†·å´å€ç‡
+	uint8_t defence_buff;//æœºå™¨äººé˜²å¾¡å¢ç›Š
+	uint8_t vulnerability_buff;//æœºå™¨äººè´Ÿé˜²å¾¡å¢ç›Š
+	uint8_t attack_buff;//æœºå™¨äººæ”»å‡»å¢ç›Š
 }buff_t;
 
-/* ID: 0x0205  Byte:  2    ¿ÕÖĞÖ§Ô®Ê±¼äÊı¾İ */
-typedef struct //0x0205	ÎŞÈË»ú
+/* ID: 0x0205  Byte:  2    ç©ºä¸­æ”¯æ´æ—¶é—´æ•°æ® */
+typedef struct //0x0205	æ— äººæœº
 {
-	uint8_t airforce_status;//¿ÕÖĞ»úÆ÷ÈË×´Ì¬
-	uint8_t attack_time;//´Ë×´Ì¬µÄÊ£ÓàÊ±¼ä
+	uint8_t airforce_status;//ç©ºä¸­æœºå™¨äººçŠ¶æ€
+	uint8_t attack_time;//æ­¤çŠ¶æ€çš„å‰©ä½™æ—¶é—´
 }air_support_data_t;
 
-/* ID: 0x0206  Byte:  1    ÉËº¦×´Ì¬Êı¾İ */
+/* ID: 0x0206  Byte:  1    ä¼¤å®³çŠ¶æ€æ•°æ® */
 typedef struct //0x0206
 {
 	uint8_t armor_id : 4;
 	uint8_t hurt_type : 4;
 }hurt_t;
 
-/* ID: 0x0207  Byte:  7    ÊµÊ±Éä»÷Êı¾İ */
+/* ID: 0x0207  Byte:  7    å®æ—¶å°„å‡»æ•°æ® */
 typedef struct 
 {
 	uint8_t bullet_type;
@@ -256,21 +256,21 @@ typedef struct
 	float bullet_speed;
 }shoot_data_t;
 
-/* ID: 0x0208  Byte:  6    ÔÊĞí·¢µ¯Á¿ */
+/* ID: 0x0208  Byte:  6    å…è®¸å‘å¼¹é‡ */
 typedef struct
 {
-	uint16_t projectile_allowance_17mm; //17mmµ¯ÍèÔÊĞí·¢µ¯Á¿
+	uint16_t projectile_allowance_17mm; //17mmå¼¹ä¸¸å…è®¸å‘å¼¹é‡
 	uint16_t projectile_allowance_42mm;
-	uint16_t remaining_gold_coin;		//Ê£Óà½ğ±ÒÊıÁ¿
+	uint16_t remaining_gold_coin;		//å‰©ä½™é‡‘å¸æ•°é‡
 }projectile_allowance_t;
 
-/* ID: 0x0209  Byte:  4    »úÆ÷ÈËRFIDÄ£¿é×´Ì¬ */
+/* ID: 0x0209  Byte:  4    æœºå™¨äººRFIDæ¨¡å—çŠ¶æ€ */
 typedef struct
 {
-	uint32_t rfid_status;//¼ì²âµ½Ä³ÔöÒæµãµÄRFID¿¨
+	uint32_t rfid_status;//æ£€æµ‹åˆ°æŸå¢ç›Šç‚¹çš„RFIDå¡
 }rfid_status_t;
 
-/* ID: 0x020A  Byte:  6    ·ÉïÚÑ¡ÊÖ¶ËÖ¸ÁîÊı¾İ */
+/* ID: 0x020A  Byte:  6    é£é•–é€‰æ‰‹ç«¯æŒ‡ä»¤æ•°æ® */
 typedef struct
 {
 	uint8_t dart_launch_opening_status;
@@ -279,7 +279,7 @@ typedef struct
 	uint16_t operate_launch_cmd_time;
 }dart_client_cmd_t;
 
-/* ID: 0x020B  Byte:  40    µØÃæ»úÆ÷ÈËÎ»ÖÃÊı¾İ */
+/* ID: 0x020B  Byte:  40    åœ°é¢æœºå™¨äººä½ç½®æ•°æ® */
 typedef struct
 {
 	float hero_x;
@@ -294,7 +294,7 @@ typedef struct
 	float standard_5_y;
 }ground_robot_position_t;
 
-/* ID: 0x020C  Byte:  6    À×´ï±ê¼Ç½ø¶ÈÊı¾İ */
+/* ID: 0x020C  Byte:  6    é›·è¾¾æ ‡è®°è¿›åº¦æ•°æ® */
 typedef struct
 {
 	uint8_t mark_hero_progress;
@@ -305,32 +305,32 @@ typedef struct
 	uint8_t mark_sentry_progress;
 }radar_mark_data_t;
 
-/* ID: 0x020D  Byte:  4    ÉÚ±ø×ÔÖ÷¾ö²ßĞÅÏ¢Í¬²½ */
+/* ID: 0x020D  Byte:  4    å“¨å…µè‡ªä¸»å†³ç­–ä¿¡æ¯åŒæ­¥ */
 typedef struct
 {
 	uint32_t sentry_info;
 }sentry_info_t;
 
-/* ID: 0x020E  Byte:  1    À×´ï×ÔÖ÷¾ö²ßĞÅÏ¢Í¬²½ */
+/* ID: 0x020E  Byte:  1    é›·è¾¾è‡ªä¸»å†³ç­–ä¿¡æ¯åŒæ­¥ */
 typedef struct
 {
 	uint8_t radar_info;
 }radar_info_t;
 
-/****************************»úÆ÷ÈË½»»¥Êı¾İ****************************/
-/* ·¢ËÍµÄÄÚÈİÊı¾İ¶Î×î´óÎª 113 ¼ì²âÊÇ·ñ³¬³ö´óĞ¡ÏŞÖÆ?Êµ¼ÊÉÏÍ¼ĞÎ¶Î²»»á³¬£¬Êı¾İ¶Î×î¶à30¸ö£¬Ò²²»»á³¬*/
-/* ½»»¥Êı¾İÍ·½á¹¹ */
+/****************************æœºå™¨äººäº¤äº’æ•°æ®****************************/
+/* å‘é€çš„å†…å®¹æ•°æ®æ®µæœ€å¤§ä¸º 113 æ£€æµ‹æ˜¯å¦è¶…å‡ºå¤§å°é™åˆ¶?å®é™…ä¸Šå›¾å½¢æ®µä¸ä¼šè¶…ï¼Œæ•°æ®æ®µæœ€å¤š30ä¸ªï¼Œä¹Ÿä¸ä¼šè¶…*/
+/* äº¤äº’æ•°æ®å¤´ç»“æ„ */
 typedef struct
 {
-	uint16_t data_cmd_id; // ÓÉÓÚ´æÔÚ¶à¸öÄÚÈİ ID£¬µ«Õû¸öcmd_id ÉÏĞĞÆµÂÊ×î´óÎª 10Hz£¬ÇëºÏÀí°²ÅÅ´ø¿í¡£×¢Òâ½»»¥²¿·ÖµÄÉÏĞĞÆµÂÊ
+	uint16_t data_cmd_id; // ç”±äºå­˜åœ¨å¤šä¸ªå†…å®¹ IDï¼Œä½†æ•´ä¸ªcmd_id ä¸Šè¡Œé¢‘ç‡æœ€å¤§ä¸º 10Hzï¼Œè¯·åˆç†å®‰æ’å¸¦å®½ã€‚æ³¨æ„äº¤äº’éƒ¨åˆ†çš„ä¸Šè¡Œé¢‘ç‡
 	uint16_t sender_ID;
 	uint16_t receiver_ID;
 }ext_student_interactive_header_data_t;
 
-/* »úÆ÷ÈËid */
+/* æœºå™¨äººid */
 typedef enum
 {
-	// ºì·½»úÆ÷ÈËID
+	// çº¢æ–¹æœºå™¨äººID
 	RobotID_RHero = 1,
 	RobotID_REngineer = 2,
 	RobotID_RStandard1 = 3,
@@ -339,7 +339,7 @@ typedef enum
 	RobotID_RAerial = 6,
 	RobotID_RSentry = 7,
 	RobotID_RRadar = 9,
-	// À¶·½»úÆ÷ÈËID
+	// è“æ–¹æœºå™¨äººID
 	RobotID_BHero = 101,
 	RobotID_BEngineer = 102,
 	RobotID_BStandard1 = 103,
@@ -350,7 +350,7 @@ typedef enum
 	RobotID_BRadar = 109,
 }Robot_ID_e;
 
-/* ½»»¥Êı¾İID */
+/* äº¤äº’æ•°æ®ID */
 typedef enum
 {
 	UI_Data_ID_Del = 0x100,
@@ -360,12 +360,12 @@ typedef enum
 	UI_Data_ID_Draw7 = 0x104,
 	UI_Data_ID_DrawChar = 0x110,
 
-	/* ×Ô¶¨Òå½»»¥Êı¾İ²¿·Ö */
+	/* è‡ªå®šä¹‰äº¤äº’æ•°æ®éƒ¨åˆ† */
 	Communicate_Data_ID = 0x0200,
 
 }Interactive_Data_ID_e;
 
-/* ½»»¥Êı¾İ³¤¶È */
+/* äº¤äº’æ•°æ®é•¿åº¦ */
 typedef enum
 {
 	Interactive_Data_LEN_Head = 6,
@@ -373,45 +373,45 @@ typedef enum
 	UI_Operate_LEN_PerDraw = 15,
 	UI_Operate_LEN_DrawChar = 15 + 30,
 
-	/* ×Ô¶¨Òå½»»¥Êı¾İ²¿·Ö */
+	/* è‡ªå®šä¹‰äº¤äº’æ•°æ®éƒ¨åˆ† */
 	// Communicate_Data_LEN = 5,
 
 }Interactive_Data_Length_e;
 
-/****************************×Ô¶¨Òå½»»¥Êı¾İ****************************/
+/****************************è‡ªå®šä¹‰äº¤äº’æ•°æ®****************************/
 /*
-	Ñ§Éú»úÆ÷ÈË¼äÍ¨ĞÅ cmd_id 0x0301£¬ÄÚÈİ ID:0x0200~0x02FF
-	×Ô¶¨Òå½»»¥Êı¾İ »úÆ÷ÈË¼äÍ¨ĞÅ£º0x0301¡£
-	·¢ËÍÆµÂÊ£ºÉÏÏŞ 10Hz
+	å­¦ç”Ÿæœºå™¨äººé—´é€šä¿¡ cmd_id 0x0301ï¼Œå†…å®¹ ID:0x0200~0x02FF
+	è‡ªå®šä¹‰äº¤äº’æ•°æ® æœºå™¨äººé—´é€šä¿¡ï¼š0x0301ã€‚
+	å‘é€é¢‘ç‡ï¼šä¸Šé™ 10Hz
 */
-// ×Ô¶¨Òå½»»¥Êı¾İĞ­Òé£¬¿É¸ü¸Ä£¬¸ü¸ÄºóĞèÒªĞŞ¸Ä×îÉÏ·½ºê¶¨ÒåÊı¾İ³¤¶ÈµÄÖµ
+// è‡ªå®šä¹‰äº¤äº’æ•°æ®åè®®ï¼Œå¯æ›´æ”¹ï¼Œæ›´æ”¹åéœ€è¦ä¿®æ”¹æœ€ä¸Šæ–¹å®å®šä¹‰æ•°æ®é•¿åº¦çš„å€¼
 typedef struct
 {
-	uint8_t data[Communicate_Data_LEN]; // Êı¾İ¶Î,nĞèÒªĞ¡ÓÚ113
+	uint8_t data[Communicate_Data_LEN]; // æ•°æ®æ®µ,néœ€è¦å°äº113
 }robot_interactive_data_t;
 
-/* »úÆ÷ÈË½»»¥ĞÅÏ¢_·¢ËÍ */
+/* æœºå™¨äººäº¤äº’ä¿¡æ¯_å‘é€ */
 typedef struct
 {
 	xFrameHeader FrameHeader;
 	uint16_t CmdID;
 	ext_student_interactive_header_data_t datahead;
-	robot_interactive_data_t Data; // Êı¾İ¶Î
+	robot_interactive_data_t Data; // æ•°æ®æ®µ
 	uint16_t frametail;
 }Communicate_SendData_t;
 
-/* »úÆ÷ÈË½»»¥ĞÅÏ¢_½ÓÊÕ */
+/* æœºå™¨äººäº¤äº’ä¿¡æ¯_æ¥æ”¶ */
 typedef struct
 {
 	ext_student_interactive_header_data_t datahead;
-	robot_interactive_data_t Data; // Êı¾İ¶Î
+	robot_interactive_data_t Data; // æ•°æ®æ®µ
 }Communicate_ReceiveData_t;
 
 
 
-/****************************UI½»»¥Êı¾İ****************************/
+/****************************UIäº¤äº’æ•°æ®****************************/
 
-/* Í¼ĞÎÊı¾İ */
+/* å›¾å½¢æ•°æ® */
 typedef struct
 {
 	uint8_t graphic_name[3];
@@ -433,31 +433,31 @@ typedef struct
 {
 	Graph_Data_t Graph_Control;
 	uint8_t show_Data[30];
-}String_Data_t; // ´òÓ¡×Ö·û´®Êı¾İ
+}String_Data_t; // æ‰“å°å­—ç¬¦ä¸²æ•°æ®
 
-/* É¾³ı²Ù×÷ */
+/* åˆ é™¤æ“ä½œ */
 typedef enum
 {
 	UI_Data_Del_NoOperate = 0,
 	UI_Data_Del_Layer = 1,
-	UI_Data_Del_ALL = 2, // É¾³ıÈ«²¿Í¼²ã£¬ºóÃæµÄ²ÎÊıÒÑ¾­²»ÖØÒªÁË¡£
+	UI_Data_Del_ALL = 2, // åˆ é™¤å…¨éƒ¨å›¾å±‚ï¼Œåé¢çš„å‚æ•°å·²ç»ä¸é‡è¦äº†ã€‚
 }UI_Delete_Operate_e;
 
-/* Í¼ĞÎÅäÖÃ²ÎÊı__Í¼ĞÎÀàĞÍ */
+/* å›¾å½¢é…ç½®å‚æ•°__å›¾å½¢ç±»å‹ */
 typedef enum
 {
-	UI_Graph_Line = 0,		// Ö±Ïß
-	UI_Graph_Rectangle = 1, // ¾ØĞÎ
-	UI_Graph_Circle = 2,	// ÕûÔ²
-	UI_Graph_Ellipse = 3,	// ÍÖÔ²
-	UI_Graph_Arc = 4,		// Ô²»¡
-	UI_Graph_Float = 5,		// ¸¡µãĞÍ
-	UI_Graph_Int = 6,		// ÕûĞÎ
-	UI_Graph_Char = 7,		// ×Ö·ûĞÍ
+	UI_Graph_Line = 0,		// ç›´çº¿
+	UI_Graph_Rectangle = 1, // çŸ©å½¢
+	UI_Graph_Circle = 2,	// æ•´åœ†
+	UI_Graph_Ellipse = 3,	// æ¤­åœ†
+	UI_Graph_Arc = 4,		// åœ†å¼§
+	UI_Graph_Float = 5,		// æµ®ç‚¹å‹
+	UI_Graph_Int = 6,		// æ•´å½¢
+	UI_Graph_Char = 7,		// å­—ç¬¦å‹
 
 }UI_Graph_Type_e;
 
-/* Í¼ĞÎÅäÖÃ²ÎÊı__Í¼ĞÎ²Ù×÷ */
+/* å›¾å½¢é…ç½®å‚æ•°__å›¾å½¢æ“ä½œ */
 typedef enum
 {
 	UI_Graph_ADD = 1,
@@ -465,16 +465,16 @@ typedef enum
 	UI_Graph_Del = 3,
 } UI_Graph_Operate_e;
 
-/* Í¼ĞÎÅäÖÃ²ÎÊı__Í¼ĞÎÑÕÉ« */
+/* å›¾å½¢é…ç½®å‚æ•°__å›¾å½¢é¢œè‰² */
 typedef enum
 {
-	UI_Color_Main = 0, // ºìÀ¶Ö÷É«
+	UI_Color_Main = 0, // çº¢è“ä¸»è‰²
 	UI_Color_Yellow = 1,
 	UI_Color_Green = 2,
 	UI_Color_Orange = 3,
-	UI_Color_Purplish_red = 4, // ×ÏºìÉ«
+	UI_Color_Purplish_red = 4, // ç´«çº¢è‰²
 	UI_Color_Pink = 5,
-	UI_Color_Cyan = 6, // ÇàÉ«
+	UI_Color_Cyan = 6, // é’è‰²
 	UI_Color_Black = 7,
 	UI_Color_White = 8,
 
@@ -482,13 +482,13 @@ typedef enum
 
 
 /****************************END****************************/
-/* ID: 0x0302  Byte:  30    ×Ô¶¨Òå¿ØÖÆÆ÷Óë»úÆ÷ÈË½»»¥Êı¾İ */
+/* ID: 0x0302  Byte:  30    è‡ªå®šä¹‰æ§åˆ¶å™¨ä¸æœºå™¨äººäº¤äº’æ•°æ® */
 typedef struct
 {
 	uint8_t data[30];
 }custom_robot_data_t;
 
-/* ID: 0x0303  Byte:  15    Ñ¡ÊÖ¶ËĞ¡µØÍ¼½»»¥Êı¾İ */
+/* ID: 0x0303  Byte:  15    é€‰æ‰‹ç«¯å°åœ°å›¾äº¤äº’æ•°æ® */
 typedef struct//0x0303
 {
 	float target_position_x;
@@ -498,7 +498,7 @@ typedef struct//0x0303
 	uint8_t cmd_source;
 }map_command_t;
 
-/* ID: 0x0304  Byte:  12    ¼üÊóÒ£¿ØÊı¾İ */
+/* ID: 0x0304  Byte:  12    é”®é¼ é¥æ§æ•°æ® */
 typedef struct
 {
 	int16_t mouse_x;
@@ -510,15 +510,15 @@ typedef struct
 	uint16_t reserved;
 }remote_control_t;
 
-/* ID: 0x0305  Byte:  10    Ñ¡ÊÖ¶ËĞ¡µØÍ¼½ÓÊÕÀ×´ïÊı¾İ */
+/* ID: 0x0305  Byte:  10    é€‰æ‰‹ç«¯å°åœ°å›¾æ¥æ”¶é›·è¾¾æ•°æ® */
 typedef struct
 {
-	uint16_t target_robot_id;//Ä¿±ê»úÆ÷ÈËID
+	uint16_t target_robot_id;//ç›®æ ‡æœºå™¨äººID
 	float target_position_x;
 	float target_position_y;
 }map_robot_data_t;
 
-/* ID: 0x0306  Byte:  8     ×Ô¶¨Òå¿ØÖÆÆ÷ÓëÑ¡ÊÖ¶Ë½»»¥Êı¾İ */
+/* ID: 0x0306  Byte:  8     è‡ªå®šä¹‰æ§åˆ¶å™¨ä¸é€‰æ‰‹ç«¯äº¤äº’æ•°æ® */
 typedef struct
 {
 	uint16_t key_value;
@@ -529,7 +529,7 @@ typedef struct
 	uint16_t reserved;
 }custom_client_data_t;
 
-/* ID: 0x0307  Byte:  103   Ñ¡ÊÖ¶ËĞ¡µØÍ¼½ÓÊÕÉÚ±øÊı¾İ */
+/* ID: 0x0307  Byte:  103   é€‰æ‰‹ç«¯å°åœ°å›¾æ¥æ”¶å“¨å…µæ•°æ® */
 typedef struct
 {
 	uint8_t intention;
@@ -540,7 +540,7 @@ typedef struct
 	uint16_t sender_id;
 }map_sentry_data_t;
 
-/* ID: 0x0308  Byte:  34    Ñ¡ÊÖ¶ËĞ¡µØÍ¼½ÓÊÕ»úÆ÷ÈËÊı¾İ */
+/* ID: 0x0308  Byte:  34    é€‰æ‰‹ç«¯å°åœ°å›¾æ¥æ”¶æœºå™¨äººæ•°æ® */
 typedef struct
 {
 	uint16_t sender_id;

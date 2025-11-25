@@ -13,12 +13,12 @@ double accelRotX = 0;
 double accelRotY = 0;
 double accelRotZ = 0;
 double mat[3][3];
-// ÀûÓÃÍÓÂİÒÇµÄÅ·À­½ÇºÍ½ÇËÙ¶ÈÒÔ¼°¼ÓËÙ¶È¼ÆÊı¾İ½øĞĞ×´Ì¬¹À¼Æ
+// åˆ©ç”¨é™€èºä»ªçš„æ¬§æ‹‰è§’å’Œè§’é€Ÿåº¦ä»¥åŠåŠ é€Ÿåº¦è®¡æ•°æ®è¿›è¡ŒçŠ¶æ€ä¼°è®¡
 void estimateState(void) { //10ms
-//        // ¸üĞÂ×ËÌ¬
+//        // æ›´æ–°å§¿æ€
 
-        // ¼ÆËãĞı×ª¾ØÕó
-	pitch = XYZ.pitch * (PI / 180); //½Ç¶È×ª»¡¶È 
+        // è®¡ç®—æ—‹è½¬çŸ©é˜µ
+	pitch = XYZ.pitch * (PI / 180); //è§’åº¦è½¬å¼§åº¦ 
 	roll = XYZ.roll * (PI / 180);
 	yaw = XYZ.yaw * (PI / 180);
     mat[0][0] = cos(yaw) * cos(roll) - sin(pitch) * sin(yaw) * sin(roll);
@@ -33,7 +33,7 @@ void estimateState(void) { //10ms
 	
 	
 
-        // Ğı×ª¼ÓËÙ¶È
+        // æ—‹è½¬åŠ é€Ÿåº¦
 //    accelRotX = (XYZ.Ax - XYZ.Ax_last) * mat[0][0] + (XYZ.Ay - XYZ.Ay_last) * mat[1][0] + (XYZ.Az - XYZ.Az_last) * mat[2][0];
 //    accelRotY = (XYZ.Ax - XYZ.Ax_last) * mat[0][1] + (XYZ.Ay - XYZ.Ay_last) * mat[1][1] + (XYZ.Az - XYZ.Az_last) * mat[2][1];
 //    accelRotZ = (XYZ.Ax - XYZ.Ax_last) * mat[0][2] + (XYZ.Ay - XYZ.Ay_last) * mat[1][2] + (XYZ.Az - XYZ.Az_last) * mat[2][2];
@@ -41,17 +41,17 @@ void estimateState(void) { //10ms
       accelRotY = XYZ.roll_speed * mat[0][1] + XYZ.pitch_speed * mat[1][1] + XYZ.yaw_speed * mat[2][1];
       accelRotZ = XYZ.roll_speed  * mat[0][2] + XYZ.pitch_speed * mat[1][2] + XYZ.yaw_speed * mat[2][2];
 
-        // ¸üĞÂËÙ¶È
+        // æ›´æ–°é€Ÿåº¦
     state.vx += (accelRotX * 0.01);
     state.vy += (accelRotY * 0.01);
     state.vz += (accelRotZ * 0.01);
           
-        // ¸üĞÂÎ»ÖÃ
+        // æ›´æ–°ä½ç½®
     state.x += (state.vx * 0.01);
     state.y += (state.vy * 0.01);
     state.z += (state.vz * 0.01);
 	
-	// ¸üĞÂÖØÁ¦¼ÓËÙ¶È
+	// æ›´æ–°é‡åŠ›åŠ é€Ÿåº¦
 	XYZ.Ax_last = XYZ.Ax;
 	XYZ.Ay_last = XYZ.Ay;
 	XYZ.Az_last = XYZ.Az;
