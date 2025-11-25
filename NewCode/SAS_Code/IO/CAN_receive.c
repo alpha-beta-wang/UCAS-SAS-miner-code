@@ -543,6 +543,25 @@
         can_send_data[7] = 0xfc;                                             
         HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);  
     }
+
+    /// @brief 达妙电机写寄存器参数函数，寄存器中数据易失，需要每次上电后重新发送
+    /// @param motor_id 电机ID
+    /// @param rid 寄存器地址
+    void CAN_cmd_arm_motor_write_reg(uint16_t motor_id, uint8_t rid, uint8_t d0, uint8_t d1, uint8_t d2, uint8_t d3){     
+
+        uint8_t can_id_l = motor_id & 0xFF;       // 低 8 位
+        uint8_t can_id_h = (motor_id >> 8) & 0x07; // 高 3 位
+    
+        uint32_t send_mail_box;
+        can_tx_message.StdId=motor_id;
+        can_tx_message.IDE=CAN_ID_STD;
+        can_tx_message.RTR=CAN_RTR_DATA;
+        can_tx_message.DLC = 0x08;
+        
+        uint8_t send_data[8] = {can_id_l, can_id_h, 0x55, rid, d0, d1, d2, d3};
+                                               
+        HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, send_data, &send_mail_box);  
+    }
   
     void CAN_cmd_arm_motor_vel(uint16_t motor_id, fp32 pos, fp32 vel){     
         uint16_t id;
@@ -596,6 +615,31 @@
         can_send_data[6] = ((kd_tmp&0xF)<<4)|(tor_tmp>>8);
         can_send_data[7] = tor_tmp;            
 
+        HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);  
+    }
+
+    /// @brief 达妙电机错误清除函数
+    /// @param motor_id 电机ID
+    /// @param mode_id 模式ID，MIT模式偏移0x00，位置速度模式偏移0x100，速度模式偏移0x200，力位混控模式偏移0x300
+    void CAN_cmd_arm_motor_clear_err(uint16_t motor_id, uint16_t mode_id){     
+
+        uint16_t id = motor_id + mode_id;
+    
+        uint32_t send_mail_box;
+        can_tx_message.StdId=id;
+        can_tx_message.IDE=CAN_ID_STD;
+        can_tx_message.RTR=CAN_RTR_DATA;
+        can_tx_message.DLC = 0x08;
+        
+        can_send_data[0] = 0xFF;
+        can_send_data[1] = 0xFF;
+        can_send_data[2] = 0xFF;
+        can_send_data[3] = 0xFF;
+        can_send_data[4] = 0xFF;
+        can_send_data[5] = 0xFF;
+        can_send_data[6] = 0xFF;
+        can_send_data[7] = 0xFB;      
+                                                 
         HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);  
     }
 
