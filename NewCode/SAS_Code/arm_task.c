@@ -170,7 +170,7 @@ static void init_arm_ctrls(void)
             armCtrl[i].delta_angle = 0;
             armCtrl[i].wantedAngle = 0;
             armCtrl[i].zeroVoltMark = 0;
-            CAN_cmd_arm_motor_enable(i + ARM_MOTOR_CAN_ID_BAIS, MIT_MODE);
+            CAN_cmd_arm_motor_enable(i + ARM_MOTOR_CAN_ID_BAIS, MIT_MODE_CAN_BAIS);
             osDelay(100); // 延时，避免短时内发送大量can报文，减少总线负载和冲突
         }
     suctionPos.wantedPos = suctionPos.nowPos; // 防止上电突然移动
@@ -214,7 +214,7 @@ void motor_reenable(void)
 {
     for (uint8_t i = 1; i <= 6; i++) {
         if (armCtrl[i].state != 1 && armCtrl[i].T_Rotor < 80) // 电机失能且温度正常
-            CAN_cmd_arm_motor_enable(i + ARM_MOTOR_CAN_ID_BAIS, MIT_MODE);
+            CAN_cmd_arm_motor_enable(i + ARM_MOTOR_CAN_ID_BAIS, MIT_MODE_CAN_BAIS);
     }
 }
 
