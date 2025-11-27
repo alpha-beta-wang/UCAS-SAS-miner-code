@@ -560,19 +560,19 @@
         can_tx_message.RTR=CAN_RTR_DATA;
         can_tx_message.DLC = 0x08;
 
-        // can_send_data[0] = can_id_l;
-        // can_send_data[1] = can_id_h;
-        // can_send_data[2] = 0x55;
-        // can_send_data[3] = rid;
-        // can_send_data[4] = d0;
-        // can_send_data[5] = d1;
-        // can_send_data[6] = d2;
-        // can_send_data[7] = d3;
+        can_send_data[0] = can_id_l;
+        can_send_data[1] = can_id_h;
+        can_send_data[2] = 0x55;
+        can_send_data[3] = rid;
+        can_send_data[4] = d0;
+        can_send_data[5] = d1;
+        can_send_data[6] = d2;
+        can_send_data[7] = d3;
         
-        uint8_t send_data[8] = {can_id_l, can_id_h, 0x55, rid, d0, d1, d2, d3};
+        // uint8_t send_data[8] = {can_id_l, can_id_h, 0x55, rid, d0, d1, d2, d3};
                                                
-        HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, send_data, &send_mail_box);
-        // HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);   
+        // HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, send_data, &send_mail_box);
+        HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);   
     }
   
     void CAN_cmd_arm_motor_vel(uint16_t motor_id, fp32 pos, fp32 vel){     

@@ -204,11 +204,11 @@ static void init_arm_ctrls(void)
     }
 
     // 向电机写入寄存器参数，设置模式
-    // for (uint8_t j = 0; j < 3; j++)
-    //     for (uint8_t i = 0; i < 6; i++) {
-    //         CAN_cmd_arm_motor_write_reg(i, 10, MIT_MODE_ID_WRITE_REG, 0, 0, 0);
-    //         osDelay(10);
-    //     }
+    for (uint8_t j = 0; j < 3; j++)
+        for (uint8_t i = 1; i <= 6; i++) {
+            CAN_cmd_arm_motor_write_reg(i, 10, MIT_MODE_ID_WRITE_REG, 0, 0, 0);
+            osDelay(10);
+        }
 
     // 机械臂电机使能初始化
     for (uint8_t i = 1; i <= 6; i++) {
