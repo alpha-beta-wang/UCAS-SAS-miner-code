@@ -184,7 +184,7 @@ static void init_arm_ctrls(void)
 void refresh_motor_angle(void)
 {
     static int8_t rotate = 0;
-    DM_motor_measure_t *dm_motor_feedback; 
+    const DM_motor_measure_t *dm_motor_feedback; 
     for (uint8_t i = 1; i <= 6; i++) {
         dm_motor_feedback = get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1);
         armCtrl[i].angle = dm_motor_feedback->para.pos;
