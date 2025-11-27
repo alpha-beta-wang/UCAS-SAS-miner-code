@@ -611,9 +611,9 @@
         static const fp32 arm_kd_max = 5.0f;
         
         id = motor_id;
-        pos_tmp = float_to_uint(pos, tmp.PMAX, tmp.PMAX, 16);
-        vel_tmp = float_to_uint(vel, tmp.VMAX, tmp.VMAX, 12);
-        tor_tmp = float_to_uint(tor, tmp.TMAX, tmp.TMAX, 12);
+        pos_tmp = float_to_uint(pos, -tmp.PMAX, tmp.PMAX, 16);
+        vel_tmp = float_to_uint(vel, -tmp.VMAX, tmp.VMAX, 12);
+        tor_tmp = float_to_uint(tor, -tmp.TMAX, tmp.TMAX, 12);
         kp_tmp  = float_to_uint(kp,  arm_kp_min, arm_kp_max, 12);
         kd_tmp  = float_to_uint(kd,  arm_kd_min, arm_kd_max, 12);
     
