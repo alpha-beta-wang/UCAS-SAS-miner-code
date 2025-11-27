@@ -202,24 +202,26 @@ static void init_arm_ctrls(void)
         }
 
     // 机械臂电机使能初始化
-    uint8_t retryCnt = 0;
-    do{    
-        enableArm_NOT_HAL_OK[i] = CAN_cmd_arm_motor_enable(i, MIT_MODE_CAN_BAIS);
+    for (uint8_t i = 1; i <= 6; i++) {
+        uint8_t retryCnt = 0;
+        do{    
+            enableArm_NOT_HAL_OK[i] = CAN_cmd_arm_motor_enable(i, MIT_MODE_CAN_BAIS);
 
-        // 测试用代码，观察can负载状态
-        if (!enableArm_NOT_HAL_OK[i]){
-                // osDelay(5000);// 调试时观察动态变化的时间窗口
-        }
+            // 测试用代码，观察can负载状态
+            if (!enableArm_NOT_HAL_OK[i]){
+                    // osDelay(5000);// 调试时观察动态变化的时间窗口
+            }
 
-        const DM_motor_measure_t *dm_motor_feedback;
-        dm_motor_feedback = get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1);
-        armCtrl[i].state = dm_motor_feedback->para.state;
-        // armCtrl[i].angle = dm_motor_feedback->para.pos;
-        // armCtrl[i].speed = dm_motor_feedback->para.vel;
-        retryCnt++;
-        osDelay(10);
+            const DM_motor_measure_t *dm_motor_feedback;
+            dm_motor_feedback = get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1);
+            armCtrl[i].state = dm_motor_feedback->para.state;
+            // armCtrl[i].angle = dm_motor_feedback->para.pos;
+            // armCtrl[i].speed = dm_motor_feedback->para.vel;
+            retryCnt++;
+            osDelay(10);
 
-    }while(armCtrl[i].state != 1 && retryCnt < ARM_MOTOR_INIT_MAX_RETRY);
+        }while(armCtrl[i].state != 1 && retryCnt < ARM_MOTOR_INIT_MAX_RETRY);
+    }
 
     suctionPos.wantedPos = suctionPos.nowPos; // 防止上电突然移动
     hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC; // 铰链自动上升到最高点
@@ -234,7 +236,7 @@ static void init_arm_ctrls(void)
 void refresh_motor_angle(void)
 {
     static int8_t rotate = 0;
-    DM_motor_measure_t *dm_motor_feedback; 
+    const DM_motor_measure_t *dm_motor_feedback; 
     for (uint8_t i = 1; i <= 6; i++) {
         dm_motor_feedback = get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1);
         armCtrl[i].angle = dm_motor_feedback->para.pos;

@@ -5,11 +5,11 @@
 <h2>Tool Versions:</h2>
 IDE-Version: ��Vision V5.23.0.0
 Copyright (C) 2017 ARM Ltd and ARM Germany GmbH. All rights reserved.
-License Information: DOG 17568, 1, LIC=7YKYW-QW1DN-HRTXN-YV9BQ-B4KUS-25SY5
+License Information: YS W, ., LIC=2TTQ1-C8SE2-359TX-H7KD9-CPL1N-19ZAC
  
 Tool Versions:
 Toolchain:       MDK-ARM Professional  Version: 5.23
-Toolchain Path:  D:\ARM\ARMCC\Bin
+Toolchain Path:  D:\Keil_v5\ARM\ARMCC\Bin
 C Compiler:      Armcc.exe V5.06 update 4 (build 422)
 Assembler:       Armasm.exe V5.06 update 4 (build 422)
 Linker/Locator:  ArmLink.exe V5.06 update 4 (build 422)
@@ -21,113 +21,54 @@ Target DLL:      STLink\ST-LINKIII-KEIL_SWO.dll V2.0.18.0
 Dialog DLL:      TCM.DLL V1.27.0.0
  
 <h2>Project:</h2>
-C:\Users\17568\Desktop\electric-control-group-2025-code\NewCode\MDK-ARM\standard_robot.uvprojx
-Project File Date:  04/13/2025
+D:\WYS files\Operation\RM_2026\electric-control-group-2026-code\NewCode\MDK-ARM\standard_robot.uvprojx
+Project File Date:  11/01/2025
 
 <h2>Output:</h2>
-*** Using Compiler 'V5.06 update 4 (build 422)', folder: 'D:\ARM\ARMCC\Bin'
-Build target 'standard_robot'
-compiling detect_task.c...
-compiling test_task.c...
-compiling INS_task.c...
+*** Using Compiler 'V5.06 update 4 (build 422)', folder: 'D:\Keil_v5\ARM\ARMCC\Bin'
+Rebuild target 'standard_robot'
+assembling startup_stm32f407xx.s...
+compiling gpio.c...
+compiling tim.c...
+compiling rtc.c...
 compiling freertos.c...
 ..\SAS_Code\UI\graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
   #endif
-..\SAS_Code\IO\serial_arm.h(53): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
+..\SAS_Code\IO\serial_arm.h(69): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
   #define PI 3.14159265358979323846
-..\SAS_Code\IO\serial_arm.h(54): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(70): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT8_MAX 0x7F
-..\SAS_Code\IO\serial_arm.h(55): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(71): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT16_MAX 0x7FFF
-..\SAS_Code\IO\CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
+..\SAS_Code\IO\CAN_receive.h(373): warning:  #108-D: signed bit field of length 1
         int16_t shoot:1;
-..\SAS_Code\IO\CAN_receive.h(370): warning:  #108-D: signed bit field of length 1
+..\SAS_Code\IO\CAN_receive.h(374): warning:  #108-D: signed bit field of length 1
         int16_t found:1;
-..\SAS_Code\IO\CAN_receive.h(404): warning:  #1-D: last line of file ends without a newline
+..\SAS_Code\IO\CAN_receive.h(408): warning:  #1-D: last line of file ends without a newline
     
 ..\SAS_Code\gimbal_task.h(239): warning:  #47-D: incompatible redefinition of macro "range_limit_inside"  (declared at line 61 of "..\SAS_Code\chassis_task.h")
   #define range_limit_inside(toBeLimited, range) \
 ../Src/freertos.c: 8 warnings, 0 errors
-compiling gimbal_task.c...
-..\SAS_Code\IO\serial_arm.h(53): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
-  #define PI 3.14159265358979323846
-..\SAS_Code\IO\serial_arm.h(54): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT8_MAX 0x7F
-..\SAS_Code\IO\serial_arm.h(55): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT16_MAX 0x7FFF
-..\SAS_Code\IO\CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
-        int16_t shoot:1;
-..\SAS_Code\IO\CAN_receive.h(370): warning:  #108-D: signed bit field of length 1
-        int16_t found:1;
-..\SAS_Code\IO\CAN_receive.h(404): warning:  #1-D: last line of file ends without a newline
-    
-..\SAS_Code\gimbal_task.c(149): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      while (rawAngle > 
-I)
-..\SAS_Code\gimbal_task.c(241): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      gimbalPitchCtrl.wantedAbsoluteAngle = (0.0 + 
-ITCH_TEST_RAD_MIN) / 2 + (0.0 - PITCH_TEST_RAD_MIN) * sin((HAL_GetTick() % 2000)/2000.0 * 2*PI);
-..\SAS_Code\gimbal_task.c(241): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      gimbalPitchCtrl.wantedAbsoluteAngle = (0.0 + 
-ITCH_TEST_RAD_MIN) / 2 + (0.0 - 
-ITCH_TEST_RAD_MIN) * sin((HAL_GetTick() % 2000)/2000.0 * 2*PI);
-..\SAS_Code\gimbal_task.c(242): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      gimbalYawCtrl.wantedAbsoluteAngle = gimbalYawCtrl.wantedAbsoluteAngle + 
-IMBAL_AUTO_SPIN_SPEED * 
-IMBAL_TASK_CTRL_TIME / 1000.0; // 是增加wanted，以避免静差影响
-..\SAS_Code\gimbal_task.c(248): warning:  #550-D: variable "Manual_selfTargetOffsetPitch"  was set but never used
-      static fp32 Manual_selfTargetOffsetPitch = 0, Manual_selfTargetOffsetYaw = 0;
-..\SAS_Code\gimbal_task.c(248): warning:  #550-D: variable "Manual_selfTargetOffsetYaw"  was set but never used
-      static fp32 Manual_selfTargetOffsetPitch = 0, Manual_selfTargetOffsetYaw = 0;
-..\SAS_Code\gimbal_task.c: 12 warnings, 0 errors
-compiling chassis_task.c...
-..\SAS_Code\IO\serial_arm.h(53): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
-  #define PI 3.14159265358979323846
-..\SAS_Code\IO\serial_arm.h(54): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT8_MAX 0x7F
-..\SAS_Code\IO\serial_arm.h(55): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT16_MAX 0x7FFF
-..\SAS_Code\IO\CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
-        int16_t shoot:1;
-..\SAS_Code\IO\CAN_receive.h(370): warning:  #108-D: signed bit field of length 1
-        int16_t found:1;
-..\SAS_Code\IO\CAN_receive.h(404): warning:  #1-D: last line of file ends without a newline
-    
-..\SAS_Code\chassis_task.c(292): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      driveMotor[0].wantedMotorSpeed = ((vx - vw) * 
-HASSIS_THETA - (vy + vw) * 
-HASSIS_THETA) / 
-HEEL_PERIMETER;
-..\SAS_Code\chassis_task.c(293): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      driveMotor[1].wantedMotorSpeed = -((vx + vw) * 
-HASSIS_THETA + (vy + vw) * 
-HASSIS_THETA) / 
-HEEL_PERIMETER;
-..\SAS_Code\chassis_task.c(294): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      driveMotor[2].wantedMotorSpeed = -((vx + vw) * 
-HASSIS_THETA - (vy - vw) * 
-HASSIS_THETA) / 
-HEEL_PERIMETER;
-..\SAS_Code\chassis_task.c(295): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      driveMotor[3].wantedMotorSpeed = ((vx - vw) * 
-HASSIS_THETA + (vy - vw) * 
-HASSIS_THETA) / 
-HEEL_PERIMETER;
-..\SAS_Code\chassis_task.c(28): warning:  #177-D: variable "robot_status"  was declared but never referenced
-  static const ext_game_robot_state_t* robot_status;//机器人ID
-..\SAS_Code\chassis_task.c: 11 warnings, 0 errors
+compiling adc.c...
+compiling crc.c...
+compiling spi.c...
+compiling can.c...
+compiling rng.c...
+compiling i2c.c...
+compiling dma.c...
+compiling usart.c...
 compiling main.c...
-..\SAS_Code\IO\serial_arm.h(53): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
+..\SAS_Code\IO\serial_arm.h(69): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
   #define PI 3.14159265358979323846
-..\SAS_Code\IO\serial_arm.h(54): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(70): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT8_MAX 0x7F
-..\SAS_Code\IO\serial_arm.h(55): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(71): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT16_MAX 0x7FFF
-..\SAS_Code\IO\CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
+..\SAS_Code\IO\CAN_receive.h(373): warning:  #108-D: signed bit field of length 1
         int16_t shoot:1;
-..\SAS_Code\IO\CAN_receive.h(370): warning:  #108-D: signed bit field of length 1
+..\SAS_Code\IO\CAN_receive.h(374): warning:  #108-D: signed bit field of length 1
         int16_t found:1;
-..\SAS_Code\IO\CAN_receive.h(404): warning:  #1-D: last line of file ends without a newline
+..\SAS_Code\IO\CAN_receive.h(408): warning:  #1-D: last line of file ends without a newline
     
 ..\SAS_Code\gimbal_task.h(239): warning:  #47-D: incompatible redefinition of macro "range_limit_inside"  (declared at line 61 of "..\SAS_Code\chassis_task.h")
   #define range_limit_inside(toBeLimited, range) \
@@ -136,172 +77,131 @@ compiling main.c...
 ../Src/main.c(152): warning:  #550-D: variable "rc_p"  was set but never used
       const static RC_ctrl_t *rc_p;
 ../Src/main.c: 9 warnings, 0 errors
+compiling usb_device.c...
+compiling usbd_desc.c...
+compiling usbd_conf.c...
+compiling usbd_cdc_if.c...
+compiling stm32f4xx_it.c...
+../Src/stm32f4xx_it.c(174): warning:  #223-D: function "xPortSysTickHandler" declared implicitly
+    xPortSysTickHandler();
+../Src/stm32f4xx_it.c: 1 warning, 0 errors
+compiling stm32f4xx_hal_msp.c...
+compiling bsp_adc.c...
+compiling system_stm32f4xx.c...
+compiling bsp_can.c...
+compiling bsp_crc32.c...
+compiling bsp_buzzer.c...
+compiling bsp_delay.c...
+compiling bsp_flash.c...
+compiling bsp_imu_pwm.c...
+compiling bsp_fric.c...
+compiling bsp_laser.c...
+compiling bsp_i2c.c...
+compiling bsp_led.c...
+compiling bsp_rc.c...
+compiling bsp_rng.c...
+compiling detect_task.c...
+compiling bsp_usart.c...
+compiling bsp_servo_pwm.c...
+compiling bsp_spi.c...
+compiling calibrate_task.c...
+..\SAS_Code\IO\serial_arm.h(69): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
+  #define PI 3.14159265358979323846
+..\SAS_Code\IO\serial_arm.h(70): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT8_MAX 0x7F
+..\SAS_Code\IO\serial_arm.h(71): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT16_MAX 0x7FFF
+..\SAS_Code\IO\can_receive.h(373): warning:  #108-D: signed bit field of length 1
+        int16_t shoot:1;
+..\SAS_Code\IO\can_receive.h(374): warning:  #108-D: signed bit field of length 1
+        int16_t found:1;
+..\SAS_Code\IO\can_receive.h(408): warning:  #1-D: last line of file ends without a newline
+    
+..\application\calibrate_task.c: 6 warnings, 0 errors
+compiling INS_task.c...
+compiling led_flow_task.c...
+compiling voltage_task.c...
+compiling test_task.c...
 compiling referee_usart_task.c...
-compiling CAN_receive.c...
-..\SAS_Code\IO\serial_arm.h(53): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
+compiling chassis_task.c...
+..\SAS_Code\IO\serial_arm.h(69): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
   #define PI 3.14159265358979323846
-..\SAS_Code\IO\serial_arm.h(54): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(70): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT8_MAX 0x7F
-..\SAS_Code\IO\serial_arm.h(55): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(71): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT16_MAX 0x7FFF
-..\SAS_Code\IO\CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
+..\SAS_Code\IO\CAN_receive.h(373): warning:  #108-D: signed bit field of length 1
         int16_t shoot:1;
-..\SAS_Code\IO\CAN_receive.h(370): warning:  #108-D: signed bit field of length 1
+..\SAS_Code\IO\CAN_receive.h(374): warning:  #108-D: signed bit field of length 1
         int16_t found:1;
-..\SAS_Code\IO\CAN_receive.h(404): warning:  #1-D: last line of file ends without a newline
+..\SAS_Code\IO\CAN_receive.h(408): warning:  #1-D: last line of file ends without a newline
     
-..\SAS_Code\IO\CAN_receive.c(903): warning:  #223-D: function "get_bullet_remaining" declared implicitly
-        sendToNuc[0] = ((get_bullet_remaining()<<1) | (get_centerGain()))>>8;
-..\SAS_Code\IO\CAN_receive.c(903): warning:  #223-D: function "get_centerGain" declared implicitly
-        sendToNuc[0] = ((get_bullet_remaining()<<1) | (get_centerGain()))>>8;
-..\SAS_Code\IO\CAN_receive.c(905): warning:  #223-D: function "get_stage_remaining_time" declared implicitly
-        sendToNuc[2] = ((get_stage_remaining_time()<<3) | (get_game_progress()))>>8;
-..\SAS_Code\IO\CAN_receive.c(905): warning:  #223-D: function "get_game_progress" declared implicitly
-        sendToNuc[2] = ((get_stage_remaining_time()<<3) | (get_game_progress()))>>8;
-..\SAS_Code\IO\CAN_receive.c(907): warning:  #223-D: function "get_current_HP" declared implicitly
-        sendToNuc[4] = get_current_HP();
-..\SAS_Code\IO\CAN_receive.c(908): warning:  #223-D: function "get_maximum_HP" declared implicitly
-        sendToNuc[5] = get_maximum_HP();
-..\SAS_Code\IO\CAN_receive.c(909): warning:  #223-D: function "get_red_HP" declared implicitly
-        sendToNuc[6] = get_red_HP();
-..\SAS_Code\IO\CAN_receive.c(910): warning:  #223-D: function "get_blue_HP" declared implicitly
-        sendToNuc[7] = get_blue_HP();
-..\SAS_Code\IO\CAN_receive.c(974): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint0_or_reserved = (int8_t)
-LIP_AND_MAP_TO_RANGE(input.joint0_or_reserved, PI, INT8_MAX);
-..\SAS_Code\IO\CAN_receive.c(974): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint0_or_reserved = (int8_t)
-LIP_AND_MAP_TO_RANGE(input.joint0_or_reserved, PI, INT8_MAX);
-..\SAS_Code\IO\CAN_receive.c(975): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint14 = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.joint14, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(975): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint14 = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.joint14, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(976): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint25 = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.joint25, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(976): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint25 = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.joint25, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(977): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint36 = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.joint36, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(977): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint36 = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.joint36, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(970): warning:  #550-D: parameter "data"  was set but never used
-  void SerialArm_down_encode(SerialArm_down_t input, SerialArm_down_formated_t data)
-..\SAS_Code\IO\CAN_receive.c(986): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint0_or_reserved = (int8_t)
-LIP_AND_MAP_TO_RANGE(input.joint0_or_reserved, PI, INT8_MAX);
-..\SAS_Code\IO\CAN_receive.c(986): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint0_or_reserved = (int8_t)
-LIP_AND_MAP_TO_RANGE(input.joint0_or_reserved, PI, INT8_MAX);
-..\SAS_Code\IO\CAN_receive.c(987): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint14 = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.joint14, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(987): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint14 = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.joint14, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(988): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint25 = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.joint25, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(988): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint25 = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.joint25, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(989): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint36 = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.joint36, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(989): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data.joint36 = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.joint36, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(982): warning:  #550-D: parameter "data"  was set but never used
-  void SerialArm_up_angle_encode(SerialArm_down_t input, SerialArm_down_formated_t data)
-..\SAS_Code\IO\CAN_receive.c(1000): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      output->joint0_or_reserved = (float)data.joint0_or_reserved * 
-I / INT8_MAX;
-..\SAS_Code\IO\CAN_receive.c(1001): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      output->joint14 = (float)data.joint14 * 
-I / INT16_MAX;
-..\SAS_Code\IO\CAN_receive.c(1002): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      output->joint25 = (float)data.joint25 * 
-I / INT16_MAX;
-..\SAS_Code\IO\CAN_receive.c(1003): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      output->joint36 = (float)data.joint36 * 
-I / INT16_MAX;
-..\SAS_Code\IO\CAN_receive.c(1013): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data->roll = (int8_t)
-LIP_AND_MAP_TO_RANGE(input.roll, PI, INT8_MAX);
-..\SAS_Code\IO\CAN_receive.c(1013): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data->roll = (int8_t)
-LIP_AND_MAP_TO_RANGE(input.roll, PI, INT8_MAX);
-..\SAS_Code\IO\CAN_receive.c(1014): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data->pitch = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.pitch, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(1014): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data->pitch = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.pitch, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(1015): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data->yaw = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.yaw, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(1015): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      data->yaw = (int16_t)
-LIP_AND_MAP_TO_RANGE(input.yaw, PI, INT16_MAX);
-..\SAS_Code\IO\CAN_receive.c(1028): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      output->roll = (float)data.roll * 
-I / INT8_MAX;
-..\SAS_Code\IO\CAN_receive.c(1029): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      output->pitch = (float)data.pitch * 
-I / INT16_MAX;
-..\SAS_Code\IO\CAN_receive.c(1030): warning:  #1035-D: single-precision operand implicitly converted to double-precision
-      output->yaw = (float)data.yaw * 
-I / INT16_MAX;
-..\SAS_Code\IO\CAN_receive.c(1031): warning:  #1-D: last line of file ends without a newline
-  }
-..\SAS_Code\IO\CAN_receive.c(74): warning:  #177-D: variable "nuc_ctrl_raw"  was declared but never referenced
-    static fromNUC_t nuc_ctrl_raw;
-..\SAS_Code\IO\CAN_receive.c(104): warning:  #177-D: variable "powerAndHeat"  was declared but never referenced
-    static power_and_heat_t powerAndHeat;
-..\SAS_Code\IO\CAN_receive.c: 48 warnings, 0 errors
-compiling shoot_task.c...
-..\SAS_Code\IO\serial_arm.h(53): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
+..\SAS_Code\chassis_task.c(278): warning:  #550-D: variable "vx"  was set but never used
+      fp32 vx, vy, w;
+..\SAS_Code\chassis_task.c(278): warning:  #550-D: variable "vy"  was set but never used
+      fp32 vx, vy, w;
+..\SAS_Code\chassis_task.c(278): warning:  #550-D: variable "w"  was set but never used
+      fp32 vx, vy, w;
+..\SAS_Code\chassis_task.c(23): warning:  #550-D: variable "zeroCurrentMark"  was set but never used
+  static int8_t zeroCurrentMark;  // 当离线时，直接发送零电流的时�?
+..\SAS_Code\chassis_task.c(25): warning:  #177-D: variable "rc_p"  was declared but never referenced
+  static const RC_ctrl_t* rc_p;     // 遥控器位置指针，需要初始化
+..\SAS_Code\chassis_task.c(27): warning:  #550-D: variable "remoteControl_p"  was set but never used
+  static const remote_control_t* remoteControl_p;//图传链路控制
+..\SAS_Code\chassis_task.c(28): warning:  #177-D: variable "robot_status"  was declared but never referenced
+  static const ext_game_robot_state_t* robot_status;//机器人ID
+..\SAS_Code\chassis_task.c(32): warning:  #177-D: variable "vx_channel"  was declared but never referenced
+  static int16_t vx_channel, vy_channel, w_channel;  // 遥控器deadband limit后输出的�?
+..\SAS_Code\chassis_task.c(32): warning:  #177-D: variable "vy_channel"  was declared but never referenced
+  static int16_t vx_channel, vy_channel, w_channel;  // 遥控器deadband limit后输出的�?
+..\SAS_Code\chassis_task.c(32): warning:  #177-D: variable "w_channel"  was declared but never referenced
+  static int16_t vx_channel, vy_channel, w_channel;  // 遥控器deadband limit后输出的�?
+..\SAS_Code\chassis_task.c(37): warning:  #177-D: variable "betweenTwoSTMMessage_p"  was declared but never referenced
+  static betweenTwoSTM_t* betweenTwoSTMMessage_p;
+..\SAS_Code\chassis_task.c: 17 warnings, 0 errors
+compiling gimbal_task.c...
+..\SAS_Code\IO\serial_arm.h(69): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
   #define PI 3.14159265358979323846
-..\SAS_Code\IO\serial_arm.h(54): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(70): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT8_MAX 0x7F
-..\SAS_Code\IO\serial_arm.h(55): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(71): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT16_MAX 0x7FFF
-..\SAS_Code\IO\CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
+..\SAS_Code\IO\CAN_receive.h(373): warning:  #108-D: signed bit field of length 1
         int16_t shoot:1;
-..\SAS_Code\IO\CAN_receive.h(370): warning:  #108-D: signed bit field of length 1
+..\SAS_Code\IO\CAN_receive.h(374): warning:  #108-D: signed bit field of length 1
         int16_t found:1;
-..\SAS_Code\IO\CAN_receive.h(404): warning:  #1-D: last line of file ends without a newline
+..\SAS_Code\IO\CAN_receive.h(408): warning:  #1-D: last line of file ends without a newline
     
-..\SAS_Code\UI\graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
-  #endif
-..\SAS_Code\shoot_task.c(937): warning:  #223-D: function "CAN_cmd_shift" declared implicitly
-              CAN_cmd_shift(giveSwitchCurrent);
-..\SAS_Code\shoot_task.c(577): warning:  #177-D: function "heat_detect"  was declared but never referenced
-  static void heat_detect(void)
-..\SAS_Code\shoot_task.c(677): warning:  #177-D: function "trigger_rounds_format"  was declared but never referenced
-  static fp32 trigger_rounds_format(fp32 in)
-..\SAS_Code\shoot_task.c(847): warning:  #550-D: variable "fricSpeedL"  was set but never used
-  static int16_t fricSpeedL;
-..\SAS_Code\shoot_task.c(848): warning:  #550-D: variable "fricSpeedR"  was set but never used
-  static int16_t fricSpeedR;
-..\SAS_Code\shoot_task.c: 12 warnings, 0 errors
+..\SAS_Code\gimbal_task.c(149): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      while (rawAngle > 
+I)
+..\SAS_Code\gimbal_task.c(248): warning:  #550-D: variable "Manual_selfTargetOffsetPitch"  was set but never used
+      static fp32 Manual_selfTargetOffsetPitch = 0, Manual_selfTargetOffsetYaw = 0;
+..\SAS_Code\gimbal_task.c(248): warning:  #550-D: variable "Manual_selfTargetOffsetYaw"  was set but never used
+      static fp32 Manual_selfTargetOffsetPitch = 0, Manual_selfTargetOffsetYaw = 0;
+..\SAS_Code\gimbal_task.c(249): warning:  #550-D: variable "yaw_channel"  was set but never used
+      static int16_t yaw_channel = 0, pitch_channel = 0;
+..\SAS_Code\gimbal_task.c(249): warning:  #550-D: variable "pitch_channel"  was set but never used
+      static int16_t yaw_channel = 0, pitch_channel = 0;
+..\SAS_Code\gimbal_task.c(49): warning:  #177-D: variable "remoteControl_p"  was declared but never referenced
+  static const remote_control_t* remoteControl_p; //图传链路控制
+..\SAS_Code\gimbal_task.c(68): warning:  #177-D: function "kalmanFilter"  was declared but never referenced
+  static fp32 kalmanFilter(KFP_t *kfp, fp32 input)
+..\SAS_Code\gimbal_task.c(82): warning:  #177-D: function "init_gimbal_ctrls"  was declared but never referenced
+  static void init_gimbal_ctrls(void)
+..\SAS_Code\gimbal_task.c: 14 warnings, 0 errors
 compiling robot_total_mode_task.c...
-..\SAS_Code\IO\serial_arm.h(53): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
+..\SAS_Code\IO\serial_arm.h(69): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
   #define PI 3.14159265358979323846
-..\SAS_Code\IO\serial_arm.h(54): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(70): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT8_MAX 0x7F
-..\SAS_Code\IO\serial_arm.h(55): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(71): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT16_MAX 0x7FFF
-..\SAS_Code\IO\CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
+..\SAS_Code\IO\CAN_receive.h(373): warning:  #108-D: signed bit field of length 1
         int16_t shoot:1;
-..\SAS_Code\IO\CAN_receive.h(370): warning:  #108-D: signed bit field of length 1
+..\SAS_Code\IO\CAN_receive.h(374): warning:  #108-D: signed bit field of length 1
         int16_t found:1;
-..\SAS_Code\IO\CAN_receive.h(404): warning:  #1-D: last line of file ends without a newline
+..\SAS_Code\IO\CAN_receive.h(408): warning:  #1-D: last line of file ends without a newline
     
 ..\SAS_Code\UI\graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
   #endif
@@ -318,41 +218,216 @@ compiling NUC_communicate.c...
 ..\SAS_Code\IO\NUC_communicate.c(313): warning:  #1-D: last line of file ends without a newline
   }
 ..\SAS_Code\IO\NUC_communicate.c: 2 warnings, 0 errors
-compiling calibrate_task.c...
-..\SAS_Code\IO\serial_arm.h(53): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
+compiling shoot_task.c...
+..\SAS_Code\IO\serial_arm.h(69): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
   #define PI 3.14159265358979323846
-..\SAS_Code\IO\serial_arm.h(54): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(70): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT8_MAX 0x7F
-..\SAS_Code\IO\serial_arm.h(55): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(71): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT16_MAX 0x7FFF
-..\SAS_Code\IO\can_receive.h(369): warning:  #108-D: signed bit field of length 1
+..\SAS_Code\IO\CAN_receive.h(373): warning:  #108-D: signed bit field of length 1
         int16_t shoot:1;
-..\SAS_Code\IO\can_receive.h(370): warning:  #108-D: signed bit field of length 1
+..\SAS_Code\IO\CAN_receive.h(374): warning:  #108-D: signed bit field of length 1
         int16_t found:1;
-..\SAS_Code\IO\can_receive.h(404): warning:  #1-D: last line of file ends without a newline
+..\SAS_Code\IO\CAN_receive.h(408): warning:  #1-D: last line of file ends without a newline
     
-..\application\calibrate_task.c: 6 warnings, 0 errors
-compiling remote_control.c...
+..\SAS_Code\UI\graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\SAS_Code\shoot_task.c: 7 warnings, 0 errors
 compiling referee.c...
-..\SAS_Code\IO\serial_arm.h(53): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
+..\SAS_Code\IO\serial_arm.h(69): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
   #define PI 3.14159265358979323846
-..\SAS_Code\IO\serial_arm.h(54): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(70): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT8_MAX 0x7F
-..\SAS_Code\IO\serial_arm.h(55): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(71): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT16_MAX 0x7FFF
-..\SAS_Code\IO\can_receive.h(369): warning:  #108-D: signed bit field of length 1
+..\SAS_Code\IO\can_receive.h(373): warning:  #108-D: signed bit field of length 1
         int16_t shoot:1;
-..\SAS_Code\IO\can_receive.h(370): warning:  #108-D: signed bit field of length 1
+..\SAS_Code\IO\can_receive.h(374): warning:  #108-D: signed bit field of length 1
         int16_t found:1;
-..\SAS_Code\IO\can_receive.h(404): warning:  #1-D: last line of file ends without a newline
+..\SAS_Code\IO\can_receive.h(408): warning:  #1-D: last line of file ends without a newline
     
 ..\SAS_Code\IO\referee.c: 6 warnings, 0 errors
-compiling buzzer_task.c...
+compiling CAN_receive.c...
+..\SAS_Code\IO\serial_arm.h(69): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
+  #define PI 3.14159265358979323846
+..\SAS_Code\IO\serial_arm.h(70): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT8_MAX 0x7F
+..\SAS_Code\IO\serial_arm.h(71): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT16_MAX 0x7FFF
+..\SAS_Code\IO\CAN_receive.h(373): warning:  #108-D: signed bit field of length 1
+        int16_t shoot:1;
+..\SAS_Code\IO\CAN_receive.h(374): warning:  #108-D: signed bit field of length 1
+        int16_t found:1;
+..\SAS_Code\IO\CAN_receive.h(408): warning:  #1-D: last line of file ends without a newline
+    
+..\SAS_Code\IO\CAN_receive.c(1090): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint0_or_reserved = (int8_t)
+LIP_AND_MAP_TO_RANGE(input.joint0_or_reserved, PI, INT8_MAX);
+..\SAS_Code\IO\CAN_receive.c(1090): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint0_or_reserved = (int8_t)
+LIP_AND_MAP_TO_RANGE(input.joint0_or_reserved, PI, INT8_MAX);
+..\SAS_Code\IO\CAN_receive.c(1091): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint14 = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.joint14, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1091): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint14 = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.joint14, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1092): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint25 = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.joint25, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1092): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint25 = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.joint25, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1093): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint36 = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.joint36, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1093): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint36 = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.joint36, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1086): warning:  #550-D: parameter "data"  was set but never used
+  void SerialArm_down_encode(SerialArm_down_t input, SerialArm_down_formated_t data)
+..\SAS_Code\IO\CAN_receive.c(1108): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint0_or_reserved = (int8_t)
+LIP_AND_MAP_TO_RANGE(input.joint0_or_reserved, PI, INT8_MAX);
+..\SAS_Code\IO\CAN_receive.c(1108): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint0_or_reserved = (int8_t)
+LIP_AND_MAP_TO_RANGE(input.joint0_or_reserved, PI, INT8_MAX);
+..\SAS_Code\IO\CAN_receive.c(1109): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint14 = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.joint14, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1109): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint14 = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.joint14, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1110): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint25 = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.joint25, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1110): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint25 = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.joint25, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1111): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint36 = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.joint36, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1111): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint36 = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.joint36, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1104): warning:  #550-D: parameter "data"  was set but never used
+  void SerialArm_up_angle_encode(SerialArm_down_t input, SerialArm_down_formated_t data)
+..\SAS_Code\IO\CAN_receive.c(1128): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      output->joint0_or_reserved = (float)data.joint0_or_reserved * 
+I / INT8_MAX;
+..\SAS_Code\IO\CAN_receive.c(1129): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      output->joint14 = (float)data.joint14 * 
+I / INT16_MAX;
+..\SAS_Code\IO\CAN_receive.c(1130): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      output->joint25 = (float)data.joint25 * 
+I / INT16_MAX;
+..\SAS_Code\IO\CAN_receive.c(1131): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      output->joint36 = (float)data.joint36 * 
+I / INT16_MAX;
+..\SAS_Code\IO\CAN_receive.c(1146): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data->roll = (int8_t)
+LIP_AND_MAP_TO_RANGE(input.roll, PI, INT8_MAX);
+..\SAS_Code\IO\CAN_receive.c(1146): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data->roll = (int8_t)
+LIP_AND_MAP_TO_RANGE(input.roll, PI, INT8_MAX);
+..\SAS_Code\IO\CAN_receive.c(1147): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data->pitch = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.pitch, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1147): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data->pitch = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.pitch, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1148): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data->yaw = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.yaw, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1148): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data->yaw = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.yaw, PI, INT16_MAX);
+..\SAS_Code\IO\CAN_receive.c(1167): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      output->roll = (float)data.roll * 
+I / INT8_MAX;
+..\SAS_Code\IO\CAN_receive.c(1168): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      output->pitch = (float)data.pitch * 
+I / INT16_MAX;
+..\SAS_Code\IO\CAN_receive.c(1169): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      output->yaw = (float)data.yaw * 
+I / INT16_MAX;
+..\SAS_Code\IO\CAN_receive.c(1170): warning:  #1-D: last line of file ends without a newline
+  }
+..\SAS_Code\IO\CAN_receive.c(74): warning:  #177-D: variable "nuc_ctrl_raw"  was declared but never referenced
+    static fromNUC_t nuc_ctrl_raw;
+..\SAS_Code\IO\CAN_receive.c(1004): warning:  #177-D: variable "sendToNuc"  was declared but never referenced
+    static uint8_t sendToNuc[8];
+..\SAS_Code\IO\CAN_receive.c: 40 warnings, 0 errors
+compiling remote_control.c...
 compiling oled_task.c...
 ..\SAS_Code\IO\oled_task.c(176): warning:  #223-D: function "oled_nuc_decoded" declared implicitly
                   oled_nuc_decoded();
 ..\SAS_Code\IO\oled_task.c: 1 warning, 0 errors
+compiling buzzer_task.c...
+compiling graphic_lib.c...
+..\SAS_Code\UI\graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\SAS_Code\UI\graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\SAS_Code\UI\graphic_lib.c(58): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(69): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(79): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(91): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(103): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(115): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(129): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(142): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(165): warning:  #940-D: missing return statement at end of non-void function "graphic_data_set_blank" 
+  }
+..\SAS_Code\UI\graphic_lib.c: 11 warnings, 0 errors
 compiling servo_task.c...
+compiling arm_task.c...
+..\SAS_Code\IO\serial_arm.h(69): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
+  #define PI 3.14159265358979323846
+..\SAS_Code\IO\serial_arm.h(70): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT8_MAX 0x7F
+..\SAS_Code\IO\serial_arm.h(71): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT16_MAX 0x7FFF
+..\SAS_Code\IO\CAN_receive.h(373): warning:  #108-D: signed bit field of length 1
+        int16_t shoot:1;
+..\SAS_Code\IO\CAN_receive.h(374): warning:  #108-D: signed bit field of length 1
+        int16_t found:1;
+..\SAS_Code\IO\CAN_receive.h(408): warning:  #1-D: last line of file ends without a newline
+    
+..\SAS_Code\arm_task.c(383): warning:  #223-D: function "abs" declared implicitly
+          if (abs(hingeSetPos[rc_p->rc.ch[SWITCH_SD] - 1] - hingeCtrl.revolutions) < 1) {
+..\SAS_Code\arm_task.c(454): warning:  #223-D: function "abs" declared implicitly
+          if (abs(hingeSetPos[minePOS] - hingeCtrl.revolutions) < 1) {
+..\SAS_Code\arm_task.c(498): warning:  #177-D: variable "WPressTime"  was declared but never referenced
+      static uint16_t WPressTime = 0;
+..\SAS_Code\arm_task.c(733): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      T[4] = joint_transform(value[4] + 
+_PI_2, 59.53, 0, M_PI_2);
+..\SAS_Code\arm_task.c(736): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      T[5] = joint_transform(value[5] - 
+_PI_2, 66.14, 0, M_PI_2);
+..\SAS_Code\arm_task.c(763): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      if (fabsf(cp) > 1e-6) {
+..\SAS_Code\arm_task.c(862): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\SAS_Code\arm_task.c(64): warning:  #550-D: variable "custom_robot_p"  was set but never used
+  static const custom_robot_data_t* custom_robot_p;
+..\SAS_Code\arm_task.c(79): warning:  #177-D: function "kalmanFilter"  was declared but never referenced
+  static fp32 kalmanFilter(KFP_t *kfp, fp32 input)
+..\SAS_Code\arm_task.c: 15 warnings, 0 errors
+compiling ui_interface.c...
+..\SAS_Code\UI\ui_interface.c(133): warning:  #1-D: last line of file ends without a newline
+  }
+..\SAS_Code\UI\ui_interface.c: 1 warning, 0 errors
 compiling graphic_task.c...
 ..\SAS_Code\UI\graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
   #endif
@@ -363,24 +438,64 @@ compiling graphic_task.c...
 ..\SAS_Code\UI\graphic_task.c(310): warning:  #223-D: function "vTaskDelay" declared implicitly
   	vTaskDelay(200);
 ..\SAS_Code\UI\graphic_task.c: 4 warnings, 0 errors
-compiling arm_task.c...
-..\SAS_Code\IO\serial_arm.h(53): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "..\components\algorithm\Include\arm_math.h")
-  #define PI 3.14159265358979323846
-..\SAS_Code\IO\serial_arm.h(54): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT8_MAX 0x7F
-..\SAS_Code\IO\serial_arm.h(55): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT16_MAX 0x7FFF
-..\SAS_Code\IO\CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
-        int16_t shoot:1;
-..\SAS_Code\IO\CAN_receive.h(370): warning:  #108-D: signed bit field of length 1
-        int16_t found:1;
-..\SAS_Code\IO\CAN_receive.h(404): warning:  #1-D: last line of file ends without a newline
-    
-..\SAS_Code\arm_task.c: 6 warnings, 0 errors
+compiling ist8310driver.c...
+compiling OLED.c...
+compiling BMI088driver.c...
+compiling BMI088Middleware.c...
+compiling user_lib.c...
+compiling ist8310driver_middleware.c...
+compiling AHRS_middleware.c...
+compiling CRC8_CRC16.c...
+compiling mem_mang4.c...
+compiling fifo.c...
+compiling pid.c...
+compiling stm32f4xx_hal_pcd.c...
+compiling stm32f4xx_hal_pcd_ex.c...
+compiling stm32f4xx_hal_rcc.c...
+compiling stm32f4xx_ll_usb.c...
+compiling stm32f4xx_hal_flash_ex.c...
+compiling stm32f4xx_hal_dma_ex.c...
+compiling stm32f4xx_hal_rcc_ex.c...
+compiling stm32f4xx_hal_flash_ramfunc.c...
+compiling stm32f4xx_hal_flash.c...
+compiling stm32f4xx_hal_gpio.c...
+compiling stm32f4xx_hal_pwr_ex.c...
+compiling stm32f4xx_hal_pwr.c...
+compiling stm32f4xx_hal_dma.c...
+compiling stm32f4xx_hal_cortex.c...
+compiling stm32f4xx_hal_exti.c...
+compiling stm32f4xx_hal.c...
+compiling stm32f4xx_hal_adc.c...
+compiling stm32f4xx_hal_i2c_ex.c...
+compiling stm32f4xx_hal_adc_ex.c...
+compiling stm32f4xx_hal_crc.c...
+compiling croutine.c...
+compiling stm32f4xx_hal_can.c...
+compiling stm32f4xx_hal_rng.c...
+compiling stm32f4xx_hal_rtc.c...
+compiling list.c...
+compiling stm32f4xx_hal_rtc_ex.c...
+compiling event_groups.c...
+compiling stm32f4xx_hal_spi.c...
+compiling queue.c...
+compiling stream_buffer.c...
+compiling stm32f4xx_hal_i2c.c...
+compiling stm32f4xx_hal_tim_ex.c...
+compiling timers.c...
+compiling stm32f4xx_hal_uart.c...
+compiling stm32f4xx_hal_tim.c...
+compiling tasks.c...
+compiling heap_4.c...
+compiling cmsis_os.c...
+compiling port.c...
+compiling usbd_core.c...
+compiling usbd_ioreq.c...
+compiling usbd_cdc.c...
+compiling usbd_ctlreq.c...
 linking...
-Program Size: Code=101720 RO-data=27124 RW-data=1072 ZI-data=77296  
+Program Size: Code=97152 RO-data=22204 RW-data=1288 ZI-data=77760  
 FromELF: creating hex file...
-"standard_tpye_c\standard_tpye_c.axf" - 0 Error(s), 135 Warning(s).
+"standard_tpye_c\standard_tpye_c.axf" - 0 Error(s), 152 Warning(s).
 
 <h2>Software Packages used:</h2>
 
@@ -392,13 +507,13 @@ Package Vendor: ARM
 
 <h2>Collection of Component include folders:</h2>
   .\RTE\_standard_robot
-  D:\ARM\PACK\ARM\CMSIS\5.0.1\CMSIS\Include
-  D:\ARM\PACK\Keil\STM32F4xx_DFP\2.12.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include
+  D:\Keil_v5\ARM\PACK\ARM\CMSIS\5.0.1\CMSIS\Include
+  D:\Keil_v5\ARM\PACK\Keil\STM32F4xx_DFP\2.12.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include
 
 <h2>Collection of Component Files used:</h2>
 
    * Component: ARM::CMSIS:CORE:5.0.1
-Build Time Elapsed:  00:00:05
+Build Time Elapsed:  00:00:17
 </pre>
 </body>
 </html>
