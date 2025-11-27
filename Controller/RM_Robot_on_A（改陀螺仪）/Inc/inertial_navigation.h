@@ -2,35 +2,35 @@
 #define __INERTIAL_NAVIGATION_H
 
 
-//// ¶¨ÒåÍÓÂİÒÇµÄÅ·À­½ÇÊı¾İ½á¹¹
+//// å®šä¹‰é™€èºä»ªçš„æ¬§æ‹‰è§’æ•°æ®ç»“æ„
 //typedef struct {
-//    double pitch;  // ¸©Ñö½Ç
-//    double roll;   // ºá¹ö½Ç
-//    double yaw;    // Æ«º½½Ç
+//    double pitch;  // ä¿¯ä»°è§’
+//    double roll;   // æ¨ªæ»šè§’
+//    double yaw;    // åèˆªè§’
 //} Gyroscope;
 
-//// ¶¨ÒåÍÓÂİÒÇµÄÅ·À­½ÇËÙ¶ÈÊı¾İ½á¹¹
+//// å®šä¹‰é™€èºä»ªçš„æ¬§æ‹‰è§’é€Ÿåº¦æ•°æ®ç»“æ„
 //typedef struct {
-//    double pitchVel;  // ¸©Ñö½ÇËÙ¶È
-//    double rollVel;   // ºá¹ö½ÇËÙ¶È
-//    double yawVel;    // Æ«º½½ÇËÙ¶È
+//    double pitchVel;  // ä¿¯ä»°è§’é€Ÿåº¦
+//    double rollVel;   // æ¨ªæ»šè§’é€Ÿåº¦
+//    double yawVel;    // åèˆªè§’é€Ÿåº¦
 //} AngularVelocity;
 
-//// ¶¨Òå¼ÓËÙ¶È¼ÆµÄÊı¾İ½á¹¹
+//// å®šä¹‰åŠ é€Ÿåº¦è®¡çš„æ•°æ®ç»“æ„
 //typedef struct {
-//    double x;  // XÖá¼ÓËÙ¶È
-//    double y;  // YÖá¼ÓËÙ¶È
-//    double z;  // ZÖá¼ÓËÙ¶È
+//    double x;  // Xè½´åŠ é€Ÿåº¦
+//    double y;  // Yè½´åŠ é€Ÿåº¦
+//    double z;  // Zè½´åŠ é€Ÿåº¦
 //} Accelerometer;
 
-// ¶¨ÒåÎ»ÖÃºÍËÙ¶ÈµÄÊı¾İ½á¹¹
+// å®šä¹‰ä½ç½®å’Œé€Ÿåº¦çš„æ•°æ®ç»“æ„
 typedef struct {
-    double x;  // XÖáÎ»ÖÃ
-    double y;  // YÖáÎ»ÖÃ
-    double z;  // ZÖáÎ»ÖÃ
-    double vx; // XÖáËÙ¶È
-    double vy; // YÖáËÙ¶È
-    double vz; // ZÖáËÙ¶È
+    double x;  // Xè½´ä½ç½®
+    double y;  // Yè½´ä½ç½®
+    double z;  // Zè½´ä½ç½®
+    double vx; // Xè½´é€Ÿåº¦
+    double vy; // Yè½´é€Ÿåº¦
+    double vz; // Zè½´é€Ÿåº¦
 } State;
 void estimateState(void);
 void state_init(void);

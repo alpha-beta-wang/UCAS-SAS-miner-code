@@ -8,21 +8,21 @@
 typedef struct
 {
 	
-	//ÊäÈë²ã²ÎÊı
-	float measure; //²âÁ¿Öµ
-	float target;  //Ä¿±êÖµ
+	//è¾“å…¥å±‚å‚æ•°
+	float measure; //æµ‹é‡å€¼
+	float target;  //ç›®æ ‡å€¼
 	
-	float x[3];    //ÊäÈë²ÎÊı
-	float w[4];    //ÊäÈëÈ¨ÖØ
+	float x[3];    //è¾“å…¥å‚æ•°
+	float w[4];    //è¾“å…¥æƒé‡
 	
-	float K;       //±ÈÀıÏµÊı ÀÛ¼ÓËÙÂÊ
-	float n[3];       //Ñ§Ï°ËÙÂÊ
+	float K;       //æ¯”ä¾‹ç³»æ•° ç´¯åŠ é€Ÿç‡
+	float n[3];       //å­¦ä¹ é€Ÿç‡
 	
 	float error[3];
 	float P_out;
 	float I_out;
 	float D_out;
-	float u_out;   //Êä³ö¿ØÖÆÂÉ
+	float u_out;   //è¾“å‡ºæ§åˆ¶å¾‹
 	float OUT;     
 	float max_out;
 	float max_I_out;
@@ -32,26 +32,26 @@ typedef struct
 typedef struct
 {
 	
-	//ÊäÈë²ã²ÎÊı
-	float measure; //²âÁ¿Öµ
-	float target;  //Ä¿±êÖµ
+	//è¾“å…¥å±‚å‚æ•°
+	float measure; //æµ‹é‡å€¼
+	float target;  //ç›®æ ‡å€¼
 	
-	//µÚÒ»²ã
+	//ç¬¬ä¸€å±‚
 	float angle_error;
 	float speed;
 	
-	float angle_error_w;                //È¨ÖØ
+	float angle_error_w;                //æƒé‡
 	float speed_w;
-	float angle_error_n;                //Ñ§Ï°ËÙÂÊ
+	float angle_error_n;                //å­¦ä¹ é€Ÿç‡
 	float speed_n;
 	float first_add;
 	float first_w_add;
 	
-	float first_K;                      //µÚÒ»²ã±ÈÀıÏµÊı
+	float first_K;                      //ç¬¬ä¸€å±‚æ¯”ä¾‹ç³»æ•°
 	float s_out;
-	float speed_target;                 //µÚÒ»²ãÊä³ö
+	float speed_target;                 //ç¬¬ä¸€å±‚è¾“å‡º
 	
-	//µÚ¶ş²ã
+	//ç¬¬äºŒå±‚
 	float speed_error;
 	
 	float speed_error_w;

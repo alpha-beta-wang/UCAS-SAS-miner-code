@@ -4,14 +4,14 @@
 
 #define RE_RX_BUFFER_SIZE 200
 
-static USARTInstance *referee_usart_instance; // ²ÃÅĞÏµÍ³´®¿ÚÊµÀı
-referee_info_t referee_info;			  // ²ÃÅĞÏµÍ³Êı¾İ
+static USARTInstance *referee_usart_instance; // è£åˆ¤ç³»ç»Ÿä¸²å£å®ä¾‹
+referee_info_t referee_info;			  // è£åˆ¤ç³»ç»Ÿæ•°æ®
 
 /**
- * @brief  ¶ÁÈ¡²ÃÅĞÊı¾İ,ÖĞ¶ÏÖĞ¶ÁÈ¡±£Ö¤ËÙ¶È
- * @param  buff: ¶ÁÈ¡µ½µÄ²ÃÅĞÏµÍ³Ô­Ê¼Êı¾İ
- * @retval ÊÇ·ñ¶ÔÕıÎóÅĞ¶Ï×ö´¦Àí
- * @attention  ÔÚ´ËÅĞ¶ÏÖ¡Í·ºÍCRCĞ£Ñé,ÎŞÎóÔÙĞ´ÈëÊı¾İ£¬²»ÖØ¸´ÅĞ¶ÏÖ¡Í·
+ * @brief  è¯»å–è£åˆ¤æ•°æ®,ä¸­æ–­ä¸­è¯»å–ä¿è¯é€Ÿåº¦
+ * @param  buff: è¯»å–åˆ°çš„è£åˆ¤ç³»ç»ŸåŸå§‹æ•°æ®
+ * @retval æ˜¯å¦å¯¹æ­£è¯¯åˆ¤æ–­åšå¤„ç†
+ * @attention  åœ¨æ­¤åˆ¤æ–­å¸§å¤´å’ŒCRCæ ¡éªŒ,æ— è¯¯å†å†™å…¥æ•°æ®ï¼Œä¸é‡å¤åˆ¤æ–­å¸§å¤´
  */
 static void JudgeReadData(uint8_t *buff)
 {
@@ -19,25 +19,25 @@ static void JudgeReadData(uint8_t *buff)
 	if (buff == NULL)
 		return;
 	
-	// Ğ´ÈëÖ¡Í·Êı¾İ(5-byte),ÓÃÓÚÅĞ¶ÏÊÇ·ñ¿ªÊ¼´æ´¢²ÃÅĞÊı¾İ
+	// å†™å…¥å¸§å¤´æ•°æ®(5-byte),ç”¨äºåˆ¤æ–­æ˜¯å¦å¼€å§‹å­˜å‚¨è£åˆ¤æ•°æ®
 	memcpy(&referee_info.FrameHeader, buff, LEN_HEADER);
 	
-	// ÅĞ¶ÏÖ¡Í·Êı¾İ(0)ÊÇ·ñÎª0xA5
+	// åˆ¤æ–­å¸§å¤´æ•°æ®(0)æ˜¯å¦ä¸º0xA5
 	if (buff[SOF] == REFEREE_SOF)
 	{
-		// Ö¡Í·CRC8Ğ£Ñé
+		// å¸§å¤´CRC8æ ¡éªŒ
 		if (Verify_CRC8_Check_Sum(buff, LEN_HEADER) == TRUE)
 		{
-			// Í³¼ÆÒ»Ö¡Êı¾İ³¤¶È(byte),ÓÃÓÚCR16Ğ£Ñé
+			// ç»Ÿè®¡ä¸€å¸§æ•°æ®é•¿åº¦(byte),ç”¨äºCR16æ ¡éªŒ
 			judge_length = buff[DATA_LENGTH] + LEN_HEADER + LEN_CMDID + LEN_TAIL;
-			// Ö¡Î²CRC16Ğ£Ñé
+			// å¸§å°¾CRC16æ ¡éªŒ
 			if (Verify_CRC16_Check_Sum(buff, judge_length) == TRUE)
 			{
 				
-				// 2¸ö8Î»Æ´³É16Î»int
+				// 2ä¸ª8ä½æ‹¼æˆ16ä½int
 				referee_info.CmdID = (buff[6] << 8 | buff[5]);
-				// ½âÎöÊı¾İÃüÁîÂë,½«Êı¾İ¿½±´µ½ÏàÓ¦½á¹¹ÌåÖĞ(×¢Òâ¿½±´Êı¾İµÄ³¤¶È)
-				// µÚ8¸ö×Ö½Ú¿ªÊ¼²ÅÊÇÊı¾İ data=7
+				// è§£ææ•°æ®å‘½ä»¤ç ,å°†æ•°æ®æ‹·è´åˆ°ç›¸åº”ç»“æ„ä½“ä¸­(æ³¨æ„æ‹·è´æ•°æ®çš„é•¿åº¦)
+				// ç¬¬8ä¸ªå­—èŠ‚å¼€å§‹æ‰æ˜¯æ•°æ® data=7
 				switch (referee_info.CmdID)
 				{
 				case ID_game_state: // 0x0001
@@ -103,7 +103,7 @@ static void JudgeReadData(uint8_t *buff)
 				case ID_radar_info: // 0x020E
 					memcpy(&referee_info.RadarInfo, (buff + DATA_Offset), LEN_radar_info);
 					break;
-				case ID_student_interactive: // 0x0301   syhtodo½ÓÊÕ´úÂëÎ´²âÊÔ
+				case ID_student_interactive: // 0x0301   syhtodoæ¥æ”¶ä»£ç æœªæµ‹è¯•
 					memcpy(&referee_info.ReceiveData, (buff + DATA_Offset), LEN_receive_data);
 					break;
 				case ID_custom_robot_data: // 0x0302
@@ -117,29 +117,29 @@ static void JudgeReadData(uint8_t *buff)
 					break;
 				}
 			}
-			// Ê×µØÖ·¼ÓÖ¡³¤¶È,Ö¸ÏòCRC16ÏÂÒ»×Ö½Ú,ÓÃÀ´ÅĞ¶ÏÊÇ·ñÎª0xA5,´Ó¶øÅĞ¶ÏÒ»¸öÊı¾İ°üÊÇ·ñÓĞ¶àÖ¡Êı¾İ
+			// é¦–åœ°å€åŠ å¸§é•¿åº¦,æŒ‡å‘CRC16ä¸‹ä¸€å­—èŠ‚,ç”¨æ¥åˆ¤æ–­æ˜¯å¦ä¸º0xA5,ä»è€Œåˆ¤æ–­ä¸€ä¸ªæ•°æ®åŒ…æ˜¯å¦æœ‰å¤šå¸§æ•°æ®
 			if (*(buff + sizeof(xFrameHeader) + LEN_CMDID + referee_info.FrameHeader.DataLength + LEN_TAIL) == 0xA5)
 			{ 
-				// Èç¹ûÒ»¸öÊı¾İ°ü³öÏÖÁË¶àÖ¡Êı¾İ,ÔòÔÙ´Îµ÷ÓÃ½âÎöº¯Êı,Ö±µ½ËùÓĞÊı¾İ°ü½âÎöÍê±Ï
+				// å¦‚æœä¸€ä¸ªæ•°æ®åŒ…å‡ºç°äº†å¤šå¸§æ•°æ®,åˆ™å†æ¬¡è°ƒç”¨è§£æå‡½æ•°,ç›´åˆ°æ‰€æœ‰æ•°æ®åŒ…è§£æå®Œæ¯•
 				JudgeReadData(buff + sizeof(xFrameHeader) + LEN_CMDID + referee_info.FrameHeader.DataLength + LEN_TAIL);
 			}
 		}
 	}
 }
 
-/*²ÃÅĞÏµÍ³´®¿Ú½ÓÊÕ»Øµ÷º¯Êı,½âÎöÊı¾İ */
+/*è£åˆ¤ç³»ç»Ÿä¸²å£æ¥æ”¶å›è°ƒå‡½æ•°,è§£ææ•°æ® */
 static void RefereeRxCallback()
 {
 	JudgeReadData(referee_usart_instance->recv_buff);
 }
 
-// ²ÃÅĞÏµÍ³¶ªÊ§»Øµ÷º¯Êı,ÖØĞÂ³õÊ¼»¯²ÃÅĞÏµÍ³´®¿Ú
+// è£åˆ¤ç³»ç»Ÿä¸¢å¤±å›è°ƒå‡½æ•°,é‡æ–°åˆå§‹åŒ–è£åˆ¤ç³»ç»Ÿä¸²å£
 static void RefereeLostCallback(void *arg)
 {
 	USARTServiceInit(referee_usart_instance);
 }
 
-/* ²ÃÅĞÏµÍ³Í¨ĞÅ³õÊ¼»¯ */
+/* è£åˆ¤ç³»ç»Ÿé€šä¿¡åˆå§‹åŒ– */
 referee_info_t *RefereeInit(UART_HandleTypeDef *referee_usart_handle)
 {
 	USART_Init_Config_s conf;
@@ -152,7 +152,7 @@ referee_info_t *RefereeInit(UART_HandleTypeDef *referee_usart_handle)
 }
 
 /**
- * @brief ²ÃÅĞÏµÍ³Êı¾İ·¢ËÍº¯Êı
+ * @brief è£åˆ¤ç³»ç»Ÿæ•°æ®å‘é€å‡½æ•°
  * @param
  */
 void RefereeSend(uint8_t *send, uint16_t tx_len)

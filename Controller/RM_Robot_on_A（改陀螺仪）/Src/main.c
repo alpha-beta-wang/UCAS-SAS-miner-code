@@ -57,7 +57,7 @@
 extern uint8_t UART_Buffer[100];
 extern uint8_t Data_buffer[37];
 extern uint8_t Data_buffer2[37];
-__IO uint16_t ADC_Value[2]={0};    //ADC»º´æ±äÁ¿
+__IO uint16_t ADC_Value[2]={0};    //ADCç¼“å­˜å˜é‡
  uint8_t KeyBoard[8] = {0,0,4,0,0,0,0,0};
 uint8_t KeyBoard01[8] = {0,0,0,0,0,0,0,0};
 extern USBD_HandleTypeDef hUsbDeviceFS;
@@ -127,20 +127,20 @@ int main(void)
   /* USER CODE BEGIN 2 */
   MX_USB_DEVICE_Init();
 //	state_init();
-	HAL_UART_Receive_IT_IDLE(&huart1,UART_Buffer,100);   //Æô¶¯´®¿Ú1½ÓÊÕ
+	HAL_UART_Receive_IT_IDLE(&huart1,UART_Buffer,100);   //å¯åŠ¨ä¸²å£1æ¥æ”¶
 	__HAL_TIM_CLEAR_IT(&htim3,TIM_IT_UPDATE);
 	HAL_TIM_Base_Start_IT(&htim3);
 	HAL_TIM_Base_Start_IT(&htim9);
 
-//	__HAL_UART_ENABLE_IT(&huart8,UART_IT_IDLE);      //´®¿Ú8Ê¹ÄÜUART_IT_RXNE
-//	HAL_UART_Receive_DMA(&huart8,Data_buffer,37);//´®¿Ú8DMA½ÓÊÕ³õÊ¼»¯
-//	__HAL_UART_ENABLE_IT(&huart7,UART_IT_IDLE);      //´®¿Ú7Ê¹ÄÜUART_IT_RXNE
-//	HAL_UART_Receive_DMA(&huart7,Data_buffer2,37);//´®¿Ú7DMA½ÓÊÕ³õÊ¼»¯
+//	__HAL_UART_ENABLE_IT(&huart8,UART_IT_IDLE);      //ä¸²å£8ä½¿èƒ½UART_IT_RXNE
+//	HAL_UART_Receive_DMA(&huart8,Data_buffer,37);//ä¸²å£8DMAæ¥æ”¶åˆå§‹åŒ–
+//	__HAL_UART_ENABLE_IT(&huart7,UART_IT_IDLE);      //ä¸²å£7ä½¿èƒ½UART_IT_RXNE
+//	HAL_UART_Receive_DMA(&huart7,Data_buffer2,37);//ä¸²å£7DMAæ¥æ”¶åˆå§‹åŒ–
 
-//	HAL_ADC_Start_DMA(&hadc1,(uint32_t*)ADC_Value,sizeof(ADC_Value)); 	//¿ªÆôADCÖĞ¶ÏDMA×ª»»
+//	HAL_ADC_Start_DMA(&hadc1,(uint32_t*)ADC_Value,sizeof(ADC_Value)); 	//å¼€å¯ADCä¸­æ–­DMAè½¬æ¢
 	LCD_CS_CLR;
 	Lcd_Init();
-	LCD_LED_SET;//Í¨¹ıIO¿ØÖÆ±³¹â
+	LCD_LED_SET;//é€šè¿‡IOæ§åˆ¶èƒŒå…‰
 	LCD_RST_SET;
 	Lcd_Clear(BLACK);
 	HAL_GPIO_WritePin(GPIOF,GPIO_PIN_1,GPIO_PIN_SET);

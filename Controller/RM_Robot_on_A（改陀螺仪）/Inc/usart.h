@@ -29,11 +29,11 @@ extern "C" {
 #include "main.h"
 
 /* USER CODE BEGIN Includes */
-#define USART_REC_LEN  			200  	//¶¨Òå×î´ó½ÓÊÕ×Ö½ÚÊı 200
-#define EN_USART1_RX 			1		//Ê¹ÄÜ£¨1£©/½ûÖ¹£¨0£©´®¿Ú1½ÓÊÕ
+#define USART_REC_LEN  			200  	//å®šä¹‰æœ€å¤§æ¥æ”¶å­—èŠ‚æ•° 200
+#define EN_USART1_RX 			1		//ä½¿èƒ½ï¼ˆ1ï¼‰/ç¦æ­¢ï¼ˆ0ï¼‰ä¸²å£1æ¥æ”¶
 	  	
-extern char  USART_RX_BUF[USART_REC_LEN]; //½ÓÊÕ»º³å,×î´óUSART_REC_LEN¸ö×Ö½Ú.Ä©×Ö½ÚÎª»»ĞĞ·û 
-extern uint16_t USART_RX_STA;         		//½ÓÊÕ×´Ì¬±ê¼Ç	
+extern char  USART_RX_BUF[USART_REC_LEN]; //æ¥æ”¶ç¼“å†²,æœ€å¤§USART_REC_LENä¸ªå­—èŠ‚.æœ«å­—èŠ‚ä¸ºæ¢è¡Œç¬¦ 
+extern uint16_t USART_RX_STA;         		//æ¥æ”¶çŠ¶æ€æ ‡è®°	
 	
 #define u8  unsigned char 
 #define u16 unsigned int 
@@ -42,42 +42,42 @@ extern uint16_t USART_RX_STA;         		//½ÓÊÕ×´Ì¬±ê¼Ç
 #define false 0
 #define true 1
 
-#define HEADER 0xAA							/* ÆğÊ¼·û */
-#define device_address 0x00     /* Éè±¸µØÖ· */
-#define chunk_offset 0x00       /* Æ«ÒÆµØÖ·ÃüÁî */
-#define PACK_GET_DISTANCE 0x02 	/* »ñÈ¡²âÁ¿Êı¾İÃüÁî */
-#define PACK_RESET_SYSTEM 0x0D 	/* ¸´Î»ÃüÁî */
-#define PACK_STOP 0x0F 				  /* Í£Ö¹²âÁ¿Êı¾İ´«ÊäÃüÁî */
-#define PACK_ACK 0x10           /* Ó¦´ğÂëÃüÁî */
-#define PACK_VERSION 0x14       /* »ñÈ¡´«¸ĞÆ÷ĞÅÏ¢ÃüÁî */
+#define HEADER 0xAA							/* èµ·å§‹ç¬¦ */
+#define device_address 0x00     /* è®¾å¤‡åœ°å€ */
+#define chunk_offset 0x00       /* åç§»åœ°å€å‘½ä»¤ */
+#define PACK_GET_DISTANCE 0x02 	/* è·å–æµ‹é‡æ•°æ®å‘½ä»¤ */
+#define PACK_RESET_SYSTEM 0x0D 	/* å¤ä½å‘½ä»¤ */
+#define PACK_STOP 0x0F 				  /* åœæ­¢æµ‹é‡æ•°æ®ä¼ è¾“å‘½ä»¤ */
+#define PACK_ACK 0x10           /* åº”ç­”ç å‘½ä»¤ */
+#define PACK_VERSION 0x14       /* è·å–ä¼ æ„Ÿå™¨ä¿¡æ¯å‘½ä»¤ */
 
 typedef struct {
-	int16_t distance;  						/* ¾àÀëÊı¾İ£º²âÁ¿Ä¿±ê¾àÀëµ¥Î» mm */
-	uint16_t noise;		 						/* »·¾³ÔëÉù£ºµ±Ç°²âÁ¿»·¾³ÏÂµÄÍâ²¿»·¾³ÔëÉù£¬Ô½´óËµÃ÷ÔëÉùÔ½´ó */
-	uint32_t peak;								/* ½ÓÊÕÇ¿¶ÈĞÅÏ¢£º²âÁ¿Ä¿±ê·´Éä»ØµÄ¹âÇ¿¶È */
-	uint8_t confidence;						/* ÖÃĞÅ¶È£ºÓÉ»·¾³ÔëÉùºÍ½ÓÊÕÇ¿¶ÈĞÅÏ¢ÈÚºÏºóµÄ²âÁ¿µãµÄ¿ÉĞÅ¶È */
-	uint32_t intg;     						/* »ı·Ö´ÎÊı£ºµ±Ç°´«¸ĞÆ÷²âÁ¿µÄ»ı·Ö´ÎÊı */
-	int16_t reftof;   						/* ÎÂ¶È±íÕ÷Öµ£º²âÁ¿Ğ¾Æ¬ÄÚ²¿ÎÂ¶È±ä»¯±íÕ÷Öµ£¬Ö»ÊÇÒ»¸öÎÂ¶È±ä»¯Á¿ÎŞ·¨ÓëÕæÊµÎÂ¶È¶ÔÓ¦ */
+	int16_t distance;  						/* è·ç¦»æ•°æ®ï¼šæµ‹é‡ç›®æ ‡è·ç¦»å•ä½ mm */
+	uint16_t noise;		 						/* ç¯å¢ƒå™ªå£°ï¼šå½“å‰æµ‹é‡ç¯å¢ƒä¸‹çš„å¤–éƒ¨ç¯å¢ƒå™ªå£°ï¼Œè¶Šå¤§è¯´æ˜å™ªå£°è¶Šå¤§ */
+	uint32_t peak;								/* æ¥æ”¶å¼ºåº¦ä¿¡æ¯ï¼šæµ‹é‡ç›®æ ‡åå°„å›çš„å…‰å¼ºåº¦ */
+	uint8_t confidence;						/* ç½®ä¿¡åº¦ï¼šç”±ç¯å¢ƒå™ªå£°å’Œæ¥æ”¶å¼ºåº¦ä¿¡æ¯èåˆåçš„æµ‹é‡ç‚¹çš„å¯ä¿¡åº¦ */
+	uint32_t intg;     						/* ç§¯åˆ†æ¬¡æ•°ï¼šå½“å‰ä¼ æ„Ÿå™¨æµ‹é‡çš„ç§¯åˆ†æ¬¡æ•° */
+	int16_t reftof;   						/* æ¸©åº¦è¡¨å¾å€¼ï¼šæµ‹é‡èŠ¯ç‰‡å†…éƒ¨æ¸©åº¦å˜åŒ–è¡¨å¾å€¼ï¼Œåªæ˜¯ä¸€ä¸ªæ¸©åº¦å˜åŒ–é‡æ— æ³•ä¸çœŸå®æ¸©åº¦å¯¹åº” */
 }LidarPointTypedef;
 
 struct AckResultData{
-	uint8_t ack_cmd_id;						/* ´ğ¸´µÄÃüÁî id */
-	uint8_t result; 							/* 1±íÊ¾³É¹¦,0±íÊ¾Ê§°Ü */
+	uint8_t ack_cmd_id;						/* ç­”å¤çš„å‘½ä»¤ id */
+	uint8_t result; 							/* 1è¡¨ç¤ºæˆåŠŸ,0è¡¨ç¤ºå¤±è´¥ */
 };
 
 struct LiManuConfig
 {
-	uint32_t version; 						/* Èí¼ş°æ±¾ºÅ */
-	uint32_t hardware_version; 		/* Ó²¼ş°æ±¾ºÅ */
-	uint32_t manufacture_date; 		/* Éú²úÈÕÆÚ */
-	uint32_t manufacture_time; 		/* Éú²úÊ±¼ä */
-	uint32_t id1; 								/* Éè±¸ id1 */
-	uint32_t id2; 								/* Éè±¸ id2 */
-	uint32_t id3; 								/* Éè±¸ id3 */
+	uint32_t version; 						/* è½¯ä»¶ç‰ˆæœ¬å· */
+	uint32_t hardware_version; 		/* ç¡¬ä»¶ç‰ˆæœ¬å· */
+	uint32_t manufacture_date; 		/* ç”Ÿäº§æ—¥æœŸ */
+	uint32_t manufacture_time; 		/* ç”Ÿäº§æ—¶é—´ */
+	uint32_t id1; 								/* è®¾å¤‡ id1 */
+	uint32_t id2; 								/* è®¾å¤‡ id2 */
+	uint32_t id3; 								/* è®¾å¤‡ id3 */
 	uint8_t sn[8]; 								/* sn */
-	uint16_t pitch_angle[4]; 			/* ½Ç¶ÈĞÅÏ¢ */
-	uint16_t blind_area[2]; 			/* Ã¤ÇøĞÅÏ¢ */
-	uint32_t frequence; 					/* Êı¾İµãÆµ */
+	uint16_t pitch_angle[4]; 			/* è§’åº¦ä¿¡æ¯ */
+	uint16_t blind_area[2]; 			/* ç›²åŒºä¿¡æ¯ */
+	uint32_t frequence; 					/* æ•°æ®ç‚¹é¢‘ */
 };
 /* USER CODE END Includes */
 

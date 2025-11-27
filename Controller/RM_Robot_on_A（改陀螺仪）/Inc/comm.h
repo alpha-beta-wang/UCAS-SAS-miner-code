@@ -12,7 +12,7 @@ typedef enum
 	RX_BUSY		= 0x02U
 }USART_RX_FLAG_Typedef;
 
-/*串口数据接收*/
+/*涓插彛鏁版嵁鎺ユ敹*/
 typedef struct
 {
 	uint8_t rx_temp;
@@ -20,7 +20,7 @@ typedef struct
 	uint8_t rxBuf[RXBUFLEN];
 }USART_RX_TypeDef;
 
-/*串口协议*/
+/*涓插彛鍗忚*/
 typedef struct
 {
 	uint8_t head1;

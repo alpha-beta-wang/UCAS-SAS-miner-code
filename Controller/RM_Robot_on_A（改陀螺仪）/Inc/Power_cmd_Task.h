@@ -24,7 +24,7 @@ void move_send_vofa(void);
 void Move_init(void);
 void X_pid(void);
 void Y_pid(void);
-void move_contril(void); //πÈ÷–
+void move_contril(void); //ÂΩí‰∏≠
 float limit_max_min(float num, float max, float min);
 void free_move_control(void);
 float quad_fun(float a, float b,float c, float x);

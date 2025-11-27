@@ -42,7 +42,7 @@ void Power_cmd_task(void const * argument)
   }
 }
 
-void free_move_control(void) //自由控制
+void free_move_control(void) //鑷敱鎺у埗
 {
 	X.true_now = (Motor_measure[0].total_angle - X.start) / X.All * X.lenth;
 	Y.true_now = (Motor_measure[1].total_angle - Y.start) / Y.All * Y.lenth;
@@ -86,7 +86,7 @@ float quad_fun(float a, float b,float c, float x)
 	return y;
 }
 
-void move_contril(void) //归中
+void move_contril(void) //褰掍腑
 {
 	X.outer.Kp = 500;
 	X.outer.Max_out = 4000;

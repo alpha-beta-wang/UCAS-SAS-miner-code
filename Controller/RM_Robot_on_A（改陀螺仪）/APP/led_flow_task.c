@@ -30,7 +30,7 @@ extern int key5;
 extern int key6;
 extern int key7;
 extern Gyro_measure_t XYZ;
-extern int wheel_num;   //����
+extern int wheel_num;   //锟斤拷锟斤拷
 void led_RGB_flow_task(void const * argument)
 {
 	HAL_GPIO_WritePin(LED_RED_GPIO_Port,LED_RED_Pin,GPIO_PIN_RESET);
@@ -51,7 +51,7 @@ void led_RGB_flow_task(void const * argument)
 	}
 }
 
-void game_mode(void)   //����ģʽ
+void game_mode(void)   //锟斤拷锟斤拷模式
 {
 	if(key1){
 		WS281x_SetPixelRGB(7,5,0,0);
@@ -100,7 +100,7 @@ void game_mode(void)   //����ģʽ
 	
 }
 
-void test_mode(void)  //����ģʽ
+void test_mode(void)  //锟斤拷锟斤拷模式
 {
 	if(key1){
 		WS281x_SetPixelRGB(7,5,0,0);
@@ -157,9 +157,9 @@ void WS_CloseAll(void)
 {
 	uint16_t i;
 	for (i = 0; i < PIXEL_NUM * 24; i++)
-		send_Buf[i] = WS0; // д���߼�0��ռ�ձ�
+		send_Buf[i] = WS0; // 写锟斤拷锟竭硷拷0锟斤拷占锟秸憋拷
 	for (i = PIXEL_NUM * 24; i < NUM; i++)
-		send_Buf[i] = 0; // ռ�ձȱ�Ϊ0��ȫΪ�͵�ƽ
+		send_Buf[i] = 0; // 占锟秸比憋拷为0锟斤拷全为锟酵碉拷平
 	WS_Load();
 }
 
@@ -167,7 +167,7 @@ void WS_WriteAll_RGB(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 {
 	uint16_t i, j;
 	uint8_t dat[24];
-	// ��RGB���ݽ���ת��
+	// 锟斤拷RGB锟斤拷锟捷斤拷锟斤拷转锟斤拷
 	for (i = 0; i < 8; i++)
 	{
 		dat[i] = ((n_G & 0x80) ? WS1 : WS0);
@@ -191,7 +191,7 @@ void WS_WriteAll_RGB(uint8_t n_R, uint8_t n_G, uint8_t n_B)
 		}
 	}
 	for (i = PIXEL_NUM * 24; i < NUM; i++)
-		send_Buf[i] = 0; // ռ�ձȱ�Ϊ0��ȫΪ�͵�ƽ
+		send_Buf[i] = 0; // 占锟秸比憋拷为0锟斤拷全为锟酵碉拷平
 	//WS_Load();
 }
 

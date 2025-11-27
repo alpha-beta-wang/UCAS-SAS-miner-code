@@ -159,7 +159,7 @@ typedef __packed struct
 
 typedef __packed struct //0x302
 {
-    uint8_t data[30]; //该值可设置，取决于自定义控制器
+    uint8_t data[30]; //璇ュ�煎彲璁剧疆锛屽彇鍐充簬鑷畾涔夋帶鍒跺櫒
 } custom_robot_data_t;
 
 typedef __packed struct

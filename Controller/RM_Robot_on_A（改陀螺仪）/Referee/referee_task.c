@@ -4,34 +4,34 @@
 #include "referee_protocol.h"
 #include "string.h"
 
-static Referee_Interactive_info_t *Interactive_data; 	// UI»æÖÆĞèÒªµÄ»úÆ÷ÈË×´Ì¬Êı¾İ
-static referee_info_t *referee_recv_info;            	// ½ÓÊÕµ½µÄ²ÃÅĞÏµÍ³Êı¾İ
+static Referee_Interactive_info_t *Interactive_data; 	// UIç»˜åˆ¶éœ€è¦çš„æœºå™¨äººçŠ¶æ€æ•°æ®
+static referee_info_t *referee_recv_info;            	// æ¥æ”¶åˆ°çš„è£åˆ¤ç³»ç»Ÿæ•°æ®
 
 
 /**
- * @brief  ÅĞ¶Ï¸÷ÖÖID£¬Ñ¡Ôñ¿Í»§¶ËID
+ * @brief  åˆ¤æ–­å„ç§IDï¼Œé€‰æ‹©å®¢æˆ·ç«¯ID
  * @param  referee_info_t *referee_recv_info
  * @retval none
  * @attention
  */
 static void DeterminRobotID(void)
 {
-    // idĞ¡ÓÚ7ÊÇºìÉ«,´óÓÚ7ÊÇÀ¶É«,0ÎªºìÉ«£¬1ÎªÀ¶É«   #define Robot_Red 0    #define Robot_Blue 1
+    // idå°äº7æ˜¯çº¢è‰²,å¤§äº7æ˜¯è“è‰²,0ä¸ºçº¢è‰²ï¼Œ1ä¸ºè“è‰²   #define Robot_Red 0    #define Robot_Blue 1
     referee_recv_info->referee_id.Robot_Color = referee_recv_info->RobotStatus.robot_id > 7 ? Robot_Blue : Robot_Red;
     referee_recv_info->referee_id.Robot_ID = referee_recv_info->RobotStatus.robot_id;
-    referee_recv_info->referee_id.Cilent_ID = 0x0100 + referee_recv_info->referee_id.Robot_ID; // ¼ÆËã¿Í»§¶ËID
+    referee_recv_info->referee_id.Cilent_ID = 0x0100 + referee_recv_info->referee_id.Robot_ID; // è®¡ç®—å®¢æˆ·ç«¯ID
     referee_recv_info->referee_id.Receiver_Robot_ID = 0;
 }
 
 static void My_UI_Refresh(referee_info_t *referee_recv_info, Referee_Interactive_info_t *_Interactive_data);
-static void Mode_Change_Check(Referee_Interactive_info_t *_Interactive_data); // Ä£Ê½ÇĞ»»¼ì²â
+static void Mode_Change_Check(Referee_Interactive_info_t *_Interactive_data); // æ¨¡å¼åˆ‡æ¢æ£€æµ‹
 
 
 
 referee_info_t *Referee_Interactive_init(UART_HandleTypeDef *referee_usart_handle, Referee_Interactive_info_t *UI_data)
 {
-    referee_recv_info = RefereeInit(referee_usart_handle); // ³õÊ¼»¯²ÃÅĞÏµÍ³µÄ´®¿Ú,²¢·µ»Ø²ÃÅĞÏµÍ³·´À¡Êı¾İÖ¸Õë
-    Interactive_data = UI_data;                            // »ñÈ¡UI»æÖÆĞèÒªµÄ»úÆ÷ÈË×´Ì¬Êı¾İ
+    referee_recv_info = RefereeInit(referee_usart_handle); // åˆå§‹åŒ–è£åˆ¤ç³»ç»Ÿçš„ä¸²å£,å¹¶è¿”å›è£åˆ¤ç³»ç»Ÿåé¦ˆæ•°æ®æŒ‡é’ˆ
+    Interactive_data = UI_data;                            // è·å–UIç»˜åˆ¶éœ€è¦çš„æœºå™¨äººçŠ¶æ€æ•°æ®
     return referee_recv_info;
 }
 
@@ -40,17 +40,17 @@ void Referee_Interactive_task(void)
     My_UI_Refresh(referee_recv_info, Interactive_data);
 }
 
-static Graph_Data_t UI_shoot_line[10]; // Éä»÷×¼Ïß
-static uint32_t shoot_line_location[10] = {540, 960, 430, 450, 470, 495, 515, 560, 580};//Éä»÷»ù×¼ÏßÎ»ÖÃ
+static Graph_Data_t UI_shoot_line[10]; // å°„å‡»å‡†çº¿
+static uint32_t shoot_line_location[10] = {540, 960, 430, 450, 470, 495, 515, 560, 580};//å°„å‡»åŸºå‡†çº¿ä½ç½®
 
-//static Graph_Data_t UI_position_line[10]; // ³µÉíÎ»×Ë 
+//static Graph_Data_t UI_position_line[10]; // è½¦èº«ä½å§¿ 
 
-static Graph_Data_t UI_Energy[3];      // µçÈİÄÜÁ¿Ìõ
+static Graph_Data_t UI_Energy[3];      // ç”µå®¹èƒ½é‡æ¡
 
-static String_Data_t UI_State_sta[6];  // »úÆ÷ÈË×´Ì¬,¾²Ì¬Ö»Ğè»­Ò»´Î
-static String_Data_t UI_State_dyn[6];  // »úÆ÷ÈË×´Ì¬,¶¯Ì¬ÏÈadd²ÅÄÜchange
+static String_Data_t UI_State_sta[6];  // æœºå™¨äººçŠ¶æ€,é™æ€åªéœ€ç”»ä¸€æ¬¡
+static String_Data_t UI_State_dyn[6];  // æœºå™¨äººçŠ¶æ€,åŠ¨æ€å…ˆaddæ‰èƒ½change
 
-static Graph_Data_t UI_aim_circle[2]; //Ãé×¼×¼È¦
+static Graph_Data_t UI_aim_circle[2]; //ç„å‡†å‡†åœˆ
 
 void My_UI_init(void)
 {
@@ -63,13 +63,13 @@ void My_UI_init(void)
         RefereeSend(NULL,0);
     }
 	DeterminRobotID();
-//	UIDelete(&referee_recv_info->referee_id, UI_Data_Del_ALL, 0); // Çå¿ÕUI
+//	UIDelete(&referee_recv_info->referee_id, UI_Data_Del_ALL, 0); // æ¸…ç©ºUI
 	
-	// »æÖÆ·¢Éä»ù×¼Ïß
-	Line_Draw(&UI_shoot_line[0], "sl0", UI_Graph_ADD, 7, UI_Color_White, 3, 930, shoot_line_location[0], 960, shoot_line_location[0]); // ºáÏò»ù×¼Ïß
-    Line_Draw(&UI_shoot_line[1], "sl1", UI_Graph_ADD, 7, UI_Color_White, 3, shoot_line_location[1], 340, shoot_line_location[1], 740); // ×İÏò»ù×¼Ïß
-	Line_Draw(&UI_shoot_line[0], "sl0", UI_Graph_ADD, 7, UI_Color_White, 3, 930, shoot_line_location[0], 960, shoot_line_location[0]); // ºáÏò»ù×¼Ïß
-    Line_Draw(&UI_shoot_line[1], "sl1", UI_Graph_ADD, 7, UI_Color_White, 3, shoot_line_location[1], 340, shoot_line_location[1], 740); // ×İÏò»ù×¼Ïß
+	// ç»˜åˆ¶å‘å°„åŸºå‡†çº¿
+	Line_Draw(&UI_shoot_line[0], "sl0", UI_Graph_ADD, 7, UI_Color_White, 3, 930, shoot_line_location[0], 960, shoot_line_location[0]); // æ¨ªå‘åŸºå‡†çº¿
+    Line_Draw(&UI_shoot_line[1], "sl1", UI_Graph_ADD, 7, UI_Color_White, 3, shoot_line_location[1], 340, shoot_line_location[1], 740); // çºµå‘åŸºå‡†çº¿
+	Line_Draw(&UI_shoot_line[0], "sl0", UI_Graph_ADD, 7, UI_Color_White, 3, 930, shoot_line_location[0], 960, shoot_line_location[0]); // æ¨ªå‘åŸºå‡†çº¿
+    Line_Draw(&UI_shoot_line[1], "sl1", UI_Graph_ADD, 7, UI_Color_White, 3, shoot_line_location[1], 340, shoot_line_location[1], 740); // çºµå‘åŸºå‡†çº¿
     Line_Draw(&UI_shoot_line[2], "sl2", UI_Graph_ADD, 7, UI_Color_Main, 2, 930, shoot_line_location[2], 960, shoot_line_location[2]);  //
     Line_Draw(&UI_shoot_line[3], "sl3", UI_Graph_ADD, 7, UI_Color_Main, 2, 960, shoot_line_location[3], 990, shoot_line_location[3]);
     Line_Draw(&UI_shoot_line[4], "sl4", UI_Graph_ADD, 7, UI_Color_Main, 2, 930, shoot_line_location[4], 960, shoot_line_location[4]);
@@ -104,11 +104,11 @@ void My_UI_init(void)
     Char_Draw(&UI_State_dyn[3], "sd3", UI_Graph_ADD, 8, UI_Color_White, 15, 2, 270, 600, "off");
     Char_ReFresh(&referee_recv_info->referee_id, UI_State_dyn[3]);
 	
-    // ÄÜÁ¿Ìõ¿ò
+    // èƒ½é‡æ¡æ¡†
     Rectangle_Draw(&UI_Energy[0], "ss6", UI_Graph_ADD, 7, UI_Color_Green, 2, 720, 140, 1220, 180);
     UI_ReFresh(&referee_recv_info->referee_id, 1, UI_Energy[0]);
 	
-    // ÄÜÁ¿Ìõ³õÊ¼×´Ì¬
+    // èƒ½é‡æ¡åˆå§‹çŠ¶æ€
     Line_Draw(&UI_Energy[2], "sd6", UI_Graph_ADD, 8, UI_Color_Pink, 30, 720, 160, 1020, 160);
     UI_ReFresh(&referee_recv_info->referee_id, 2, UI_Energy[1], UI_Energy[2]);
 }
@@ -126,7 +126,7 @@ static void My_UI_Refresh(referee_info_t *referee_recv_info, Referee_Interactive
             break;
         case CHASSIS_ROTATE:
             Char_Draw(&UI_State_dyn[0], "sd0", UI_Graph_Change, 8, UI_Color_Green, 15, 2, 270, 750, "rotate   ");
-            // ´Ë´¦×¢Òâ×ÖÊı¶ÔÆëÎÊÌâ£¬×ÖÊıÏàÍ¬²ÅÄÜ¸²¸Çµô
+            // æ­¤å¤„æ³¨æ„å­—æ•°å¯¹é½é—®é¢˜ï¼Œå­—æ•°ç›¸åŒæ‰èƒ½è¦†ç›–æ‰
             break;
         case CHASSIS_NORMAL:
             Char_Draw(&UI_State_dyn[0], "sd0", UI_Graph_Change, 8, UI_Color_Yellow, 15, 2, 270, 750, "normal   ");
@@ -201,7 +201,7 @@ static void My_UI_Refresh(referee_info_t *referee_recv_info, Referee_Interactive
 }
 
 /**
- * @brief  Ä£Ê½ÇĞ»»¼ì²â,Ä£Ê½·¢ÉúÇĞ»»Ê±£¬¶ÔflagÖÃÎ»
+ * @brief  æ¨¡å¼åˆ‡æ¢æ£€æµ‹,æ¨¡å¼å‘ç”Ÿåˆ‡æ¢æ—¶ï¼Œå¯¹flagç½®ä½
  * @param  Referee_Interactive_info_t *_Interactive_data
  * @retval none
  * @attention

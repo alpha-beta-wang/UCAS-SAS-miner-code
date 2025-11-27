@@ -16,9 +16,9 @@ void USART1_IRQHandler(void)
 
 
 /**e
-  * @brief  ÅäÖÃ´®¿ÚÃ»ÓĞDMAÖĞ¶ÏµÄ½ÓÊÕ
-	*					´®¿ÚÊ¹ÓÃÁË¿ÕÏĞÖĞ¶Ï£¬ËùÒÔÕâÀïÃ»ÓĞ±ØÒªÔÙ¿ªÆôDMAÖĞ¶Ï£¬ÓÉÓÚHAL¿âÖĞËù´øµÄUART_Receive_DMAº¯ÊıÄ¬ÈÏ¿ªÆôÁËDMAÖĞ¶Ï£¬
-	*					ÕâÀïÒª×Ô¼ºÊµÏÖÒ»¸öÃ»ÓĞÖĞ¶ÏµÄDMA½ÓÊÕº¯Êı¡£
+  * @brief  é…ç½®ä¸²å£æ²¡æœ‰DMAä¸­æ–­çš„æ¥æ”¶
+	*					ä¸²å£ä½¿ç”¨äº†ç©ºé—²ä¸­æ–­ï¼Œæ‰€ä»¥è¿™é‡Œæ²¡æœ‰å¿…è¦å†å¼€å¯DMAä¸­æ–­ï¼Œç”±äºHALåº“ä¸­æ‰€å¸¦çš„UART_Receive_DMAå‡½æ•°é»˜è®¤å¼€å¯äº†DMAä¸­æ–­ï¼Œ
+	*					è¿™é‡Œè¦è‡ªå·±å®ç°ä¸€ä¸ªæ²¡æœ‰ä¸­æ–­çš„DMAæ¥æ”¶å‡½æ•°ã€‚
   *         
   * @param  
   * @retval HAL status
@@ -27,7 +27,7 @@ HAL_StatusTypeDef UART_Receive_DMA_NoIT(UART_HandleTypeDef *huart, uint8_t *pDat
 {
  uint32_t *tmp;
   
-  /* Check that a Rx process is not already ongoing 	¼ì²éRx½ø³ÌÊÇ·ñÒÑ¾­ÔÚ½øĞĞÖĞ*/
+  /* Check that a Rx process is not already ongoing 	æ£€æŸ¥Rxè¿›ç¨‹æ˜¯å¦å·²ç»åœ¨è¿›è¡Œä¸­*/
   if(huart->RxState == HAL_UART_STATE_READY) 
   {
     if((pData == NULL) || (Size == 0U))
@@ -43,27 +43,27 @@ HAL_StatusTypeDef UART_Receive_DMA_NoIT(UART_HandleTypeDef *huart, uint8_t *pDat
 
     huart->ErrorCode = HAL_UART_ERROR_NONE;
     huart->RxState = HAL_UART_STATE_BUSY_RX;
-    /* Set the DMA abort callback 	ÉèÖÃDMAÖĞÖ¹»Øµ÷*/
+    /* Set the DMA abort callback 	è®¾ç½®DMAä¸­æ­¢å›è°ƒ*/
     huart->hdmarx->XferAbortCallback = NULL;
 
     /* Enable the DMA channel */
-    tmp = (uint32_t*)&pData;											//Ê¹ÄÜDMAÍ¨µÀ
+    tmp = (uint32_t*)&pData;											//ä½¿èƒ½DMAé€šé“
     HAL_DMA_Start(huart->hdmarx, (uint32_t)&huart->Instance->DR, *(uint32_t*)tmp, Size);
 
     /* Clear the Overrun flag just before enabling the DMA Rx request: can be mandatory for the second transfer */
-		//ÔÚÆôÓÃDMA RxÇëÇóÖ®Ç°Çå³ıÒç³ö±êÖ¾:¶ÔÓÚµÚ¶ş´Î´«Êä¿ÉÄÜÊÇÇ¿ÖÆµÄ
+		//åœ¨å¯ç”¨DMA Rxè¯·æ±‚ä¹‹å‰æ¸…é™¤æº¢å‡ºæ ‡å¿—:å¯¹äºç¬¬äºŒæ¬¡ä¼ è¾“å¯èƒ½æ˜¯å¼ºåˆ¶çš„
     __HAL_UART_CLEAR_OREFLAG(huart);
 
-    /* Process Unlocked		¹ı³Ì½âËø */
+    /* Process Unlocked		è¿‡ç¨‹è§£é” */
     __HAL_UNLOCK(huart);
 
-    /* Enable the UART Parity Error Interrupt		ÆôÓÃUARTÆæÅ¼Ğ£Ñé´íÎóÖĞ¶Ï */
+    /* Enable the UART Parity Error Interrupt		å¯ç”¨UARTå¥‡å¶æ ¡éªŒé”™è¯¯ä¸­æ–­ */
     SET_BIT(huart->Instance->CR1, USART_CR1_PEIE);
 
     /* Enable the UART Error Interrupt: (Frame error, noise error, overrun error) */
-    SET_BIT(huart->Instance->CR3, USART_CR3_EIE);//ÆôÓÃUART´íÎóÖĞ¶Ï(Ö¡´íÎó£¬ÔëÉù´íÎó£¬³¬ÏŞ´íÎó)
+    SET_BIT(huart->Instance->CR3, USART_CR3_EIE);//å¯ç”¨UARTé”™è¯¯ä¸­æ–­(å¸§é”™è¯¯ï¼Œå™ªå£°é”™è¯¯ï¼Œè¶…é™é”™è¯¯)
 
-    /* Í¨¹ıÔÚUART CR3¼Ä´æÆ÷ÖĞÉèÖÃDMARÎ»À´ÆôÓÃ½ÓÊÕÇëÇóµÄDMA´«Êä */
+    /* é€šè¿‡åœ¨UART CR3å¯„å­˜å™¨ä¸­è®¾ç½®DMARä½æ¥å¯ç”¨æ¥æ”¶è¯·æ±‚çš„DMAä¼ è¾“ */
     SET_BIT(huart->Instance->CR3, USART_CR3_DMAR);
 
     return HAL_OK;
@@ -78,9 +78,9 @@ HAL_StatusTypeDef UART_Receive_DMA_NoIT(UART_HandleTypeDef *huart, uint8_t *pDat
 HAL_StatusTypeDef HAL_UART_Receive_IT_IDLE(UART_HandleTypeDef *huart, uint8_t *pData, uint16_t Size){
 
 	
-		__HAL_UART_ENABLE_IT(huart, UART_IT_IDLE);//¿ªÆô´®¿Ú¿ÕÏĞÖĞ¶Ï
+		__HAL_UART_ENABLE_IT(huart, UART_IT_IDLE);//å¼€å¯ä¸²å£ç©ºé—²ä¸­æ–­
 	
-		return UART_Receive_DMA_NoIT(huart,pData,Size);//Æô¶¯Ã»ÓĞDMAÖĞ¶ÏµÄDMA½ÓÊÕº¯Êı
+		return UART_Receive_DMA_NoIT(huart,pData,Size);//å¯åŠ¨æ²¡æœ‰DMAä¸­æ–­çš„DMAæ¥æ”¶å‡½æ•°
 }
 
 

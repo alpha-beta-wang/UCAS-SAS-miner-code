@@ -12,50 +12,50 @@ typedef enum
 
 typedef struct
 {
-	PID_mode mode;			//Ä£Ê½	Î»ÖÃÊ½ËÙ¶È£»Î»ÖÃÊ½½Ç¶È£»ÔöÁ¿Ê½ËÙ¶È
+	PID_mode mode;			//æ¨¡å¼	ä½ç½®å¼é€Ÿåº¦ï¼›ä½ç½®å¼è§’åº¦ï¼›å¢é‡å¼é€Ÿåº¦
 	float Kp;
 	float Ki;
 	float Kd;
 	
-	float Max_iout;		//»ı·ÖÊä³öÏŞÖÆ
-	float Max_out;		//Êä³öÏŞÖÆ
+	float Max_iout;		//ç§¯åˆ†è¾“å‡ºé™åˆ¶
+	float Max_out;		//è¾“å‡ºé™åˆ¶
 	
-	float measure;		//²âÁ¿Öµ
-	float target;			//Ä¿±êÖµ
+	float measure;		//æµ‹é‡å€¼
+	float target;			//ç›®æ ‡å€¼
 	float Temp_target;
-	float DeadBand;		//ËÀÇø
+	float DeadBand;		//æ­»åŒº
 	
 	float Pout;
 	float Iout;
 	float Dout;
-	float D_item;			//Î¢·ÖÏî	
-	float error[3];		//Æ«²î		0×îĞÂ
-	float OUT;				//Êä³ö
+	float D_item;			//å¾®åˆ†é¡¹	
+	float error[3];		//åå·®		0æœ€æ–°
+	float OUT;				//è¾“å‡º
 }PID_typedef;
 
 
 /**
-  * @brief          pid ½á¹¹ÌåÊı¾İ³õÊ¼»¯
-  * @param[out]     pid: PID½á¹¹Êı¾İÖ¸Õë
-  * @param[in]      mode: PID_POSITION_SPEED: Î»ÖÃÊ½PID£¬ËÙ¶È
-  *                 			PID_POSITION_ANGLE: Î»ÖÃÊ½PID£¬½Ç¶È
-	*  											PID_DELTA_SPEED		£º²î·ÖÊ½PID£¬ËÙ¶È
-  * @param[in]      kp:PID²ÎÊıp
-	* @param[in] 			ki:PID²ÎÊıi
-	* @param[in] 			kd:PID²ÎÊıd
-  * @param[in]      Max_iout:pid×î´ó»ı·ÖÊä³ö
-  * @param[in]      Max_out:pid×î´óÊä³ö
-	* @param[in]			deadband:PIDËÀÇø
+  * @brief          pid ç»“æ„ä½“æ•°æ®åˆå§‹åŒ–
+  * @param[out]     pid: PIDç»“æ„æ•°æ®æŒ‡é’ˆ
+  * @param[in]      mode: PID_POSITION_SPEED: ä½ç½®å¼PIDï¼Œé€Ÿåº¦
+  *                 			PID_POSITION_ANGLE: ä½ç½®å¼PIDï¼Œè§’åº¦
+	*  											PID_DELTA_SPEED		ï¼šå·®åˆ†å¼PIDï¼Œé€Ÿåº¦
+  * @param[in]      kp:PIDå‚æ•°p
+	* @param[in] 			ki:PIDå‚æ•°i
+	* @param[in] 			kd:PIDå‚æ•°d
+  * @param[in]      Max_iout:pidæœ€å¤§ç§¯åˆ†è¾“å‡º
+  * @param[in]      Max_out:pidæœ€å¤§è¾“å‡º
+	* @param[in]			deadband:PIDæ­»åŒº
   * @retval         none
   */
 void PID_Init(PID_typedef *PID,PID_mode Mode,float kp,float ki,float kd,float Max_iout,float Max_out,float deadband);
 
 
 /**
-  * @brief          pid¼ÆËã
-  * @param[out]     pid: PID½á¹¹Êı¾İÖ¸Õë
-  * @param[in]      measure:·´À¡²âÁ¿Êı¾İ
-	* @param[in] 			target: Ä¿±êÖµ
+  * @brief          pidè®¡ç®—
+  * @param[out]     pid: PIDç»“æ„æ•°æ®æŒ‡é’ˆ
+  * @param[in]      measure:åé¦ˆæµ‹é‡æ•°æ®
+	* @param[in] 			target: ç›®æ ‡å€¼
   * @retval         none
   */
 float PID_calc(PID_typedef *PID, float measure, float target);

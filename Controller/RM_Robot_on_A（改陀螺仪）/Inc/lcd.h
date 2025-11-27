@@ -7,18 +7,18 @@
 #define u8  unsigned char 
 #define u16 unsigned int 
 
-/////////////////////////////////////ÓÃ»§ÅäÖÃÇø///////////////////////////////////	 
-//Ö§³ÖºáÊúÆÁ¿ìËÙ¶¨ÒåÇÐ»»
-#define USE_HORIZONTAL  		1	//¶¨ÒåÊÇ·ñÊ¹ÓÃºáÆÁ 		0,²»Ê¹ÓÃ.1,Ê¹ÓÃ.
+/////////////////////////////////////ç”¨æˆ·é…ç½®åŒº///////////////////////////////////	 
+//æ”¯æŒæ¨ªç«–å±å¿«é€Ÿå®šä¹‰åˆ‡æ¢
+#define USE_HORIZONTAL  		1	//å®šä¹‰æ˜¯å¦ä½¿ç”¨æ¨ªå± 		0,ä¸ä½¿ç”¨.1,ä½¿ç”¨.
 
-//-----------------------------SPI ×ÜÏßÅäÖÃ--------------------------------------//
+//-----------------------------SPI æ€»çº¿é…ç½®--------------------------------------//
 #define USE_HARDWARE_SPI     0  //1:Enable Hardware SPI;0:USE Soft SPI
 
-//-------------------------ÆÁÄ»ÎïÀíÏñËØÉèÖÃ--------------------------------------//
+//-------------------------å±å¹•ç‰©ç†åƒç´ è®¾ç½®--------------------------------------//
 #define LCD_X_SIZE	        320
 #define LCD_Y_SIZE	        240
 
-#if USE_HORIZONTAL//Èç¹û¶¨ÒåÁËºáÆÁ 
+#if USE_HORIZONTAL//å¦‚æžœå®šä¹‰äº†æ¨ªå± 
 #define X_MAX_PIXEL	        LCD_Y_SIZE
 #define Y_MAX_PIXEL	        LCD_X_SIZE
 #else
@@ -34,27 +34,27 @@
 #define WHITE	0xffff
 #define BLACK	0x0000
 #define YELLOW  0xFFE0
-#define GRAY0   0xEF7D   	//»ÒÉ«0 3165 00110 001011 00101
-#define GRAY1   0x8410      	//»ÒÉ«1      00000 000000 00000
-#define GRAY2   0x4208      	//»ÒÉ«2  1111111111011111
+#define GRAY0   0xEF7D   	//ç°è‰²0 3165 00110 001011 00101
+#define GRAY1   0x8410      	//ç°è‰²1      00000 000000 00000
+#define GRAY2   0x4208      	//ç°è‰²2  1111111111011111
 
 //define LCD PIN
-//CS Æ¬Ñ¡ PA4
+//CS ç‰‡é€‰ PA4
 #define	LCD_CS_SET  HAL_GPIO_WritePin(GPIOA,GPIO_PIN_4,GPIO_PIN_SET)
 #define	LCD_CS_CLR  HAL_GPIO_WritePin(GPIOA,GPIO_PIN_4,GPIO_PIN_RESET)
-//DS Ö¸ÁîÊý¾ÝÑ¡Ôñ PB9
+//DS æŒ‡ä»¤æ•°æ®é€‰æ‹© PB9
 #define	LCD_RS_SET  HAL_GPIO_WritePin(GPIOB,GPIO_PIN_9,GPIO_PIN_SET)
 #define	LCD_RS_CLR  HAL_GPIO_WritePin(GPIOB,GPIO_PIN_9,GPIO_PIN_RESET)
-//SDA Êý¾ÝÊä³ö MOSI PA7
+//SDA æ•°æ®è¾“å‡º MOSI PA7
 #define	LCD_SDA_SET  HAL_GPIO_WritePin(GPIOA,GPIO_PIN_7,GPIO_PIN_SET)
 #define	LCD_SDA_CLR  HAL_GPIO_WritePin(GPIOA,GPIO_PIN_7,GPIO_PIN_RESET)
-//SCL Ê±ÖÓ SCK PB3
+//SCL æ—¶é’Ÿ SCK PB3
 #define	LCD_SCL_SET  HAL_GPIO_WritePin(GPIOB,GPIO_PIN_3,GPIO_PIN_SET)
 #define	LCD_SCL_CLR  HAL_GPIO_WritePin(GPIOB,GPIO_PIN_3,GPIO_PIN_RESET)
-//RESET ¸´Î» PB10
+//RESET å¤ä½ PB10
 #define	LCD_RST_SET  HAL_GPIO_WritePin(GPIOB,GPIO_PIN_10,GPIO_PIN_SET)
 #define	LCD_RST_CLR  HAL_GPIO_WritePin(GPIOB,GPIO_PIN_10,GPIO_PIN_RESET)
-//BLO ±³¹âµÆ PA5
+//BLO èƒŒå…‰ç¯ PA5
 #define	LCD_LED_SET  HAL_GPIO_WritePin(GPIOA,GPIO_PIN_5,GPIO_PIN_SET)
 #define	LCD_LED_CLR  HAL_GPIO_WritePin(GPIOA,GPIO_PIN_5,GPIO_PIN_RESET)
 

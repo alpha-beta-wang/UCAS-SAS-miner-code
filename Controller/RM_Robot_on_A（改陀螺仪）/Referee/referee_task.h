@@ -4,19 +4,19 @@
 #include "rm_referee.h"
 
 /**
- * @brief ³õÊ¼»¯²ÃÅĞÏµÍ³½»»¥ÈÎÎñ(UIºÍ¶à»úÍ¨ĞÅ)
+ * @brief åˆå§‹åŒ–è£åˆ¤ç³»ç»Ÿäº¤äº’ä»»åŠ¡(UIå’Œå¤šæœºé€šä¿¡)
  *
  */
 referee_info_t *Referee_Interactive_init(UART_HandleTypeDef *referee_usart_handle, Referee_Interactive_info_t *UI_data);
 
 /**
- * @brief ÔÚreferee taskÖ®Ç°µ÷ÓÃ,Ìí¼ÓÔÚfreertos.cÖĞ
+ * @brief åœ¨referee taskä¹‹å‰è°ƒç”¨,æ·»åŠ åœ¨freertos.cä¸­
  * 
  */
 void My_UI_init(void);
 
 /**
- * @brief ²ÃÅĞÏµÍ³½»»¥ÈÎÎñ(UIºÍ¶à»úÍ¨ĞÅ)
+ * @brief è£åˆ¤ç³»ç»Ÿäº¤äº’ä»»åŠ¡(UIå’Œå¤šæœºé€šä¿¡)
  *
  */
 void Referee_Interactive_task(void);

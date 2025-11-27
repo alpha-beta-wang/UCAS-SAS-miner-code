@@ -14,8 +14,8 @@ void ws2812_show_A(int color,int light);
 uint32_t Wheel(uint8_t WheelPos);
 
 
-void test_mode(void);  //测试模式
-void game_mode(void);   //比赛模式
+void test_mode(void);  //娴嬭瘯妯″紡
+void game_mode(void);   //姣旇禌妯″紡
 
 
 
