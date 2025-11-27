@@ -246,24 +246,24 @@
     #else
         if(hcan == &GIMBAL_ARM_CAN){
             switch (rx_header.StdId){
-                case CAN_ARM_M1_ID:{
+                case CAN_ARM_M1_MST_ID:{
                     DM_GET_MOTOR_MEASURE(&DM_motor_robot[GIMBAL_ARM_M1-GIMBAL_ARM_M1], rx_data);
                     detect_hook(ARM_M1_TOE);
                     break;
                 }
-                case CAN_ARM_M2_ID:{
+                case CAN_ARM_M2_MST_ID:{
                     DM_GET_MOTOR_MEASURE(&DM_motor_robot[GIMBAL_ARM_M2-GIMBAL_ARM_M1], rx_data);
                     detect_hook(ARM_M2_TOE);
                     break;
                 }
-                case CAN_ARM_M3_ID:
-                case CAN_ARM_M4_ID:
-                case CAN_ARM_M5_ID:
-                case CAN_ARM_M6_ID:{
+                case CAN_ARM_M3_MST_ID:
+                case CAN_ARM_M4_MST_ID:
+                case CAN_ARM_M5_MST_ID:
+                case CAN_ARM_M6_MST_ID:{
                     static uint8_t i = 0;
                     // get motor id
                     // 根据我们实际使用的修改
-                    i = rx_header.StdId - CAN_ARM_M1_ID + GIMBAL_ARM_M1;
+                    i = rx_header.StdId - CAN_ARM_M1_MST_ID + GIMBAL_ARM_M1;
                     DM_GET_MOTOR_MEASURE(&DM_motor_robot[i-GIMBAL_ARM_M1], rx_data);
                     detect_hook(i+ARM_M1_TOE);
                     break;
@@ -591,16 +591,21 @@
     }
     
     /// @brief MIT模式控制帧
-    void CAN_cmd_arm_motor_MIT(uint16_t motor_id, DM_motor_measure_t tmp, fp32 pos, fp32 vel, fp32 kp, fp32 kd, fp32 tor){     
+    void CAN_cmd_arm_motor_MIT(uint16_t motor_id, DM_motor_tmp tmp, fp32 pos, fp32 vel, fp32 kp, fp32 kd, fp32 tor){     
         uint16_t id;
         uint16_t pos_tmp, vel_tmp, kp_tmp, kd_tmp, tor_tmp;
+
+        static const fp32 arm_kp_min = 0.0f; // 机械臂KP KD限制，用于MIT模式的转换函数，数值来源于官方手册
+        static const fp32 arm_kp_max = 500.0f;
+        static const fp32 arm_kd_min = 0.0f;
+        static const fp32 arm_kd_max = 5.0f;
         
         id = motor_id;
         pos_tmp = float_to_uint(pos, tmp.PMAX, tmp.PMAX, 16);
         vel_tmp = float_to_uint(vel, tmp.VMAX, tmp.VMAX, 12);
         tor_tmp = float_to_uint(tor, tmp.TMAX, tmp.TMAX, 12);
-        kp_tmp  = float_to_uint(kp,  ARM_KP_MIN, ARM_KP_MAX, 12);
-        kd_tmp  = float_to_uint(kd,  ARM_KD_MIN, ARM_KD_MAX, 12);
+        kp_tmp  = float_to_uint(kp,  arm_kp_min, arm_kp_max, 12);
+        kd_tmp  = float_to_uint(kd,  arm_kd_min, arm_kd_max, 12);
     
         uint32_t send_mail_box;
         can_tx_message.StdId=id;

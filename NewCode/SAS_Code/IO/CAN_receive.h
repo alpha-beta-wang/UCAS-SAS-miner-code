@@ -201,13 +201,14 @@
       CAN_3508_M4_ID = 0x204,
       
 // MINER_ARM
+      // 达妙电机master ID，电机发送id为1-6，模式改为在开始时写入
       //CAN_ARM_ALL_ID = 0x201,//can2
-      CAN_ARM_M1_ID = 0x11, //DM10010
-      CAN_ARM_M2_ID = 0x12, //DM8009
-      CAN_ARM_M3_ID = 0x13, //后四个均为DM4310
-      CAN_ARM_M4_ID = 0x14,
-      CAN_ARM_M5_ID = 0x15,
-      CAN_ARM_M6_ID = 0x16,
+      CAN_ARM_M1_MST_ID = 0x101, //DM10010
+      CAN_ARM_M2_MST_ID = 0x102, //DM8009
+      CAN_ARM_M3_MST_ID = 0x103, //后四个均为DM4310
+      CAN_ARM_M4_MST_ID = 0x104,
+      CAN_ARM_M5_MST_ID = 0x105,
+      CAN_ARM_M6_MST_ID = 0x106,
 
       CAN_LIFTING_ALL_ID = 0x200,
       CAN_ARM_LIFTING_ID = 0x201,
@@ -255,7 +256,7 @@
   extern void CAN_cmd_camare_motor_enable(uint16_t motor_id);
   extern void CAN_cmd_arm_motor_write_reg(uint16_t motor_id, uint8_t rid, uint8_t d0, uint8_t d1, uint8_t d2, uint8_t d3);
   extern void CAN_cmd_arm_motor_vel(uint16_t motor_id, fp32 pos, fp32 vel);
-  extern void CAN_cmd_arm_motor_MIT(uint16_t motor_id, DM_motor_measure_t tmp, fp32 pos, fp32 vel, fp32 kp, fp32 kd, fp32 tor);     
+  extern void CAN_cmd_arm_motor_MIT(uint16_t motor_id, DM_motor_tmp tmp, fp32 pos, fp32 vel, fp32 kp, fp32 kd, fp32 tor);     
   extern void CAN_cmd_arm_motor_clear_err(uint16_t motor_id, uint16_t mode_id);
   extern void CAN_cmd_arm_lifting(int16_t motor1);
   extern void CAN_cmd_betweentwoSTM1(uint8_t robotMode, uint8_t switch_A, uint8_t switch_B, int16_t keyboard_value, uint8_t chassisOrArm, uint8_t whetherKeyChange);

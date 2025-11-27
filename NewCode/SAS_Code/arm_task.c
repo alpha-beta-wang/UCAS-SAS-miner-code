@@ -26,10 +26,14 @@ struct armMotorCtrl_t {
     fp32 angle;
     fp32 delta_angle;
     fp32 wantedAngle;
+    fp32 wantedSpeed; // MIT模式下暂时设置为0，用以反向约束
+    fp32 tor; // 前馈力矩
     // 控制量
     uint8_t ctrl_mode; // 电机控制模式，
     uint8_t zeroVoltMark;
-    DM_motor_measure_t tmp;
+    DM_motor_tmp tmp;
+    fp32 mit_kp;
+    fp32 mit_kd;
 };
 // 吸盘位置
 struct armPosition {
@@ -136,12 +140,16 @@ static void calc_give_volt(void)
 /// @param interval 发送间隔
 static void CAN_cmd_all(uint32_t interval)
 {
-    CAN_cmd_arm_motor(1, armCtrl[1].wantedAngle, armCtrl[1].zeroVoltMark ? 0 : DM10010_MOTOR_SPD_MAX);
+    // CAN_cmd_arm_motor(1, armCtrl[1].wantedAngle, armCtrl[1].zeroVoltMark ? 0 : DM10010_MOTOR_SPD_MAX);
+    CAN_cmd_arm_motor_MIT(1, armCtrl[1].tmp, armCtrl[1].wantedAngle, armCtrl[1].wantedSpeed, 
+                          armCtrl[1].mit_kp, armCtrl[1].mit_kd, armCtrl[1].tor);
     osDelay(interval);
-    CAN_cmd_arm_motor(2, armCtrl[2].wantedAngle, armCtrl[2].zeroVoltMark ? 0 : DM8009_MOTOR_SPD_MAX);
+    CAN_cmd_arm_motor_MIT(2, armCtrl[2].tmp, armCtrl[2].wantedAngle, armCtrl[2].wantedSpeed, 
+                          armCtrl[2].mit_kp, armCtrl[2].mit_kd, armCtrl[2].tor);
     osDelay(interval);
     for (uint8_t i = 3; i <= 6; i++) {
-        CAN_cmd_arm_motor(i, armCtrl[i].wantedAngle, armCtrl[i].zeroVoltMark ? 0 : DM4310_MOTOR_SPD_MAX);
+        CAN_cmd_arm_motor_MIT(i, armCtrl[i].tmp, armCtrl[i].wantedAngle, armCtrl[i].wantedSpeed, 
+                          armCtrl[i].mit_kp, armCtrl[i].mit_kd, armCtrl[i].tor);
         osDelay(interval);
     }
 }
@@ -167,14 +175,46 @@ static void init_arm_ctrls(void)
     // whetherKeyChange = 0;
     laser_off();
 
-    // 机械臂电机初始化
+    // 机械臂控制参量初始化
+    for (uint8_t i = 1; i <= 6; i++) {
+        armCtrl[i].angle = 0;
+        armCtrl[i].delta_angle = 0;
+        armCtrl[i].wantedAngle = 0;
+        armCtrl[i].wantedSpeed = 0;
+        armCtrl[i].tor = 0;
+        armCtrl[i].ctrl_mode = MIT_MODE_CAN_BAIS;
+        armCtrl[i].zeroVoltMark = 0;
+
+        if (i == 1){
+            armCtrl[i].tmp.PMAX = DM10010_MOTOR_PMAX;
+            armCtrl[i].tmp.VMAX = DM10010_MOTOR_VMAX;
+            armCtrl[i].tmp.TMAX = DM10010_MOTOR_TMAX;
+        } else if (i == 2){
+            armCtrl[i].tmp.PMAX = DM8009_MOTOR_PMAX;
+            armCtrl[i].tmp.VMAX = DM8009_MOTOR_VMAX;
+            armCtrl[i].tmp.TMAX = DM8009_MOTOR_TMAX;
+        } else {
+            armCtrl[i].tmp.PMAX = DM4310_MOTOR_PMAX;
+            armCtrl[i].tmp.VMAX = DM4310_MOTOR_VMAX;
+            armCtrl[i].tmp.TMAX = DM4310_MOTOR_TMAX;
+        }
+    }
+
+    // 向电机写入寄存器参数，设置模式
+    for (uint8_t j = 0; j < 3; j++)
+        for (uint8_t i = 0; i < 6; i++) {
+            CAN_cmd_arm_motor_write_reg(i, 10, MIT_MODE_ID_WRITE_REG, 0, 0, 0);
+            osDelay(10);
+        }
+
+    // 机械臂电机使能初始化
     uint8_t retryCnt = 0;
     do{    
-        enableArm_NOT_HAL_OK[i] = CAN_cmd_arm_motor_enable(i + ARM_MOTOR_CAN_TX_ID_BAIS);
+        enableArm_NOT_HAL_OK[i] = CAN_cmd_arm_motor_enable(i, MIT_MODE_CAN_BAIS);
 
         // 测试用代码，观察can负载状态
         if (!enableArm_NOT_HAL_OK[i]){
-                // osDelay(5000);// 给从STM Studio上观察动态变化的时间
+                // osDelay(5000);// 调试时观察动态变化的时间窗口
         }
 
         const DM_motor_measure_t *dm_motor_feedback;
@@ -228,7 +268,7 @@ void motor_reenable(void)
 {
     for (uint8_t i = 1; i <= 6; i++) {
         if (armCtrl[i].state != 1 && armCtrl[i].T_Rotor < 80) // 电机失能且温度正常
-            CAN_cmd_arm_motor_enable(i + ARM_MOTOR_CAN_TX_ID_BAIS, MIT_MODE_CAN_BAIS);
+            CAN_cmd_arm_motor_enable(i, MIT_MODE_CAN_BAIS);
     }
 }
 
