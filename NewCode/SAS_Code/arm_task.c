@@ -137,17 +137,11 @@ static void calc_give_volt(void)
 }
 
 /// @brief  发送所有机械臂电机控制命令
-/// @param interval 发送间隔
+/// @param interval can发送间隔
 static void CAN_cmd_all(uint32_t interval)
 {
     // CAN_cmd_arm_motor(1, armCtrl[1].wantedAngle, armCtrl[1].zeroVoltMark ? 0 : DM10010_MOTOR_SPD_MAX);
-    CAN_cmd_arm_motor_MIT(1, armCtrl[1].tmp, armCtrl[1].wantedAngle, armCtrl[1].wantedSpeed, 
-                          armCtrl[1].mit_kp, armCtrl[1].mit_kd, armCtrl[1].tor);
-    osDelay(interval);
-    CAN_cmd_arm_motor_MIT(2, armCtrl[2].tmp, armCtrl[2].wantedAngle, armCtrl[2].wantedSpeed, 
-                          armCtrl[2].mit_kp, armCtrl[2].mit_kd, armCtrl[2].tor);
-    osDelay(interval);
-    for (uint8_t i = 3; i <= 6; i++) {
+    for (uint8_t i = 1; i <= 6; i++) {
         CAN_cmd_arm_motor_MIT(i, armCtrl[i].tmp, armCtrl[i].wantedAngle, armCtrl[i].wantedSpeed, 
                           armCtrl[i].mit_kp, armCtrl[i].mit_kd, armCtrl[i].tor);
         osDelay(interval);
