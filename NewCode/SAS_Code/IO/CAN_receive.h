@@ -256,7 +256,7 @@
   extern void CAN_cmd_camare_motor_enable(uint16_t motor_id);
   extern void CAN_cmd_arm_motor_write_reg(uint16_t motor_id, uint8_t rid, uint8_t d0, uint8_t d1, uint8_t d2, uint8_t d3);
   extern void CAN_cmd_arm_motor_vel(uint16_t motor_id, fp32 pos, fp32 vel);
-  extern void CAN_cmd_arm_motor_MIT(uint16_t motor_id, DM_motor_tmp tmp, fp32 pos, fp32 vel, fp32 kp, fp32 kd, fp32 tor);     
+  extern uint8_t CAN_cmd_arm_motor_MIT(uint16_t motor_id, DM_motor_tmp tmp, fp32 pos, fp32 vel, fp32 kp, fp32 kd, fp32 tor);     
   extern void CAN_cmd_arm_motor_clear_err(uint16_t motor_id, uint16_t mode_id);
   extern void CAN_cmd_arm_lifting(int16_t motor1);
   extern void CAN_cmd_betweentwoSTM1(uint8_t robotMode, uint8_t switch_A, uint8_t switch_B, int16_t keyboard_value, uint8_t chassisOrArm, uint8_t whetherKeyChange);
@@ -272,7 +272,7 @@
   extern const DM_motor_measure_t *get_DM_motor_measure_point(uint8_t i);
   extern const SerialArm_down_t* get_arm_serial_down_message_point_1(void);
   extern const SerialArm_down_t* get_arm_serial_down_message_point_4(void);
-  extern uint32_t float_to_uint(fp32 x_float, fp32 x_min, fp32 x_max, int32_t bits);
+  extern int32_t float_to_uint(fp32 x_float, fp32 x_min, fp32 x_max, int32_t bits);
   extern fp32 uint_to_float(int32_t x_int, fp32 x_min, fp32 x_max, int32_t bits);
   
   #else

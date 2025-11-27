@@ -555,14 +555,24 @@
         uint8_t can_id_h = (motor_id >> 8) & 0x07; // 高 3 位
     
         uint32_t send_mail_box;
-        can_tx_message.StdId=motor_id;
+        can_tx_message.StdId = 0x7FF; // 达妙电机广播id
         can_tx_message.IDE=CAN_ID_STD;
         can_tx_message.RTR=CAN_RTR_DATA;
         can_tx_message.DLC = 0x08;
+
+        // can_send_data[0] = can_id_l;
+        // can_send_data[1] = can_id_h;
+        // can_send_data[2] = 0x55;
+        // can_send_data[3] = rid;
+        // can_send_data[4] = d0;
+        // can_send_data[5] = d1;
+        // can_send_data[6] = d2;
+        // can_send_data[7] = d3;
         
         uint8_t send_data[8] = {can_id_l, can_id_h, 0x55, rid, d0, d1, d2, d3};
                                                
-        HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, send_data, &send_mail_box);  
+        HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, send_data, &send_mail_box);
+        // HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);   
     }
   
     void CAN_cmd_arm_motor_vel(uint16_t motor_id, fp32 pos, fp32 vel){     
@@ -574,7 +584,7 @@
         vbuf=(uint8_t*)&vel;
     
         uint32_t send_mail_box;
-        can_tx_message.StdId=id;
+        can_tx_message.StdId = id;
         can_tx_message.IDE=CAN_ID_STD;
         can_tx_message.RTR=CAN_RTR_DATA;
         can_tx_message.DLC = 0x08;
@@ -591,7 +601,7 @@
     }
     
     /// @brief MIT模式控制帧
-    void CAN_cmd_arm_motor_MIT(uint16_t motor_id, DM_motor_tmp tmp, fp32 pos, fp32 vel, fp32 kp, fp32 kd, fp32 tor){     
+    uint8_t CAN_cmd_arm_motor_MIT(uint16_t motor_id, DM_motor_tmp tmp, fp32 pos, fp32 vel, fp32 kp, fp32 kd, fp32 tor){     
         uint16_t id;
         uint16_t pos_tmp, vel_tmp, kp_tmp, kd_tmp, tor_tmp;
 
@@ -622,7 +632,8 @@
         can_send_data[6] = ((kd_tmp&0xF)<<4)|(tor_tmp>>8);
         can_send_data[7] = tor_tmp;            
 
-        HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);  
+        HAL_StatusTypeDef status = HAL_CAN_AddTxMessage(&GIMBAL_ARM_CAN, &can_tx_message, can_send_data, &send_mail_box);
+        return (status != HAL_OK) ? 1 : 0;
     }
 
     /// @brief 达妙电机错误清除函数
@@ -917,7 +928,7 @@
   }
   
   /// @brief MIT 命令采用浮点数据等比例转换成整数发送到驱动器，驱动器再将接收到的整数等比例转换成浮点数数据 。 这部分转换使用到 uint_to_float 、float_to_uint 两个转换函数进行转换
-  uint32_t float_to_uint(fp32 x_float, fp32 x_min, fp32 x_max, int32_t bits)
+  int32_t float_to_uint(fp32 x_float, fp32 x_min, fp32 x_max, int32_t bits)
   {
       /* Converts a float to an unsigned int, given range and number of bits */
       float span = x_max - x_min;

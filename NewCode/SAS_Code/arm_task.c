@@ -15,7 +15,10 @@ float Testangle4=0.0;
 float Testangle5=0.0;
 float Testangle6=0.0;
 
-uint8_t enableArm_NOT_HAL_OK[7] = {0};
+uint8_t err[7] = {0}; // 电机错误码
+
+uint8_t enableArm_NOT_HAL_OK[7] = {2,2,2,2,2,2,2};
+uint8_t can_cmd_HAL_OK[7] = {2,2,2,2,2,2,2};
 
 // 机械臂电机控制结构体
 struct armMotorCtrl_t {
@@ -42,7 +45,7 @@ struct armPosition {
     Pose deltaPos;
 } suctionPos;
 
-static struct armMotorCtrl_t armCtrl[7];
+struct armMotorCtrl_t armCtrl[7];
 static hingeMotorCtrl_t hingeCtrl;
 
 static const uint8_t *robotMode;
@@ -142,7 +145,7 @@ static void CAN_cmd_all(uint32_t interval)
 {
     // CAN_cmd_arm_motor(1, armCtrl[1].wantedAngle, armCtrl[1].zeroVoltMark ? 0 : DM10010_MOTOR_SPD_MAX);
     for (uint8_t i = 1; i <= 6; i++) {
-        CAN_cmd_arm_motor_MIT(i, armCtrl[i].tmp, armCtrl[i].wantedAngle, armCtrl[i].wantedSpeed, 
+        can_cmd_HAL_OK[i] = CAN_cmd_arm_motor_MIT(i, armCtrl[i].tmp, armCtrl[i].wantedAngle, armCtrl[i].wantedSpeed, 
                           armCtrl[i].mit_kp, armCtrl[i].mit_kd, armCtrl[i].tor);
         osDelay(interval);
     }
@@ -183,23 +186,29 @@ static void init_arm_ctrls(void)
             armCtrl[i].tmp.PMAX = DM10010_MOTOR_PMAX;
             armCtrl[i].tmp.VMAX = DM10010_MOTOR_VMAX;
             armCtrl[i].tmp.TMAX = DM10010_MOTOR_TMAX;
+            armCtrl[i].mit_kp = DM10010_MOTOR_MIT_KP;
+            armCtrl[i].mit_kd = DM10010_MOTOR_MIT_KD;
         } else if (i == 2){
             armCtrl[i].tmp.PMAX = DM8009_MOTOR_PMAX;
             armCtrl[i].tmp.VMAX = DM8009_MOTOR_VMAX;
             armCtrl[i].tmp.TMAX = DM8009_MOTOR_TMAX;
+            armCtrl[i].mit_kp = DM8009_MOTOR_MIT_KP;
+            armCtrl[i].mit_kd = DM8009_MOTOR_MIT_KD;
         } else {
             armCtrl[i].tmp.PMAX = DM4310_MOTOR_PMAX;
             armCtrl[i].tmp.VMAX = DM4310_MOTOR_VMAX;
             armCtrl[i].tmp.TMAX = DM4310_MOTOR_TMAX;
+            armCtrl[i].mit_kp = DM4310_MOTOR_MIT_KP;
+            armCtrl[i].mit_kd = DM4310_MOTOR_MIT_KD;
         }
     }
 
     // 向电机写入寄存器参数，设置模式
-    for (uint8_t j = 0; j < 3; j++)
-        for (uint8_t i = 0; i < 6; i++) {
-            CAN_cmd_arm_motor_write_reg(i, 10, MIT_MODE_ID_WRITE_REG, 0, 0, 0);
-            osDelay(10);
-        }
+    // for (uint8_t j = 0; j < 3; j++)
+    //     for (uint8_t i = 0; i < 6; i++) {
+    //         CAN_cmd_arm_motor_write_reg(i, 10, MIT_MODE_ID_WRITE_REG, 0, 0, 0);
+    //         osDelay(10);
+    //     }
 
     // 机械臂电机使能初始化
     for (uint8_t i = 1; i <= 6; i++) {
@@ -242,6 +251,7 @@ void refresh_motor_angle(void)
         armCtrl[i].angle = dm_motor_feedback->para.pos;
         armCtrl[i].state = dm_motor_feedback->para.state;
         armCtrl[i].T_Rotor = dm_motor_feedback->para.Tcoil;
+        err[i] = armCtrl[i].state;
     }
     hingeCtrl.ecd = get_motor_measure_point(GIMBAL_ARM_LIFTING_M)->ecd;
     hingeCtrl.nowSpeed = get_motor_measure_point(GIMBAL_ARM_LIFTING_M)->speed_rpm;

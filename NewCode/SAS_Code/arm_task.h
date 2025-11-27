@@ -28,7 +28,7 @@
 
 // #define ARM_MOTOR_CAN_TX_ID_BAIS 0x10 // 代码中对机械臂电机的ID编号依次为1-6，实际发送can消息时需加该偏移量转换为实际id
 
-#define ARM_TASK_INIT_TIME 25000 
+#define ARM_TASK_INIT_TIME 10000 
 #define ARM_TASK_CTRL_TIME 2
 #define ARM_MOTOR_INIT_MAX_RETRY 5
 
@@ -60,11 +60,18 @@
 
 #define DM4310_MOTOR_VMAX 30.0f
 #define DM8009_MOTOR_VMAX 30.0f
-#define DM10010_MOTOR_VMAX 30.0f
+#define DM10010_MOTOR_VMAX 20.0f
 
 #define DM4310_MOTOR_TMAX 10.0f
 #define DM8009_MOTOR_TMAX 10.0f
-#define DM10010_MOTOR_TMAX 10.0f
+#define DM10010_MOTOR_TMAX 200.0f
+
+#define DM4310_MOTOR_MIT_KP 10.0f
+#define DM4310_MOTOR_MIT_KD 2.0f
+#define DM8009_MOTOR_MIT_KP 10.0f
+#define DM8009_MOTOR_MIT_KD 2.0f
+#define DM10010_MOTOR_MIT_KP 10.0f
+#define DM10010_MOTOR_MIT_KD 2.0f
 
 // 铰链电机控制参数
 #define M3508_HINGE_ARM_MOTOR_SPEED_PID_KP 7.0f
