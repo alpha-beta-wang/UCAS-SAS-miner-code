@@ -749,6 +749,11 @@
               <FileType>1</FileType>
               <FilePath>..\components\algorithm\user_lib.c</FilePath>
             </File>
+            <File>
+              <FileName>kalman_filter.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\components\algorithm\kalman_filter.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

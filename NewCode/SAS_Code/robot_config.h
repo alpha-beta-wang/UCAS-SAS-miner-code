@@ -6,8 +6,8 @@
 /******************机器人设置*********************/
 // #define INFANTRY
 // #define HERO
-// #define SENTRY
-#define MINER
+#define SENTRY
+// #define MINER
 
 #ifdef SENTRY
 #define SENTRY_GIMBAL
