@@ -13,14 +13,9 @@ void KF_Init_Matrix(arm_matrix_instance_f32 *mat, uint16_t rows, uint16_t cols, 
 }
 
 // 注意：这个Init函数假设外部已经分配好了所有float数组的内存
-// 这里只负责“连接”工作。实际分配在 main.c 中展示。
 void KF_Init(KalmanFilter_t *kf, uint16_t x_dim, uint16_t z_dim) {
     kf->x_dim = x_dim;
     kf->z_dim = z_dim;
-    // 具体的 arm_mat_init_f32 调用由用户在外部完成，或者在此处通过传入的大数组进行切分
-    // 为了通用性，推荐用户在外部定义好 float 数组并自行调用 arm_mat_init_f32
-    // 但为了方便，我们假设结构体内的矩阵已经在 main 中正确初始化了数据指针。
-    
     // 初始化单位矩阵 I (Identity Matrix)
     // 假设 kf->I.pData 已经有了内存
     fp32 *pData = kf->I.pData;
@@ -36,7 +31,7 @@ void KF_Predict(KalmanFilter_t *kf) {
     // 1. 状态预测: x_pred = F * x
     // 利用 temp_vector_x 暂存结果
     MAT_MUL(&kf->F, &kf->x, &kf->temp_vector_x); 
-    // 将预测值拷贝回 x (或者直接交换指针，但拷贝更安全)
+    // 将预测值拷贝回 x
     memcpy(kf->x.pData, kf->temp_vector_x.pData, kf->x_dim * sizeof(fp32));
 
     // 2. 协方差预测: P_pred = F * P * F^T + Q
@@ -47,17 +42,6 @@ void KF_Predict(KalmanFilter_t *kf) {
     MAT_TRANS(&kf->F, &kf->temp_F_T);
     
     // Step 2c: temp_matrix_P * F^T -> P (暂时存回 P)
-    // 注意：CMSIS 矩阵乘法结果不能是源操作数之一，所以必须用另一个 buffer
-    // 这里我们借用 temp_matrix_P 作为中间存储有点危险，我们用 dedicated buffer 或者小心操作
-    // 更稳妥的方式： A = F*P; B = A*F^T; P = B + Q
-    
-    // 我们使用 temp_matrix_P 存储 A (F*P)
-    // 我们需要另一个 temp 来存储 B。这确实需要足够的内存。
-    // 为了简化，我们假设 F_T 指向的内存足够大。
-    
-    // 正确的链式：
-    // A (temp_matrix_P) = F * P
-    // B (P) = A * F_T  <-- 注意：这里把结果直接写回 P 的内存是安全的，只要 P 不参与运算
     MAT_MUL(&kf->temp_matrix_P, &kf->temp_F_T, &kf->P);
     
     // Step 2d: P = P + Q
@@ -92,7 +76,7 @@ void KF_Update(KalmanFilter_t *kf, fp32 *z_data) {
     // 我们已经计算了 numerator = P * H^T (在 temp_K_denom 中)
     // 计算 S^-1
     if (MAT_INV(&kf->temp_S, &kf->temp_S_inv) != ARM_MATH_SUCCESS) {
-        // 矩阵奇异，求逆失败！通常直接返回，保持上一刻状态
+        // 矩阵奇异，求逆失败！直接返回，保持上一刻状态
         return; 
     }
     
@@ -110,9 +94,7 @@ void KF_Update(KalmanFilter_t *kf, fp32 *z_data) {
     MAT_SUB(&kf->I, &kf->temp_matrix_P, &kf->temp_matrix_P); // I - KH
     
     // (I - KH) * P -> 存入 temp_F_T (借用内存)
-    // 不能直接写回 P，因为 P 还在右边参与运算
-    // 这里我们借用 temp_F_T 作为最终结果暂存区
-    arm_matrix_instance_f32 *P_new = &kf->temp_F_T; // 只是为了别名方便
+    arm_matrix_instance_f32 *P_new = &kf->temp_F_T;
     
     MAT_MUL(&kf->temp_matrix_P, &kf->P, P_new);
     
@@ -120,11 +102,17 @@ void KF_Update(KalmanFilter_t *kf, fp32 *z_data) {
     memcpy(kf->P.pData, P_new->pData, kf->x_dim * kf->x_dim * sizeof(fp32));
 }
 
+/**
+ * @brief 简单封装的卡尔曼滤波器初始化函数，假设 H 是单位矩阵，即测量直接对应状态
+ * @param hkf 简单卡尔曼滤波器句柄指针
+ * @param dim 状态和测量的维度 (设相等)
+ * @param cfg 配置结构体指针，包含初始矩阵数据
+ */
 void SimpleKF_Init(SimpleKF_Handle *hkf, uint16_t dim, SimpleKF_Config *cfg) {
     // 1. 调用底层的 Init (生成单位矩阵 I)
     KF_Init(&hkf->core, dim, dim); // 这里 z_dim = x_dim 因为 H 是单位矩阵
 
-    // 2. 拷贝用户传入的配置数据到内部静态数组
+    // 2. 拷贝传入的配置数据到内部静态数组
     // 状态转移 F
     memcpy(hkf->core.F.pData, cfg->F_init, dim * dim * sizeof(fp32));
     // 过程噪声 Q
@@ -137,7 +125,6 @@ void SimpleKF_Init(SimpleKF_Handle *hkf, uint16_t dim, SimpleKF_Config *cfg) {
     }
     
     // 3. 设置 P (初始协方差)
-    // 如果用户传了 P_init 数组，就用数组；否则设为简单的对角矩阵
     if (cfg->P_init != NULL) {
          memcpy(hkf->core.P.pData, cfg->P_init, dim * dim * sizeof(fp32));
     } else {
@@ -145,8 +132,7 @@ void SimpleKF_Init(SimpleKF_Handle *hkf, uint16_t dim, SimpleKF_Config *cfg) {
         memcpy(hkf->core.P.pData, hkf->core.I.pData, dim * dim * sizeof(fp32));
     }
 
-    // 4. ***关键步骤***: 设置 H 为单位矩阵 (Identity)
-    // 因为你的需求是 "H是单位矩阵"
+    // 4. 设置 H 为单位矩阵 (Identity)
     memcpy(hkf->core.H.pData, hkf->core.I.pData, dim * dim * sizeof(fp32));
 }
 
