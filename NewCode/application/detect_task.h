@@ -4,7 +4,7 @@
   * @brief      detect error task, judged by receiving data time. provide detect
                 hook function, error exist function.
   *             检测错误任务， 通过接收数据时间来判断.提供 检测钩子函数,错误存在函数.
-  * @note       
+  * @note
   * @history
   *  Version    Date            Author          Modification
   *  V1.0.0     Dec-26-2018     RM              1. done
@@ -12,7 +12,7 @@
   *
   @verbatim
   ==============================================================================
-    add a sensor 
+    add a sensor
     1. in detect_task.h, add the sensor name at the end of errorList,like
     enum errorList
     {
@@ -26,7 +26,7 @@
             ...
             {n,n,n}, //XX_TOE
         };
-    3. if XXX_TOE has data_is_error_fun ,solve_lost_fun,solve_data_error_fun function, 
+    3. if XXX_TOE has data_is_error_fun ,solve_lost_fun,solve_data_error_fun function,
         please assign to function pointer.
     4. when XXX_TOE sensor data come, add the function detect_hook(XXX_TOE) function.
     如果要添加一个新设备
@@ -49,34 +49,38 @@
   @endverbatim
   ****************************(C) COPYRIGHT 2019 DJI****************************
   */
-  
+
 #ifndef DETECT_TASK_H
 #define DETECT_TASK_H
+#include "robot_config.h"
 #include "struct_typedef.h"
-#include "robot_config.h"
-#include "robot_config.h"
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
 
 #define DETECT_TASK_INIT_TIME 57
 #define DETECT_CONTROL_TIME 10
 
-//错误码以及对应设备顺序
-enum errorList
-{
-    DBUS_TOE = 0,
+    // 错误码以及对应设备顺序
+    enum errorList
+    {
+        DBUS_TOE = 0,
 #ifdef SENTRY
-    CHASSIS_LF_M_TOE, 
-    CHASSIS_RF_M_TOE,
-    CHASSIS_RB_M_TOE,
-    CHASSIS_LB_M_TOE,
-    YAW_GM_TOE,
-    PITCH_GM_TOE,
-    SHOOT_TRIGGER_TOE, 
-    SHOOT_FRIC_L_TOE,
-    SHOOT_FRIC_R_TOE,
-    SHOOT_SHIFT_TOE,
+        CHASSIS_LF_M_TOE,
+        CHASSIS_RF_M_TOE,
+        CHASSIS_RB_M_TOE,
+        CHASSIS_LB_M_TOE,
+        YAW_GM_TOE,
+        PITCH_GM_TOE,
+        SHOOT_TRIGGER_TOE,
+        SHOOT_FRIC_L_TOE,
+        SHOOT_FRIC_R_TOE,
+        SHOOT_SHIFT_TOE,
 #elif defined(MINER)
-	#ifdef MINER_GIMBAL_CHASSIS
-    CHASSIS_LF_M_TOE,         
+#    ifdef MINER_GIMBAL_CHASSIS
+    CHASSIS_LF_M_TOE,
     CHASSIS_RF_M_TOE,
     CHASSIS_RB_M_TOE,
     CHASSIS_LB_M_TOE,
@@ -84,7 +88,7 @@ enum errorList
     GIMBALS_CAMERA_LIFTING_TOE,
     GIMBALS_CAMERA_YAW_TOE,
     GIMBALS_CAMERA_PITCH_TOE,
-	#else
+#    else
     ARM_M1_TOE,
     ARM_M2_TOE,
     ARM_M3_TOE,
@@ -93,95 +97,98 @@ enum errorList
     ARM_M6_TOE,
     ARM_LIFTING_TOE,
     ARM_SERIAL_TOE,
-	#endif
+#    endif
 #else
-    CHASSIS_LF_M_TOE, 
+    CHASSIS_LF_M_TOE,
     CHASSIS_RF_M_TOE,
     CHASSIS_RB_M_TOE,
     CHASSIS_LB_M_TOE,
     YAW_GM_TOE,
     PITCH_GM_TOE,
-    SHOOT_TRIGGER_TOE, 
+    SHOOT_TRIGGER_TOE,
     SHOOT_FRIC_L_TOE,
-    SHOOT_FRIC_R_TOE,  
+    SHOOT_FRIC_R_TOE,
 #endif
-    BOARD_GYRO_TOE,
-    BOARD_ACCEL_TOE,
-    BOARD_MAG_TOE,
-    REFEREE_TOE,
-    MINI_PC_TOE,
-    OLED_TOE,
-    REFEREE_CONTROL_TOE,
-    ERROR_LIST_LENGHT,
-};
+        BOARD_GYRO_TOE,
+        BOARD_ACCEL_TOE,
+        BOARD_MAG_TOE,
+        REFEREE_TOE,
+        MINI_PC_TOE,
+        OLED_TOE,
+        REFEREE_CONTROL_TOE,
+        ERROR_LIST_LENGHT,
+    };
 
-typedef __packed struct
-{
-    uint32_t new_time;
-    uint32_t last_time;
-    uint32_t lost_time;
-    uint32_t work_time;
-    uint16_t set_offline_time : 12;
-    uint16_t set_online_time : 12;
-    uint8_t enable : 1;
-    uint8_t priority : 4;
-    uint8_t error_exist : 1;
-    uint8_t is_lost : 1;
-    uint8_t data_is_error : 1;
+    typedef __packed struct
+    {
+        uint32_t new_time;
+        uint32_t last_time;
+        uint32_t lost_time;
+        uint32_t work_time;
+        uint16_t set_offline_time : 12;
+        uint16_t set_online_time : 12;
+        uint8_t enable : 1;
+        uint8_t priority : 4;
+        uint8_t error_exist : 1;
+        uint8_t is_lost : 1;
+        uint8_t data_is_error : 1;
 
-    fp32 frequency;
-    bool_t (*data_is_error_fun)(void);
-    void (*solve_lost_fun)(void);
-    void (*solve_data_error_fun)(void);
-} error_t;
+        fp32 frequency;
+        bool_t (*data_is_error_fun)(void);
+        void (*solve_lost_fun)(void);
+        void (*solve_data_error_fun)(void);
+    } error_t;
 
+    /**
+     * @brief          detect task
+     * @param[in]      pvParameters: NULL
+     * @retval         none
+     */
+    /**
+     * @brief          检测任务
+     * @param[in]      pvParameters: NULL
+     * @retval         none
+     */
+    extern void detect_task(void const *pvParameters);
 
-/**
-  * @brief          detect task
-  * @param[in]      pvParameters: NULL
-  * @retval         none
-  */
-/**
-  * @brief          检测任务
-  * @param[in]      pvParameters: NULL
-  * @retval         none
-  */
-extern void detect_task(void const *pvParameters);
+    /**
+     * @brief          get toe error status
+     * @param[in]      toe: table of equipment
+     * @retval         true (eror) or false (no error)
+     */
+    /**
+     * @brief          获取设备对应的错误状态
+     * @param[in]      toe:设备目录
+     * @retval         true(错误) 或者false(没错误)
+     */
+    extern bool_t toe_is_error(uint8_t err);
 
-/**
-  * @brief          get toe error status
-  * @param[in]      toe: table of equipment
-  * @retval         true (eror) or false (no error)
-  */
-/**
-  * @brief          获取设备对应的错误状态
-  * @param[in]      toe:设备目录
-  * @retval         true(错误) 或者false(没错误)
-  */
-extern bool_t toe_is_error(uint8_t err);
+    /**
+     * @brief          record the time
+     * @param[in]      toe: table of equipment
+     * @retval         none
+     */
+    /**
+     * @brief          记录时间
+     * @param[in]      toe:设备目录
+     * @retval         none
+     */
+    extern void detect_hook(uint8_t toe);
 
-/**
-  * @brief          record the time
-  * @param[in]      toe: table of equipment
-  * @retval         none
-  */
-/**
-  * @brief          记录时间
-  * @param[in]      toe:设备目录
-  * @retval         none
-  */
-extern void detect_hook(uint8_t toe);
+    /**
+     * @brief          get error list
+     * @param[in]      none
+     * @retval         the point of error_list
+     */
+    /**
+     * @brief          得到错误列表
+     * @param[in]      none
+     * @retval         error_list的指针
+     */
+    extern const error_t *get_error_list_point(void);
 
-/**
-  * @brief          get error list
-  * @param[in]      none
-  * @retval         the point of error_list
-  */
-/**
-  * @brief          得到错误列表
-  * @param[in]      none
-  * @retval         error_list的指针
-  */
-extern const error_t *get_error_list_point(void);
-
+#ifdef __cplusplus
+}
 #endif
+
+#endif  // DETECT_TASK_H

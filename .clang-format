@@ -37,4 +37,24 @@ MacroBlockEnd: "DO_WHILE_END"
 # 空行控制
 AllowShortFunctionsOnASingleLine: Empty # 只允许空函数体写在一行
 KeepEmptyLinesAtTheEndOfStringLiterals: true
+
+# 开启头文件排序
+SortIncludes: true
+IncludeBlocks: Preserve
+IncludeCategories:
+  # 第一类：主头文件 (Main Header)  
+  # 第二类：系统库/C++标准库 (形如 <...>)
+  - Regex:           '^<.*>$'
+    Priority:        1
+  
+  # 第三类：第三方库
+  - Regex:           '^"(arm|bsp|cmsis|core|stm|usb).*"$'
+    Priority:        2
+    
+  # 第四类：项目内部头文件 (剩下的所有双引号引用)
+  - Regex:           '^".*"'
+    Priority:        3
+
+# 帮助识别 "主头文件"
+IncludeIsMainRegex: '(Test)?$'
 ...
