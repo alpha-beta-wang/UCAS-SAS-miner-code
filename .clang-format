@@ -1,0 +1,40 @@
+---
+BasedOnStyle: Google
+
+# 缩进设置
+IndentWidth: 4             # 缩进宽度使用 4 个空格（C/C++ 最常见）
+ContinuationIndentWidth: 4 # 续行缩进宽度
+TabWidth: 4                # Tab 键宽度
+
+# 代码宽度限制
+ColumnLimit: 100           # 每行最大字符数限制在 100，便于在分屏时阅读（可选 80/120）
+
+# 命名空间缩进
+NamespaceIndentation: All  # 命名空间内部的代码块全部缩进，提高可读性。
+
+# 大括号风格 (Brace Style)
+BreakBeforeBraces: Allman
+
+# 指针/引用对齐
+PointerAlignment: Right    # 指针和引用符号 * 和 & 靠右对齐类型
+
+# 函数参数和调用
+AlignAfterOpenBracket: DontAlign # 不对齐圆括号 ( 后面的内容，避免复杂的垂直对齐
+BinPackParameters: true          # 允许将函数参数和调用打包到多行中
+
+# 访问修饰符 (public/private) 缩进
+AccessModifierOffset: -4   # 将 public/private/protected 顶格，从 4 个空格的缩进中回退
+
+# 预处理器宏缩进 (处理 #ifdef 嵌套)
+IndentPPDirectives: AfterHash # 预处理指令中的 # 顶格，但关键字（如 ifdef）根据层级缩进
+
+IndentCaseLabels: true  # switch 语句中的 case 标签缩进
+
+# 宏定义对齐
+MacroBlockBegin: "DO_WHILE_START" # 用于处理特殊的宏块缩进
+MacroBlockEnd: "DO_WHILE_END"
+
+# 空行控制
+AllowShortFunctionsOnASingleLine: Empty # 只允许空函数体写在一行
+KeepEmptyLinesAtTheEndOfStringLiterals: true
+...
