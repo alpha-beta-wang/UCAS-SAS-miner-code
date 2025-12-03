@@ -19,8 +19,7 @@
 #include "user_lib.h"
 
 #ifdef __cplusplus
-extern "C"
-{
+extern "C" {
 #endif
 
 // 预先测量的云台在中心时的yawECD。在机器人重新安装云台后，可能导致ECD和这个不一样
@@ -44,36 +43,27 @@ extern "C"
         else                     \
             (output) = -(input); \
     }
-#define rc_deadband_limit(input, output, dealine)        \
-    {                                                    \
-        if ((input) > (dealine) || (input) < -(dealine)) \
-        {                                                \
-            (output) = (input);                          \
-        }                                                \
-        else                                             \
-        {                                                \
-            (output) = 0;                                \
-        }                                                \
+#define rc_deadband_limit(input, output, dealine)          \
+    {                                                      \
+        if ((input) > (dealine) || (input) < -(dealine)) { \
+            (output) = (input);                            \
+        } else {                                           \
+            (output) = 0;                                  \
+        }                                                  \
     }
 #define betweenTwoSTMMessage_deadband_limit(input, output, dealine) \
     {                                                               \
-        if ((input) > (dealine) || (input) < -(dealine))            \
-        {                                                           \
+        if ((input) > (dealine) || (input) < -(dealine)) {          \
             (output) = (input);                                     \
-        }                                                           \
-        else                                                        \
-        {                                                           \
+        } else {                                                    \
             (output) = 0;                                           \
         }                                                           \
     }
 #define range_limit_inside(toBeLimited, range) \
     {                                          \
-        if ((toBeLimited) > (range))           \
-        {                                      \
+        if ((toBeLimited) > (range)) {         \
             (toBeLimited) = (range);           \
-        }                                      \
-        else if ((toBeLimited) < -(range))     \
-        {                                      \
+        } else if ((toBeLimited) < -(range)) { \
             (toBeLimited) = -(range);          \
         }                                      \
     }
@@ -130,7 +120,7 @@ extern "C"
 #    define SPIN_SPEED_WHEN_GAME_NOT_START 1.9f
 #endif
 
-    void chassis_task(void const *pvParameters);
+void chassis_task(void const *pvParameters);
 
 #ifdef __cplusplus
 }

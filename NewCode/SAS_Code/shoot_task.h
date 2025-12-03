@@ -4,16 +4,15 @@
 #include "struct_typedef.h"
 
 #ifdef __cplusplus
-extern "C"
-{
+extern "C" {
 #endif
 
-    uint8_t ui_get_fric_state(void);
-    void shoot_task(void const *pvParameters);
-    void shoot_trigger_monitor(void const *pvParameters);
+uint8_t ui_get_fric_state(void);
+void shoot_task(void const *pvParameters);
+void shoot_trigger_monitor(void const *pvParameters);
 
-    const int16_t *get_trigger_current_p(void);
-    static uint8_t whether_nowSwitchSpeed_is_zero(void);
+const int16_t *get_trigger_current_p(void);
+static uint8_t whether_nowSwitchSpeed_is_zero(void);
 
 #ifdef __cplusplus
 }

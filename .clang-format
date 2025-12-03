@@ -7,20 +7,30 @@ ContinuationIndentWidth: 4 # 续行缩进宽度
 TabWidth: 4                # Tab 键宽度
 
 # 代码宽度限制
-ColumnLimit: 100           # 每行最大字符数限制在 100，便于在分屏时阅读（可选 80/120）
+ColumnLimit: 120           # 每行最大字符数限制在 120
+# 参数对齐：在左圆括号后面换行时，下一行自动对齐
+AlignAfterOpenBracket: Align 
+# 运算符对齐：如果在 + - * / = 处换行，下一行对齐操作符
+AlignOperands: true
+# 尽量不要把参数挤在一行里（BinPack），鼓励一个参数一行
+BinPackParameters: false    # false 表示：只要换行了，就每个参数都换行（垂直列表）
+BinPackArguments: false     
+# 赋值号惩罚：尽量不要在 '=' 处断开，除非万不得已
+PenaltyBreakAssignment: 100
 
 # 命名空间缩进
 NamespaceIndentation: All  # 命名空间内部的代码块全部缩进，提高可读性。
 
 # 大括号风格 (Brace Style)
-BreakBeforeBraces: Allman
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterClass: true
+  AfterFunction: true
+  AfterStruct: true
+  AfterControlStatement: Never
 
 # 指针/引用对齐
 PointerAlignment: Right    # 指针和引用符号 * 和 & 靠右对齐类型
-
-# 函数参数和调用
-AlignAfterOpenBracket: DontAlign # 不对齐圆括号 ( 后面的内容，避免复杂的垂直对齐
-BinPackParameters: true          # 允许将函数参数和调用打包到多行中
 
 # 访问修饰符 (public/private) 缩进
 AccessModifierOffset: -4   # 将 public/private/protected 顶格，从 4 个空格的缩进中回退

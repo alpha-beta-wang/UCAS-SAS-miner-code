@@ -21,10 +21,10 @@
 #ifndef CAN_RECEIVE_H
 #define CAN_RECEIVE_H
 
-#include "OLED.h"
-#include "SerialEncoderCP.h"
 #include "bsp_rng.h"
 #include "cmsis_os.h"
+#include "OLED.h"
+#include "SerialEncoderCP.h"
 #include "debug_config.h"
 #include "detect_task.h"
 #include "main.h"
@@ -33,48 +33,47 @@
 #include "struct_typedef.h"
 
 #ifdef __cplusplus
-extern "C"
-{
+extern "C" {
 #endif
 
-    // rm motor data
-    typedef struct
-    {
-        uint16_t ecd;
-        int16_t speed_rpm;  // revolutions per minute每分钟转速
-        int16_t given_current;
-        uint8_t temperate;  // 温度
-    } motor_measure_t;
+// rm motor data
+typedef struct
+{
+    uint16_t ecd;
+    int16_t speed_rpm;  // revolutions per minute每分钟转速
+    int16_t given_current;
+    uint8_t temperate;  // 温度
+} motor_measure_t;
 
 #ifdef MINER
 
-    typedef struct  // DM型号电机返回数据接收
-    {
-        uint8_t id;
-        uint8_t state;
-        uint16_t p_int;
-        uint16_t v_int;
-        uint16_t t_int;
-        fp32 pos;
-        fp32 vel;
-        fp32 tor;
-        fp32 Tmos;   // 驱动器上MOS平均温度
-        fp32 Tcoil;  // 电机内部线圈平均温度
-    } DM_motor_para;
+typedef struct  // DM型号电机返回数据接收
+{
+    uint8_t id;
+    uint8_t state;
+    uint16_t p_int;
+    uint16_t v_int;
+    uint16_t t_int;
+    fp32 pos;
+    fp32 vel;
+    fp32 tor;
+    fp32 Tmos;   // 驱动器上MOS平均温度
+    fp32 Tcoil;  // 电机内部线圈平均温度
+} DM_motor_para;
 
-    typedef struct
-    {
-        fp32 PMAX;
-        fp32 VMAX;
-        fp32 TMAX;
-    } DM_motor_tmp;
+typedef struct
+{
+    fp32 PMAX;
+    fp32 VMAX;
+    fp32 TMAX;
+} DM_motor_tmp;
 
-    typedef struct
-    {
-        DM_motor_para para;
-        DM_motor_tmp tmp;
+typedef struct
+{
+    DM_motor_para para;
+    DM_motor_tmp tmp;
 
-    } DM_motor_measure_t;
+} DM_motor_measure_t;
 
 #endif
 
@@ -86,73 +85,71 @@ extern "C"
 #    define GIMBAL_CAN hcan2
 #    define SHOOT_CAN hcan2
 
-    // 上云台发送的数据结构体
-    //  typedef struct
-    //  {
-    //      int8_t x;		//[-127,127]线性映射
-    //      int8_t y;		//
-    //      int8_t w;		//
-    //      int8_t nextmode; //下一个模式
-    //      int16_t yawAngle;//C
-    //  }betweenTwoSTM_t;
+// 上云台发送的数据结构体
+//  typedef struct
+//  {
+//      int8_t x;		//[-127,127]线性映射
+//      int8_t y;		//
+//      int8_t w;		//
+//      int8_t nextmode; //下一个模式
+//      int16_t yawAngle;//C
+//  }betweenTwoSTM_t;
 
 #    ifdef SENTRY_GIMBAL
-    typedef struct
-    {
-        uint16_t heatLimte;
-        uint16_t heat;
-    } power_and_heat_t;
+typedef struct
+{
+    uint16_t heatLimte;
+    uint16_t heat;
+} power_and_heat_t;
 
 #    endif
 
-    typedef enum
-    {
-        CAN_FROM_NUC = 0x005,  // can1 NUC数据
-        CAN_HEAT_AND_POWER = 0x001,
+typedef enum {
+    CAN_FROM_NUC = 0x005,  // can1 NUC数据
+    CAN_HEAT_AND_POWER = 0x001,
 
-        CAN_CHASSIS_ALL_ID = 0x200,  // can1
-        CAN_3508_M1_ID = 0x201,
-        CAN_3508_M2_ID = 0x202,
-        CAN_3508_M3_ID = 0x203,
-        CAN_3508_M4_ID = 0x204,
+    CAN_CHASSIS_ALL_ID = 0x200,  // can1
+    CAN_3508_M1_ID = 0x201,
+    CAN_3508_M2_ID = 0x202,
+    CAN_3508_M3_ID = 0x203,
+    CAN_3508_M4_ID = 0x204,
 
-        CAN_YAW_CAN1_ID = 0x1FF,  // can1
-        CAN_YAW_MOTOR_ID = 0x205,
+    CAN_YAW_CAN1_ID = 0x1FF,  // can1
+    CAN_YAW_MOTOR_ID = 0x205,
 
-        CAN_GIMBAL_ALL_ID = 0x1FF,  // can2
-        CAN_PIT_MOTOR_ID = 0x206,
-        CAN_TRIGGER_MOTOR_ID = 0x207,
+    CAN_GIMBAL_ALL_ID = 0x1FF,  // can2
+    CAN_PIT_MOTOR_ID = 0x206,
+    CAN_TRIGGER_MOTOR_ID = 0x207,
 
-        CAN_SHOOT_ALL_ID = 0X200,  // can2
-        CAN_SHOOT_3508_ID_1 = 0X201,
-        CAN_SHOOT_3508_ID_2 = 0X202,
-        CAN_SHIFT_2006_ID = 0x203,
+    CAN_SHOOT_ALL_ID = 0X200,  // can2
+    CAN_SHOOT_3508_ID_1 = 0X201,
+    CAN_SHOOT_3508_ID_2 = 0X202,
+    CAN_SHIFT_2006_ID = 0x203,
 
-    } can_msg_id_e;
+} can_msg_id_e;
 
-    typedef enum
-    {
-        CHASSIS_LF_M,  // M3508
-        CHASSIS_RF_M,
-        CHASSIS_RB_M,
-        CHASSIS_LB_M,
-        YAW_GM,
-        PITCH_GM,
-        SHOOT_TRIGGER,
-        SHOOT_FRIC_L,
-        SHOOT_FRIC_R,
-        SHOOT_SHIFT,
-        LENGTH_OF_MOTOR_ID,
+typedef enum {
+    CHASSIS_LF_M,  // M3508
+    CHASSIS_RF_M,
+    CHASSIS_RB_M,
+    CHASSIS_LB_M,
+    YAW_GM,
+    PITCH_GM,
+    SHOOT_TRIGGER,
+    SHOOT_FRIC_L,
+    SHOOT_FRIC_R,
+    SHOOT_SHIFT,
+    LENGTH_OF_MOTOR_ID,
 
-    } motor_virtual_ID;
+} motor_virtual_ID;
 
-    // void CAN_cmd_chassis_M3508(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor4);
-    // void CAN_cmd_chassis_GM6020(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor4);
-    extern void CAN_cmd_gimbal(int16_t pitch, int16_t shoot);
-    extern void CAN_cmd_yaw(int16_t yaw);
-    extern void CAN_cmd_chassis(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor4);
-    extern void CAN_cmd_shoot(int16_t motor5, int16_t motor6);
-    // extern betweenTwoSTM_t *get_between_two_STM_message_point(void);
+// void CAN_cmd_chassis_M3508(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor4);
+// void CAN_cmd_chassis_GM6020(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor4);
+extern void CAN_cmd_gimbal(int16_t pitch, int16_t shoot);
+extern void CAN_cmd_yaw(int16_t yaw);
+extern void CAN_cmd_chassis(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor4);
+extern void CAN_cmd_shoot(int16_t motor5, int16_t motor6);
+// extern betweenTwoSTM_t *get_between_two_STM_message_point(void);
 
 #elif defined(MINER)
 #    define DM_MOTOR_NUM 8  // 工程机器人所用的DM系列电机数量
@@ -188,8 +185,7 @@ typedef struct
     int16_t mouseY;
 } betweenTwoSTM_t;
 
-typedef enum
-{
+typedef enum {
     CAN_FROM_NUC = 0x005,
     CAN_G_STM1_CAN_ID = 0x2FF,  // 双主板通信通道
     CAN_G_STM2_CAN_ID = 0x2FE,
@@ -227,8 +223,7 @@ typedef enum
 
 } can_msg_id_e;
 
-typedef enum
-{
+typedef enum {
     CHASSIS_LF_M,  // M3508
     CHASSIS_RF_M,
     CHASSIS_RB_M,
@@ -257,8 +252,12 @@ extern void CAN_cmd_arm_motor_enable(uint16_t motor_id);
 extern void CAN_cmd_camare_motor_enable(uint16_t motor_id);
 extern void CAN_cmd_arm_motor(uint16_t motor_id, fp32 pos, fp32 vel);
 extern void CAN_cmd_arm_lifting(int16_t motor1);
-extern void CAN_cmd_betweentwoSTM1(uint8_t robotMode, uint8_t switch_A, uint8_t switch_B,
-    int16_t keyboard_value, uint8_t chassisOrArm, uint8_t whetherKeyChange);
+extern void CAN_cmd_betweentwoSTM1(uint8_t robotMode,
+                                   uint8_t switch_A,
+                                   uint8_t switch_B,
+                                   int16_t keyboard_value,
+                                   uint8_t chassisOrArm,
+                                   uint8_t whetherKeyChange);
 extern void CAN_cmd_betweentwoSTM2(int16_t rc_ch1, int16_t rc_ch2, int16_t rc_ch3, int16_t rc_ch4);
 extern void CAN_cmd_betweentwoSTM3(int16_t mouseX, int16_t mouseY);
 extern void CAN_cmd_serialArmUp(SerialArm_up_formated_t *serialArmUpFormatedMessage);
@@ -280,8 +279,7 @@ extern fp32 uint_to_float(int32_t x_int, fp32 x_min, fp32 x_max, int32_t bits);
 #    define SHOOT_CAN hcan2
 /* CAN send and receive ID */
 #    ifdef HERO
-typedef enum
-{
+typedef enum {
     CAN_FROM_NUC = 0x005,  // can1 NUC数据
 
     CAN_CHASSIS_ALL_ID = 0x200,    // can1
@@ -306,8 +304,7 @@ typedef enum
 #    endif
 
 #    ifdef INFANTRY
-typedef enum
-{
+typedef enum {
     CAN_FROM_NUC = 0x005,  // can1 NUC数据
 
     CAN_CHASSIS_ALL_ID = 0x200,  // can1
@@ -330,8 +327,7 @@ typedef enum
 } can_msg_id_e;
 #    endif
 
-typedef enum
-{
+typedef enum {
     CHASSIS_LF_M,  // M3508
     CHASSIS_RF_M,
     CHASSIS_RB_M,
@@ -357,52 +353,51 @@ extern void CAN_cmd_chassis(int16_t motor1, int16_t motor2, int16_t motor3, int1
 extern void CAN_cmd_shoot(int16_t motor5, int16_t motor6, int16_t shoot);
 #    endif
 #endif
-    const motor_measure_t *get_motor_measure_point(uint8_t i);
+const motor_measure_t *get_motor_measure_point(uint8_t i);
 
 #ifdef USE_CAN
 #    define NUC_DATA_AVAILABLE 1
 #    define NUC_DATA_NOT_AVAILABLE 0
 
-    typedef struct
-    {
-        int8_t vx;
-        int8_t vy;
-        int8_t w;
-        int8_t delta_pitch;
-        int16_t shoot : 1;
-        int16_t found : 1;
-        int16_t delta_yaw : 14;
-    } fromNUC_t;
+typedef struct
+{
+    int8_t vx;
+    int8_t vy;
+    int8_t w;
+    int8_t delta_pitch;
+    int16_t shoot : 1;
+    int16_t found : 1;
+    int16_t delta_yaw : 14;
+} fromNUC_t;
 
-    typedef struct
-    {
-        uint32_t start;                  // 开始符号，'S'
-        uint32_t blood : 12;             // 剩余血量，不会高于4096
-        uint32_t bullet_remaining : 12;  // 剩余子弹，不会高于4096
-        uint32_t my_color : 8;           // 本方颜色，32bit对齐
-        uint32_t checksum;               // 校验和，前方所有数据按32bit分段直接相加
-        uint32_t end;                    // 结束符号，'E'
-    } toNUC_t;
+typedef struct
+{
+    uint32_t start;                  // 开始符号，'S'
+    uint32_t blood : 12;             // 剩余血量，不会高于4096
+    uint32_t bullet_remaining : 12;  // 剩余子弹，不会高于4096
+    uint32_t my_color : 8;           // 本方颜色，32bit对齐
+    uint32_t checksum;               // 校验和，前方所有数据按32bit分段直接相加
+    uint32_t end;                    // 结束符号，'E'
+} toNUC_t;
 
-    enum myColor_e
-    {
-        COLOR_RED = 0,
-        COLOR_BLUE = 1,
-    };
+enum myColor_e {
+    COLOR_RED = 0,
+    COLOR_BLUE = 1,
+};
 
-    const NUC_can_cmd_decoded_t *get_nuc_control_point(void);
-    int found_armor(void);
-    int found_armorUp(void);
-    void gimbal_clear_read_mark(void);
-    void gimbal_set_read_mark(void);
-    int gimbal_NUC_is_available(void);
-    int shoot_NUC_is_available(void);
-    void shoot_clear_read_mark(void);
-    void shoot_set_read_mark(void);
-    void to_nuc_send_task(void const *pvParameters);
+const NUC_can_cmd_decoded_t *get_nuc_control_point(void);
+int found_armor(void);
+int found_armorUp(void);
+void gimbal_clear_read_mark(void);
+void gimbal_set_read_mark(void);
+int gimbal_NUC_is_available(void);
+int shoot_NUC_is_available(void);
+void shoot_clear_read_mark(void);
+void shoot_set_read_mark(void);
+void to_nuc_send_task(void const *pvParameters);
 #endif
 #ifdef OLED_CAN_RECEIVE
-    void oled_can_receive(void);
+void oled_can_receive(void);
 #endif
 
 #ifdef __cplusplus
