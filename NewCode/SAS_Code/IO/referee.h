@@ -148,7 +148,7 @@ typedef __packed struct  // 0x0301
     uint16_t send_ID;
     uint16_t receiver_ID;
     uint16_t data_cmd_id;
-    uint8_t data[];
+    uint8_t *data;
 } ext_student_interactive_data_t;
 
 typedef __packed struct

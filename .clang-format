@@ -18,9 +18,6 @@ BinPackArguments: false
 # 赋值号惩罚：尽量不要在 '=' 处断开，除非万不得已
 PenaltyBreakAssignment: 100
 
-# 命名空间缩进
-NamespaceIndentation: All  # 命名空间内部的代码块全部缩进，提高可读性。
-
 # 大括号风格 (Brace Style)
 BreakBeforeBraces: Custom
 BraceWrapping:
