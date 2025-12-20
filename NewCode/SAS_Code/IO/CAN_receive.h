@@ -200,12 +200,12 @@ typedef enum {
 
     // MINER_ARM
     // CAN_ARM_ALL_ID = 0x201,//can2
-    CAN_ARM_M1_ID = 0x101,  // DM10010
-    CAN_ARM_M2_ID = 0x102,  // DM8009
-    CAN_ARM_M3_ID = 0x103,  // 后四个均为DM4310
-    CAN_ARM_M4_ID = 0x104,
-    CAN_ARM_M5_ID = 0x105,
-    CAN_ARM_M6_ID = 0x106,
+    CAN_ARM_M1_MST_ID = 0x101,  // DM10010
+    CAN_ARM_M2_MST_ID = 0x102,  // DM8009
+    CAN_ARM_M3_MST_ID = 0x103,  // 后四个均为DM4310
+    CAN_ARM_M4_MST_ID = 0x104,
+    CAN_ARM_M5_MST_ID = 0x105,
+    CAN_ARM_M6_MST_ID = 0x106,
 
     CAN_LIFTING_ALL_ID = 0x200,
     CAN_ARM_LIFTING_ID = 0x201,
@@ -271,7 +271,8 @@ extern void CAN_cmd_camera_lifting(int16_t motor2);
 extern const DM_motor_measure_t *get_DM_motor_measure_point(uint8_t i);
 extern const SerialArm_down_t *get_arm_serial_down_message_point_1(void);
 extern const SerialArm_down_t *get_arm_serial_down_message_point_4(void);
-extern uint32_t float_to_uint(fp32 x_float, fp32 x_min, fp32 x_max, int32_t bits);
+extern int32_t float_to_uint(fp32 x_float, fp32 x_min, fp32 x_max, int32_t bits);
+extern fp32 uint_to_float(int32_t x_int, fp32 x_min, fp32 x_max, int32_t bits);
 extern fp32 uint_to_float(int32_t x_int, fp32 x_min, fp32 x_max, int32_t bits);
 
 #else
