@@ -248,9 +248,10 @@ extern void CAN_cmd_chassis(int16_t motor1, int16_t motor2, int16_t motor3, int1
 extern void CAN_cmd_shoot(int16_t motor5, int16_t motor6);
 extern void DM_GET_MOTOR_MEASURE(DM_motor_measure_t *ptr, uint8_t *data);
 extern betweenTwoSTM_t *get_between_two_STM_message_point(void);
-extern void CAN_cmd_arm_motor_enable(uint16_t motor_id);
-extern void CAN_cmd_camare_motor_enable(uint16_t motor_id);
-extern void CAN_cmd_arm_motor(uint16_t motor_id, fp32 pos, fp32 vel);
+extern uint8_t CAN_cmd_arm_motor_enable(uint16_t motor_id, uint16_t ctrl_mode);
+extern void CAN_cmd_camera_motor_enable(uint16_t motor_id);
+extern void CAN_cmd_arm_motor_vel(uint16_t motor_id, fp32 pos, fp32 vel);
+extern uint8_t CAN_cmd_arm_motor_MIT(uint16_t motor_id, DM_motor_tmp tmp, fp32 pos, fp32 vel, fp32 kp, fp32 kd, fp32 tor);
 extern void CAN_cmd_arm_lifting(int16_t motor1);
 extern void CAN_cmd_betweentwoSTM1(uint8_t robotMode,
                                    uint8_t switch_A,
