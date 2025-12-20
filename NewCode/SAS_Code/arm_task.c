@@ -32,12 +32,16 @@ struct armMotorCtrl_t
     fp32 wantedAngle;
     fp32 wantedSpeed; // MIT模式下暂时设置为0，用以反向约束
     fp32 tor;         // 前馈力矩
+    fp32 mit_int;     // MIT积分累计
+    fp32 mit_int_tor; // MIT积分输出
     // 控制量
     uint8_t ctrl_mode; // 电机控制模式，
     uint8_t zeroVoltMark;
     DM_motor_tmp tmp;
     fp32 mit_kp;
     fp32 mit_kd;
+    fp32 mit_ki;
+    fp32 mit_int_limit; // MIT积分输出限幅
 };
 // 吸盘位置
 struct armPosition
@@ -154,6 +158,9 @@ static void CAN_cmd_all(uint32_t interval)
     // CAN_cmd_arm_motor(1, armCtrl[1].wantedAngle, armCtrl[1].zeroVoltMark ? 0 : DM10010_MOTOR_SPD_MAX);
     for (uint8_t i = 1; i <= 6; i++)
     {
+        fp32 torque_cmd = armCtrl[i].tor + armCtrl[i].mit_int_tor;
+        limit_angle(torque_cmd, torque_cmd, -armCtrl[i].tmp.TMAX, armCtrl[i].tmp.TMAX);
+
         can_cmd_HAL_OK[i] = CAN_cmd_arm_motor_MIT(i, armCtrl[i].tmp, armCtrl[i].wantedAngle, armCtrl[i].wantedSpeed,
                                                   armCtrl[i].mit_kp, armCtrl[i].mit_kd, armCtrl[i].tor);
         osDelay(interval);
@@ -191,6 +198,9 @@ static void init_arm_ctrls(void)
         armCtrl[i].tor = 0;
         armCtrl[i].ctrl_mode = MIT_MODE_CAN_BAIS;
         armCtrl[i].zeroVoltMark = 0;
+        armCtrl[i].mit_int = 0;
+        armCtrl[i].mit_int_tor = 0;
+        armCtrl[i].mit_int_limit = 0;
 
         if (i == 1)
         {
@@ -199,6 +209,8 @@ static void init_arm_ctrls(void)
             armCtrl[i].tmp.TMAX = DM10010_MOTOR_TMAX;
             armCtrl[i].mit_kp = DM10010_MOTOR_MIT_KP;
             armCtrl[i].mit_kd = DM10010_MOTOR_MIT_KD;
+            armCtrl[i].mit_ki = DM10010_MOTOR_MIT_KI;
+            armCtrl[i].mit_int_limit = DM10010_MOTOR_MIT_INT_LIMIT;
         }
         else if (i == 2)
         {
@@ -207,6 +219,8 @@ static void init_arm_ctrls(void)
             armCtrl[i].tmp.TMAX = DM8009_MOTOR_TMAX;
             armCtrl[i].mit_kp = DM8009_MOTOR_MIT_KP;
             armCtrl[i].mit_kd = DM8009_MOTOR_MIT_KD;
+            armCtrl[i].mit_ki = DM8009_MOTOR_MIT_KI;
+            armCtrl[i].mit_int_limit = DM8009_MOTOR_MIT_INT_LIMIT;
         }
         else
         {
@@ -215,6 +229,8 @@ static void init_arm_ctrls(void)
             armCtrl[i].tmp.TMAX = DM4310_MOTOR_TMAX;
             armCtrl[i].mit_kp = DM4310_MOTOR_MIT_KP;
             armCtrl[i].mit_kd = DM4310_MOTOR_MIT_KD;
+            armCtrl[i].mit_ki = DM4310_MOTOR_MIT_KI;
+            armCtrl[i].mit_int_limit = DM4310_MOTOR_MIT_INT_LIMIT;
         }
     }
 
@@ -234,19 +250,13 @@ static void init_arm_ctrls(void)
         {
             enableArm_NOT_HAL_OK[i] = CAN_cmd_arm_motor_enable(i, MIT_MODE_CAN_BAIS);
 
-            // 测试用代码，观察can负载状态
-            if (!enableArm_NOT_HAL_OK[i])
-            {
-                // osDelay(5000);// 调试时观察动态变化的时间窗口
-            }
+            osDelay(10); // 等待电机响应
 
             const DM_motor_measure_t *dm_motor_feedback;
             dm_motor_feedback = get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1);
             armCtrl[i].state = dm_motor_feedback->para.state;
-            // armCtrl[i].angle = dm_motor_feedback->para.pos;
-            // armCtrl[i].speed = dm_motor_feedback->para.vel;
+
             retryCnt++;
-            osDelay(10);
 
         } while (armCtrl[i].state != 1 && retryCnt < ARM_MOTOR_INIT_MAX_RETRY);
     }
@@ -298,6 +308,75 @@ void motor_reenable(void)
     {
         if (armCtrl[i].state != 1 && armCtrl[i].T_Rotor < 80) // 电机失能且温度正常
             CAN_cmd_arm_motor_enable(i, MIT_MODE_CAN_BAIS);
+    }
+}
+
+/// @brief 计算MIT积分前馈补偿力矩
+static void update_mit_integral(void)
+{
+    const fp32 dt = ARM_TASK_CTRL_PERIOD_S;
+    const fp32 deadband = ARM_MIT_INT_DEADBAND_RAD;
+    const fp32 leak_rate = ARM_MIT_INT_LEAK_RATE;
+    for (uint8_t i = 1; i <= 6; i++)
+    {
+        armCtrl[i].mit_int_tor = 0.0f;
+
+        if (armCtrl[i].mit_ki <= 0.0f || armCtrl[i].ctrl_mode != MIT_MODE_CAN_BAIS || armCtrl[i].zeroVoltMark || armCtrl[i].state != 1)
+        {
+            armCtrl[i].mit_int = 0.0f;
+            continue;
+        }
+
+        fp32 error = armCtrl[i].wantedAngle - armCtrl[i].angle;
+
+        fp32 decay = 1.0f;
+        if (leak_rate > 0.0f)
+        {
+            decay = 1.0f - leak_rate * dt;
+            if (decay < 0.0f)
+                decay = 0.0f;
+        }
+
+        // 死区：误差很小不积分，避免抖动导致积分乱飘
+        if (deadband > 0.0f && fabsf(error) < deadband)
+        {
+            if (leak_rate > 0.0f)
+                armCtrl[i].mit_int *= decay;
+        }
+        else
+        {
+            // 抗饱和：若总力矩已饱和且误差会继续把输出推向饱和方向，则暂停积分（可选泄放）
+            fp32 torque_i = armCtrl[i].mit_int * armCtrl[i].mit_ki;
+            fp32 torque_total = armCtrl[i].tor + torque_i;
+            uint8_t saturated = (fabsf(torque_total) >= armCtrl[i].tmp.TMAX);
+            if (!saturated || (error * torque_total) <= 0.0f)
+            {
+                armCtrl[i].mit_int += error * dt;
+            }
+            else if (leak_rate > 0.0f)
+            {
+                armCtrl[i].mit_int *= decay;
+            }
+        }
+
+        // 积分输出限幅（并考虑前馈力矩占用的余量，保证总输出不会因为积分项而撞TMAX）
+        fp32 torque_limit = (armCtrl[i].mit_int_limit > 0.0f) ? armCtrl[i].mit_int_limit : armCtrl[i].tmp.TMAX;
+        if (torque_limit > armCtrl[i].tmp.TMAX)
+            torque_limit = armCtrl[i].tmp.TMAX;
+        fp32 headroom = armCtrl[i].tmp.TMAX - fabsf(armCtrl[i].tor);
+        if (headroom < 0.0f)
+            headroom = 0.0f;
+        if (torque_limit > headroom)
+            torque_limit = headroom;
+        if (torque_limit <= 0.0f)
+        {
+            armCtrl[i].mit_int = 0.0f;
+            continue;
+        }
+
+        fp32 max_int = torque_limit / armCtrl[i].mit_ki;
+        limit_angle(armCtrl[i].mit_int, armCtrl[i].mit_int, -max_int, max_int);
+        armCtrl[i].mit_int_tor = armCtrl[i].mit_int * armCtrl[i].mit_ki;
     }
 }
 
@@ -936,7 +1015,7 @@ void arm_task(void const *pvParameters)
             motor_reenable();          // 执行电机使能逻辑
             last_motor_enable_time = HAL_GetTick(); // 更新上次执行时间
         }; // 电机失能重新使能
-        
+
 #ifdef ARM_WITH_NUC
         cal_suction_pos(armCtrl);
 #endif
@@ -958,6 +1037,7 @@ void arm_task(void const *pvParameters)
         Testangle5 = armCtrl[5].angle;
         Testangle6 = armCtrl[6].angle;
         calc_give_volt();
+        update_mit_integral();
         CAN_cmd_all(0);
         CAN_cmd_arm_lifting(hingeCtrl.zeroCurrentMark ? 0 : hingeCtrl.giveVolt);
         if (!hingeCtrl.isInit)
