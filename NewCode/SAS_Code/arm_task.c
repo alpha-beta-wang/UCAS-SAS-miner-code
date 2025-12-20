@@ -53,6 +53,8 @@ static hingeMotorCtrl_t hingeCtrl;
 static const uint8_t *robotMode;
 static arm_mode armMode;
 
+fp32 last_motor_enable_time = 0.0f; // 机械臂任务开始时间
+
 static uint8_t controller; // 是1否0使用自定义控制器
 static uint8_t isPumpOn;   // 吸盘泵状态
 
@@ -929,7 +931,12 @@ void arm_task(void const *pvParameters)
         CAN_cmd_betweentwoSTM2(rc_p->rc.ch[0], rc_p->rc.ch[1], rc_p->rc.ch[2], rc_p->rc.ch[3]);
         CAN_cmd_betweentwoSTM3(remoteControl_p->mouse_x, remoteControl_p->mouse_y);
         refresh_motor_angle();
-        motor_reenable(); // 电机失能重新使能
+
+        if (HAL_GetTick() - last_motor_enable_time >= 200){
+            motor_reenable();          // 执行电机使能逻辑
+            last_motor_enable_time = HAL_GetTick(); // 更新上次执行时间
+        }; // 电机失能重新使能
+        
 #ifdef ARM_WITH_NUC
         cal_suction_pos(armCtrl);
 #endif
