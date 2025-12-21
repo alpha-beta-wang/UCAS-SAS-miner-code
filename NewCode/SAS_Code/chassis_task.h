@@ -122,6 +122,7 @@ extern "C" {
 #    else
 #        define SPIN_SPEED_WHEN_OFFLINE 0.0f
 #        define SPIN_SPEED_WHEN_GAME_NOT_START 0.0f
+#    endif
 #endif
 
 void chassis_task(void const *pvParameters);
