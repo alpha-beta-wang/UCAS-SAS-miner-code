@@ -62,28 +62,28 @@ extern "C" {
 /**********************PID控制参数********************/
 #ifdef INFANTRY
 // 输入角度 rad ，输出角速度rad/s 的PID系数
-#    define PITCH_AGL_KP 20.0f
+#    define PITCH_AGL_KP 15.0f
 #    define PITCH_AGL_KI 0.0f
-#    define PITCH_AGL_KD 0.0f
+#    define PITCH_AGL_KD 1.0f
 #    define PITCH_AGL_SPD_MAX_OUT (100.0f)
 #    define PITCH_AGL_SPD_MAX_IOUT (0.7f)
 
 // 输入角速度 rad/s 、输出电压 int16_t 的PID系数
-#    define PITCH_SPD_KP 5500.0f  // 8000.0f
+#    define PITCH_SPD_KP 5000.0f  // 8000.0f
 #    define PITCH_SPD_KI 0.0f
 #    define PITCH_SPD_KD 0.0f
 #    define PITCH_VOLT_MAX_OUT 20000.0f
 #    define PITCH_VOLT_MAX_IOUT 5000.0f
 
-#    define YAW_AGL_KP 20.0f
+#    define YAW_AGL_KP 15.0f
 #    define YAW_AGL_KI 0.0f
-#    define YAW_AGL_KD 0.0f
+#    define YAW_AGL_KD 1.0f
 #    define YAW_AGL_SPD_MAX_OUT (1000.0f)
 #    define YAW_AGL_SPD_MAX_IOUT (0.7f)
 
-#    define YAW_SPD_KP 5000.0f  // 10000.0
+#    define YAW_SPD_KP 3000.0f  // 10000.0
 #    define YAW_SPD_KI 0.0f
-#    define YAW_SPD_KD 0.0f
+#    define YAW_SPD_KD 10.0f
 #    define YAW_VOLT_MAX_OUT 14000.0f
 #    define YAW_VOLT_MAX_IOUT 5000.0f
 #endif

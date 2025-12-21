@@ -17,24 +17,17 @@ Library Manager: ArmAr.exe V5.06 update 4 (build 422)
 Hex Converter:   FromElf.exe V5.06 update 4 (build 422)
 CPU DLL:         SARMCM3.DLL V5.23
 Dialog DLL:      DCM.DLL V1.15.0.0
-Target DLL:      STLink\ST-LINKIII-KEIL_SWO.dll V2.0.18.0
+Target DLL:      CMSIS_AGDI.dll V1.27.5.0
 Dialog DLL:      TCM.DLL V1.27.0.0
  
 <h2>Project:</h2>
 D:\UCAS-RM\project\RMcode\electric-control-group-2026-code\NewCode\MDK-ARM\standard_robot.uvprojx
-Project File Date:  12/07/2025
+Project File Date:  12/20/2025
 
 <h2>Output:</h2>
 *** Using Compiler 'V5.06 update 4 (build 422)', folder: 'D:\keil5\ARM\ARMCC\Bin'
 Build target 'standard_robot'
-compiling kalman_filter.c...
-"no source": Error:  #5: cannot open source input file "..\components\algorithm\kalman_filter.c": No such file or directory
-..\components\algorithm\kalman_filter.c: 0 warnings, 1 error
-compiling shoot_task.c...
-../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
-  #endif  // REFEREE_H
-../SAS_Code/IO/NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
-  #endif  // SAS_NUC_COMMUNICATE_H
+compiling gimbal_task.cpp...
 ../SAS_Code/IO/serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
   #define PI 3.14159265358979323846
 ../SAS_Code/IO/serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
@@ -43,23 +36,22 @@ compiling shoot_task.c...
       int16_t shoot : 1;
 ../SAS_Code/IO/CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
       int16_t found : 1;
-../SAS_Code/UI/graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
-  #endif
-..\SAS_Code\shoot_task.c(939): warning:  #223-D: function "CAN_cmd_shift" declared implicitly
-              CAN_cmd_shift(giveSwitchCurrent);
-..\SAS_Code\shoot_task.c(579): warning:  #177-D: function "heat_detect"  was declared but never referenced
-  static void heat_detect(void)
-..\SAS_Code\shoot_task.c(679): warning:  #177-D: function "trigger_rounds_format"  was declared but never referenced
-  static fp32 trigger_rounds_format(fp32 in)
-..\SAS_Code\shoot_task.c(849): warning:  #550-D: variable "fricSpeedL"  was set but never used
-  static int16_t fricSpeedL;
-..\SAS_Code\shoot_task.c(850): warning:  #550-D: variable "fricSpeedR"  was set but never used
-  static int16_t fricSpeedR;
-..\SAS_Code\shoot_task.c: 14 warnings, 0 errors
+../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
+  #endif  // REFEREE_H
+../SAS_Code/IO/NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
+  #endif  // SAS_NUC_COMMUNICATE_H
+..\SAS_Code\gimbal_task.cpp(148): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      while (rawAngle > 
+I) rawAngle -= (2 * PI);
+..\SAS_Code\gimbal_task.cpp(239): warning:  #550-D: variable "Manual_selfTargetOffsetPitch"  was set but never used
+      static fp32 Manual_selfTargetOffsetPitch = 0, Manual_selfTargetOffsetYaw = 0;
+..\SAS_Code\gimbal_task.cpp(239): warning:  #550-D: variable "Manual_selfTargetOffsetYaw"  was set but never used
+      static fp32 Manual_selfTargetOffsetPitch = 0, Manual_selfTargetOffsetYaw = 0;
+..\SAS_Code\gimbal_task.cpp: 9 warnings, 0 errors
 linking...
-Program Size: Code=98804 RO-data=22384 RW-data=1076 ZI-data=77308  
+Program Size: Code=97776 RO-data=22368 RW-data=1096 ZI-data=77264  
 FromELF: creating hex file...
-"standard_tpye_c\standard_tpye_c.axf" - 0 Error(s), 12 Warning(s).
+"standard_tpye_c\standard_tpye_c.axf" - 0 Error(s), 9 Warning(s).
 
 <h2>Software Packages used:</h2>
 

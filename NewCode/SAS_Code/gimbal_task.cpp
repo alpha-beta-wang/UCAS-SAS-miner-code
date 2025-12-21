@@ -1,7 +1,5 @@
 #include "gimbal_task.h"
 
-int testangle = 0;
-
 struct gimbalMotorCtrl_t
 {
     // rads
@@ -21,6 +19,7 @@ struct gimbalMotorCtrl_t
 };
 
 static struct gimbalMotorCtrl_t gimbalPitchCtrl, gimbalYawCtrl;
+struct gimbalMotorCtrl_t *watch = &gimbalYawCtrl;
 static struct gimbalMotorCtrl_t *gimbalCtrl[2] = {&gimbalPitchCtrl, &gimbalYawCtrl};
 static hingeMotorCtrl_t hingeCtrl;
 uint8_t init;  // 铰链初始化下降
@@ -46,6 +45,7 @@ static const RC_ctrl_t *rc_p;  // 遥控器位置指针，需要初始化
 #endif
 // static const fromNUC_t *nuc_p; // NUC数据位置。未来制造全自动机器人时需要
 static const NUC_can_cmd_decoded_t *nuc_p;       // NUC数据解码指针
+const NUC_can_cmd_decoded_t *watch_nuc_p = nuc_p;  // 观察用
 static const remote_control_t *remoteControl_p;  // 图传链路控制
 
 #ifndef MINER
@@ -542,11 +542,6 @@ void gimbal_with_IMU_task(void const *pvParameters)
         if (!hingeCtrl.isInit) hinge_init();
 #    endif
         limit_angles();
-        if (gimbalYawCtrl.wantedAbsoluteAngle > 1) {
-            testangle = 1;
-        } else {
-            testangle = 0;
-        }
 
         calc_PID();  // 总是控制角度，双环，但测试时需要
 #    ifdef HERO
