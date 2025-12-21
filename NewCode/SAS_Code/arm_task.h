@@ -23,6 +23,10 @@
 #include "serial_arm.h"
 #include <stdio.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define M_PI_2 1.57079632679489661923 // pi/2
 #define M_PI 3.14159265358979323846 // pi
 
@@ -193,4 +197,8 @@ Matrix4x4 matrix_mult(Matrix4x4 a, Matrix4x4 b);
 
 Pose fkine(float value[7]);
 
+#ifdef __cplusplus
+}
 #endif
+
+#endif // SAS_ARM_H

@@ -2,6 +2,10 @@
 #define BSP_LED_H
 #include "struct_typedef.h"
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /**
   * @brief          aRGB show
   * @param[in]      aRGB: 0xaaRRGGBB, 'aa' is alpha, 'RR' is red, 'GG' is green, 'BB' is blue
@@ -14,5 +18,8 @@
   */
 extern void aRGB_led_show(uint32_t aRGB);
 
-
+#ifdef __cplusplus
+}
 #endif
+
+#endif /* BSP_LED_H */

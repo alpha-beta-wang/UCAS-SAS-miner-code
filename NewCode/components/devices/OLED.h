@@ -1,13 +1,11 @@
 /**
- ***************************************(C) COPYRIGHT 2018
- * DJI***************************************
+ *********************************(C) COPYRIGHT 2018 DJI*********************************
  * @file       oled.h
  * @brief      the head file of oled.c ,define the I2C address of oled ,declare function of oled
  * @note
  * @Version    V1.0.0
  * @Date       Oct-7-2019
- ***************************************(C) COPYRIGHT 2018
- * DJI***************************************
+ *********************************(C) COPYRIGHT 2018 DJI*********************************
  */
 
 #ifndef OLED_H
@@ -158,6 +156,7 @@ extern void OLED_show_graphic(uint8_t x, uint8_t y, const picture_t *graphic);
  * @retval  none
  */
 extern void OLED_LOGO(void);
+
 #ifdef __cplusplus
 }
 #endif

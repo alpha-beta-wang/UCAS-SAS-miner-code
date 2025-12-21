@@ -13,6 +13,8 @@
 #    define SENTRY_GIMBAL
 #    define SENTRY_CHASSIS
 #    define GIMBAL_WITH_IMU
+
+#    define NUC_SCAN 0
 #endif
 
 #ifdef INFANTRY
@@ -163,7 +165,7 @@
 #endif
 
 #ifdef SENTRY
-#    define CHASSIS_MAX_SPEED 5000.0f  // 单位为mm/s
+#    define CHASSIS_MAX_SPEED 3000.0f  // 单位为mm/s
 // #define CHASSIS_MAX_OMEGA 1.2*PI   //单位为rad/s
 #    define CHASSIS_MAX_OMEGA 0.4 * PI
 #    define CHASSIS_MAX_NUC_SPEED 500.0f    // 单位为mm/s

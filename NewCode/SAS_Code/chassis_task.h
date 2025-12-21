@@ -116,8 +116,12 @@ extern "C" {
 #define COMMUNICATING_PERIOD_S 0.1f  // 与裁判系统的通讯周期。单位为s
 
 #ifdef SENTRY
-#    define SPIN_SPEED_WHEN_OFFLINE 1.9f
-#    define SPIN_SPEED_WHEN_GAME_NOT_START 1.9f
+#    if NUC_SCAN
+#        define SPIN_SPEED_WHEN_OFFLINE 1.9f
+#        define SPIN_SPEED_WHEN_GAME_NOT_START 1.9f
+#    else
+#        define SPIN_SPEED_WHEN_OFFLINE 0.0f
+#        define SPIN_SPEED_WHEN_GAME_NOT_START 0.0f
 #endif
 
 void chassis_task(void const *pvParameters);
