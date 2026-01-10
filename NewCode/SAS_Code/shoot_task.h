@@ -11,30 +11,30 @@ extern "C" {
 #define SHOOT_TASK_INIT_TIME 500
 #define SHOOT_CTRL_TIME 5
 #ifdef INFANTRY
-#    define M2006_MOTOR_SPEED_PID_KP 4.0f
-#    define M2006_MOTOR_SPEED_PID_KI 0.5f
-#    define M2006_MOTOR_SPEED_PID_KD 0.0f
-#    define M3508_MOTOR_SPEED_PID_KP 3.0f
-#    define M3508_MOTOR_SPEED_PID_KI 0.2f
-#    define M3508_MOTOR_SPEED_PID_KD -1.0f
+#    define TRIGGER_MOTOR_SPEED_PID_KP 4.0f
+#    define TRIGGER_MOTOR_SPEED_PID_KI 0.5f
+#    define TRIGGER_MOTOR_SPEED_PID_KD 0.0f
+#    define FRIC_MOTOR_SPEED_PID_KP 3.0f
+#    define FRIC_MOTOR_SPEED_PID_KI 0.2f
+#    define FRIC_MOTOR_SPEED_PID_KD -1.0f
 #    define FRIC_FILTER 1.0f
 #endif
 #ifdef HERO
-#    define M2006_MOTOR_SPEED_PID_KP 6.0f
-#    define M2006_MOTOR_SPEED_PID_KI 0.0f
-#    define M2006_MOTOR_SPEED_PID_KD 0.0f
-#    define M3508_MOTOR_SPEED_PID_KP 5.0f
-#    define M3508_MOTOR_SPEED_PID_KI 0.0f
-#    define M3508_MOTOR_SPEED_PID_KD 0.0f
+#    define TRIGGER_MOTOR_SPEED_PID_KP 12.0f
+#    define TRIGGER_MOTOR_SPEED_PID_KI 1.5f
+#    define TRIGGER_MOTOR_SPEED_PID_KD 0.5f
+#    define FRIC_MOTOR_SPEED_PID_KP 5.0f
+#    define FRIC_MOTOR_SPEED_PID_KI 0.2f
+#    define FRIC_MOTOR_SPEED_PID_KD 0.0f
 #    define FRIC_FILTER 1.0f
 #endif
 #ifdef SENTRY
-#    define M2006_MOTOR_SPEED_PID_KP 10.0f
-#    define M2006_MOTOR_SPEED_PID_KI 0.0f
-#    define M2006_MOTOR_SPEED_PID_KD 0.0f
-#    define M3508_MOTOR_SPEED_PID_KP 40.0f
-#    define M3508_MOTOR_SPEED_PID_KI 0.2f
-#    define M3508_MOTOR_SPEED_PID_KD -1.0f
+#    define TRIGGER_MOTOR_SPEED_PID_KP 10.0f
+#    define TRIGGER_MOTOR_SPEED_PID_KI 0.5f
+#    define TRIGGER_MOTOR_SPEED_PID_KD 0.0f
+#    define FRIC_MOTOR_SPEED_PID_KP 40.0f
+#    define FRIC_MOTOR_SPEED_PID_KI 0.2f
+#    define FRIC_MOTOR_SPEED_PID_KD -1.0f
 #    define M2006_SWITCH_MOTOR_SPEED_PID_KP 20.0f
 #    define M2006_SWITCH_MOTOR_SPEED_PID_KI 0.0f
 #    define M2006_SWITCH_MOTOR_SPEED_PID_KD -1.0f
@@ -68,7 +68,7 @@ extern "C" {
 #endif
 
 #ifdef HERO
-#    define STUCK_TIME_LIMIT 4000    // 当在发射一发的模式中持续一段时间不退出后，进入卡弹解决模式  //500
+#    define STUCK_TIME_LIMIT 5000    // 当在发射一发的模式中持续一段时间不退出后，进入卡弹解决模式  //500
 #    define SOLVING_TIME_LIMIT 1000  // 在尝试卡弹解决模式中停留的时间。 //300
 
 #endif

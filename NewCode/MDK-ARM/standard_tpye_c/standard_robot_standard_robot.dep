@@ -94,7 +94,7 @@ I (../components/devices/oledfont.h)(0x6925CBF4)
 I (../SAS_Code/IO/SerialEncoderCP.h)(0x69326D2D)
 I (../SAS_Code/debug_config.h)(0x6935265E)
 I (../application/detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../SAS_Code/IO/serial_arm.h)(0x69326D2D)
 I (../application/INS_task.h)(0x69326D2D)
 I (../SAS_Code/IO/NUC_communicate.h)(0x69326D2D)
@@ -102,9 +102,9 @@ I (../SAS_Code/IO/referee.h)(0x69355EB5)
 I (../application/protocol/protocol.h)(0x6925CBF4)
 I (../components/controller/pid.h)(0x69326D2D)
 I (../SAS_Code/robot_total_mode_task.h)(0x69326D2D)
-I (../SAS_Code/shoot_task.h)(0x6947DC5A)
+I (../SAS_Code/shoot_task.h)(0x69625243)
 I (../components/algorithm/user_lib.h)(0x69326D2D)
-I (../SAS_Code/gimbal_task.h)(0x6947E393)
+I (../SAS_Code/gimbal_task.h)(0x6947F8E9)
 I (../SAS_Code/arm_task.h)(0x693D7322)
 I (../bsp/boards/bsp_led.h)(0x693D72B9)
 I (../application/led_flow_task.h)(0x6925CBF4)
@@ -219,7 +219,7 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6925CBF4
 I (../application/calibrate_task.h)(0x6925CBF4)
 I (../application/struct_typedef.h)(0x693C2343)
 I (../application/detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x57F606B8)
 I (D:\keil5\ARM\ARMCC\include\math.h)(0x57F606B6)
@@ -247,9 +247,9 @@ I (../SAS_Code/IO/serial_arm.h)(0x69326D2D)
 I (../SAS_Code/IO/NUC_communicate.h)(0x69326D2D)
 I (../components/controller/pid.h)(0x69326D2D)
 I (../SAS_Code/robot_total_mode_task.h)(0x69326D2D)
-I (../SAS_Code/shoot_task.h)(0x6947DC5A)
+I (../SAS_Code/shoot_task.h)(0x69625243)
 I (../components/algorithm/user_lib.h)(0x69326D2D)
-I (../SAS_Code/gimbal_task.h)(0x6947E393)
+I (../SAS_Code/gimbal_task.h)(0x6947F8E9)
 I (../SAS_Code/arm_task.h)(0x693D7322)
 I (../bsp/boards/bsp_led.h)(0x693D72B9)
 I (D:\keil5\ARM\ARMCC\include\stdio.h)(0x57F606B8)
@@ -1865,7 +1865,7 @@ I (../components/devices/oledfont.h)(0x6925CBF4)
 I (../SAS_Code/IO/SerialEncoderCP.h)(0x69326D2D)
 I (../SAS_Code/debug_config.h)(0x6935265E)
 I (../application/detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (../Drivers/CMSIS/Include/core_cm4.h)(0x6925CBF4)
 I (../Drivers/CMSIS/Include/cmsis_version.h)(0x6925CBF4)
@@ -1917,7 +1917,7 @@ I (..\application\INS_task.h)(0x69326D2D)
 I (../configure/config.h)(0x6925CAB5)
 F (..\application\detect_task.c)(0x6925C9C6)(--c99 -c --cpu Cortex-M4.fp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../application -I ../bsp/boards -I ../components/devices -I ../components/algorithm -I ../components/algorithm/Include -I ../components/support -I ../application/protocol -I ../components/controller -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../configure -I ../SAS_Code -I ../SAS_Code/IO -I ../SAS_Code/UI-I.\RTE\_standard_robot-ID:\keil5\ARM\PACK\ARM\CMSIS\5.0.1\CMSIS\Include-ID:\keil5\ARM\PACK\Keil\STM32F4xx_DFP\2.12.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="523" -D_RTE_ -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o standard_tpye_c\detect_task.o --omf_browse standard_tpye_c\detect_task.crf --depend standard_tpye_c\detect_task.d)
 I (..\application\detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (../Drivers/CMSIS/Include/core_cm4.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\stdint.h)(0x57F606B8)
@@ -2014,7 +2014,7 @@ I (../components/algorithm/ahrs.h)(0x6925CBF4)
 I (../components/algorithm/AHRS_MiddleWare.h)(0x6925CBF4)
 I (..\application\calibrate_task.h)(0x6925CBF4)
 I (..\application\detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x57F606B8)
 I (D:\keil5\ARM\ARMCC\include\math.h)(0x57F606B6)
@@ -2083,7 +2083,7 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6925CBF4
 I (../bsp/boards/bsp_usart.h)(0x6925CBF4)
 I (../application/struct_typedef.h)(0x693C2343)
 I (..\application\detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x57F606B8)
 I (D:\keil5\ARM\ARMCC\include\math.h)(0x57F606B6)
@@ -2158,7 +2158,7 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x6925CBF4)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6925CBF4)
 I (../bsp/boards/bsp_buzzer.h)(0x6925CBF4)
 I (..\application\detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x57F606B8)
 I (D:\keil5\ARM\ARMCC\include\math.h)(0x57F606B6)
@@ -2312,7 +2312,7 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h)(0x6925CBF4)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x6925CBF4)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6925CBF4)
 I (../application/detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (../Drivers/CMSIS/Include/core_cm4.h)(0x6925CBF4)
 I (../Drivers/CMSIS/Include/cmsis_version.h)(0x6925CBF4)
@@ -2371,9 +2371,9 @@ I (../SAS_Code/UI/graphic_task.h)(0x6925C9C6)
 I (../SAS_Code/UI/graphic_lib.h)(0x6925C9C6)
 I (../SAS_Code/UI/ui_interface.h)(0x6925C9C6)
 I (../SAS_Code/IO/NUC_communicate.h)(0x69326D2D)
-F (..\SAS_Code\shoot_task.c)(0x6947DBD2)(--c99 -c --cpu Cortex-M4.fp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../application -I ../bsp/boards -I ../components/devices -I ../components/algorithm -I ../components/algorithm/Include -I ../components/support -I ../application/protocol -I ../components/controller -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../configure -I ../SAS_Code -I ../SAS_Code/IO -I ../SAS_Code/UI-I.\RTE\_standard_robot-ID:\keil5\ARM\PACK\ARM\CMSIS\5.0.1\CMSIS\Include-ID:\keil5\ARM\PACK\Keil\STM32F4xx_DFP\2.12.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="523" -D_RTE_ -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o standard_tpye_c\shoot_task.o --omf_browse standard_tpye_c\shoot_task.crf --depend standard_tpye_c\shoot_task.d)
-I (..\SAS_Code\shoot_task.h)(0x6947DC5A)
-I (..\SAS_Code\robot_config.h)(0x6947E33F)
+F (..\SAS_Code\shoot_task.c)(0x69625353)(--c99 -c --cpu Cortex-M4.fp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../application -I ../bsp/boards -I ../components/devices -I ../components/algorithm -I ../components/algorithm/Include -I ../components/support -I ../application/protocol -I ../components/controller -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../configure -I ../SAS_Code -I ../SAS_Code/IO -I ../SAS_Code/UI-I.\RTE\_standard_robot-ID:\keil5\ARM\PACK\ARM\CMSIS\5.0.1\CMSIS\Include-ID:\keil5\ARM\PACK\Keil\STM32F4xx_DFP\2.12.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="523" -D_RTE_ -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o standard_tpye_c\shoot_task.o --omf_browse standard_tpye_c\shoot_task.crf --depend standard_tpye_c\shoot_task.d)
+I (..\SAS_Code\shoot_task.h)(0x69625243)
+I (..\SAS_Code\robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (../Drivers/CMSIS/Include/core_cm4.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\stdint.h)(0x57F606B8)
@@ -2481,7 +2481,7 @@ I (..\SAS_Code\IO\SerialEncoderCP.h)(0x69326D2D)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x57F606B8)
 I (../SAS_Code/debug_config.h)(0x6935265E)
 I (../application/detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (../Drivers/CMSIS/Include/core_cm4.h)(0x6925CBF4)
 I (../Drivers/CMSIS/Include/cmsis_version.h)(0x6925CBF4)
@@ -2579,7 +2579,7 @@ I (../SAS_Code/debug_config.h)(0x6935265E)
 I (..\SAS_Code\IO\referee.h)(0x69355EB5)
 I (../application/protocol/protocol.h)(0x6925CBF4)
 I (../application/struct_typedef.h)(0x693C2343)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x57F606B8)
 I (D:\keil5\ARM\ARMCC\include\math.h)(0x57F606B6)
@@ -2657,7 +2657,7 @@ I (D:\keil5\ARM\ARMCC\include\stdio.h)(0x57F606B8)
 I (../components/support/CRC8_CRC16.h)(0x6925CBF4)
 I (..\SAS_Code\IO\NUC_communicate.h)(0x69326D2D)
 I (../SAS_Code/debug_config.h)(0x6935265E)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\math.h)(0x57F606B6)
 I (../SAS_Code/IO/remote_control.h)(0x69326D2D)
@@ -2747,7 +2747,7 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h)(0x6925CBF4)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x6925CBF4)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6925CBF4)
 I (../application/detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x57F606B8)
 I (D:\keil5\ARM\ARMCC\include\math.h)(0x57F606B6)
@@ -2806,7 +2806,7 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pcd_ex.h)(0x6925CBF4)
 I (../bsp/boards/bsp_usart.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x57F606B8)
 I (../application/detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\math.h)(0x57F606B6)
 I (../SAS_Code/debug_config.h)(0x6935265E)
@@ -2873,7 +2873,7 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x6925CBF4)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6925CBF4)
 I (../bsp/boards/bsp_buzzer.h)(0x6925CBF4)
 I (..\application\detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x57F606B8)
 I (D:\keil5\ARM\ARMCC\include\math.h)(0x57F606B6)
@@ -2944,7 +2944,7 @@ I (../bsp/boards/bsp_servo_pwm.h)(0x6925CBF4)
 I (../SAS_Code/IO/remote_control.h)(0x69326D2D)
 I (../bsp/boards/bsp_rc.h)(0x6925CBF4)
 I (..\SAS_Code\robot_total_mode_task.h)(0x69326D2D)
-I (..\SAS_Code\robot_config.h)(0x6947E33F)
+I (..\SAS_Code\robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x57F606B8)
 I (D:\keil5\ARM\ARMCC\include\math.h)(0x57F606B6)
@@ -2981,7 +2981,7 @@ I (../SAS_Code/IO/SerialEncoderCP.h)(0x69326D2D)
 I (D:\keil5\ARM\ARMCC\include\string.h)(0x57F606B8)
 I (../SAS_Code/debug_config.h)(0x6935265E)
 I (../application/detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (../Drivers/CMSIS/Include/core_cm4.h)(0x6925CBF4)
 I (../Drivers/CMSIS/Include/cmsis_version.h)(0x6925CBF4)
@@ -3143,13 +3143,13 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pcd.h)(0x6925CBF4)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_ll_usb.h)(0x6925CBF4)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pcd_ex.h)(0x6925CBF4)
 I (../application/protocol/protocol.h)(0x6925CBF4)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\math.h)(0x57F606B6)
 I (../SAS_Code/IO/remote_control.h)(0x69326D2D)
 I (../bsp/boards/bsp_rc.h)(0x6925CBF4)
 I (../SAS_Code/robot_total_mode_task.h)(0x69326D2D)
-I (../SAS_Code/shoot_task.h)(0x6947DC5A)
+I (../SAS_Code/shoot_task.h)(0x69625243)
 F (..\SAS_Code\UI\ui_interface.c)(0x6925CBF4)(--c99 -c --cpu Cortex-M4.fp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../application -I ../bsp/boards -I ../components/devices -I ../components/algorithm -I ../components/algorithm/Include -I ../components/support -I ../application/protocol -I ../components/controller -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../configure -I ../SAS_Code -I ../SAS_Code/IO -I ../SAS_Code/UI-I.\RTE\_standard_robot-ID:\keil5\ARM\PACK\ARM\CMSIS\5.0.1\CMSIS\Include-ID:\keil5\ARM\PACK\Keil\STM32F4xx_DFP\2.12.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="523" -D_RTE_ -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o standard_tpye_c\ui_interface.o --omf_browse standard_tpye_c\ui_interface.crf --depend standard_tpye_c\ui_interface.d)
 I (..\SAS_Code\UI\ui_interface.h)(0x6925C9C6)
 I (../application/struct_typedef.h)(0x693C2343)
@@ -3188,7 +3188,7 @@ I (../components/devices/oledfont.h)(0x6925CBF4)
 I (../SAS_Code/IO/SerialEncoderCP.h)(0x69326D2D)
 I (../SAS_Code/debug_config.h)(0x6935265E)
 I (../application/detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../SAS_Code/IO/remote_control.h)(0x69326D2D)
 I (../bsp/boards/bsp_rc.h)(0x6925CBF4)
 I (../Inc/main.h)(0x6925CBF4)
@@ -3236,10 +3236,10 @@ I (../SAS_Code/IO/referee.h)(0x69355EB5)
 I (../application/protocol/protocol.h)(0x6925CBF4)
 I (../components/controller/pid.h)(0x69326D2D)
 I (..\SAS_Code\robot_total_mode_task.h)(0x69326D2D)
-I (..\SAS_Code\shoot_task.h)(0x6947DC5A)
+I (..\SAS_Code\shoot_task.h)(0x69625243)
 I (../components/algorithm/user_lib.h)(0x69326D2D)
 F (..\SAS_Code\gimbal_task.cpp)(0x6947F5DF)(--cpp -c --cpu Cortex-M4.fp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../application -I ../bsp/boards -I ../components/devices -I ../components/algorithm -I ../components/algorithm/Include -I ../components/support -I ../application/protocol -I ../components/controller -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../configure -I ../SAS_Code -I ../SAS_Code/IO -I ../SAS_Code/UI-I.\RTE\_standard_robot-ID:\keil5\ARM\PACK\ARM\CMSIS\5.0.1\CMSIS\Include-ID:\keil5\ARM\PACK\Keil\STM32F4xx_DFP\2.12.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="523" -D_RTE_ -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o standard_tpye_c\gimbal_task.o --omf_browse standard_tpye_c\gimbal_task.crf --depend standard_tpye_c\gimbal_task.d)
-I (..\SAS_Code\gimbal_task.h)(0x6947E393)
+I (..\SAS_Code\gimbal_task.h)(0x6947F8E9)
 I (../components/algorithm/Include/arm_math.h)(0x6925CBF4)
 I (../Drivers/CMSIS/Include/core_cm4.h)(0x6925CBF4)
 I (D:\keil5\ARM\ARMCC\include\stdint.h)(0x57F606B8)
@@ -3272,7 +3272,7 @@ I (../components/devices/oledfont.h)(0x6925CBF4)
 I (../SAS_Code/IO/SerialEncoderCP.h)(0x69326D2D)
 I (../SAS_Code/debug_config.h)(0x6935265E)
 I (../application/detect_task.h)(0x69326D2D)
-I (../SAS_Code/robot_config.h)(0x6947E33F)
+I (../SAS_Code/robot_config.h)(0x69625350)
 I (../SAS_Code/IO/remote_control.h)(0x69326D2D)
 I (../bsp/boards/bsp_rc.h)(0x6925CBF4)
 I (../Inc/main.h)(0x6925CBF4)
@@ -3324,7 +3324,7 @@ I (../SAS_Code/IO/NUC_communicate.h)(0x69326D2D)
 I (../bsp/boards/bsp_led.h)(0x693D72B9)
 I (../bsp/boards/bsp_laser.h)(0x69326D2D)
 I (D:\keil5\ARM\ARMCC\include\stdio.h)(0x57F606B8)
-I (..\SAS_Code\shoot_task.h)(0x6947DC5A)
+I (..\SAS_Code\shoot_task.h)(0x69625243)
 F (..\components\devices\OLED.c)(0x6925CBF4)(--c99 -c --cpu Cortex-M4.fp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../application -I ../bsp/boards -I ../components/devices -I ../components/algorithm -I ../components/algorithm/Include -I ../components/support -I ../application/protocol -I ../components/controller -I ../Middlewares/ST/STM32_USB_Device_Library/Core/Inc -I ../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc -I ../configure -I ../SAS_Code -I ../SAS_Code/IO -I ../SAS_Code/UI-I.\RTE\_standard_robot-ID:\keil5\ARM\PACK\ARM\CMSIS\5.0.1\CMSIS\Include-ID:\keil5\ARM\PACK\Keil\STM32F4xx_DFP\2.12.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="523" -D_RTE_ -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o standard_tpye_c\oled.o --omf_browse standard_tpye_c\oled.crf --depend standard_tpye_c\oled.d)
 I (..\components\devices\OLED.h)(0x693D7458)
 I (..\components\devices\oledfont.h)(0x6925CBF4)

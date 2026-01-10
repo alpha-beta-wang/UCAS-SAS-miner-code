@@ -19,9 +19,9 @@
 #ifndef MINER
 // 注意：当遥控器右拨杆指向中央的时候，才允许鼠标操控
 
-const static fp32 motor_speed_pid[3] = {M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, M3508_MOTOR_SPEED_PID_KD};
+const static fp32 motor_speed_pid[3] = {FRIC_MOTOR_SPEED_PID_KP, FRIC_MOTOR_SPEED_PID_KI, FRIC_MOTOR_SPEED_PID_KD};
 const static fp32 trigger_motor_speed_pid[3] = {
-    M2006_MOTOR_SPEED_PID_KP, M2006_MOTOR_SPEED_PID_KI, M2006_MOTOR_SPEED_PID_KD};
+    TRIGGER_MOTOR_SPEED_PID_KP, TRIGGER_MOTOR_SPEED_PID_KI, TRIGGER_MOTOR_SPEED_PID_KD};
 #    ifdef SENTRY
 const static fp32 switch_motor_speed_pid[3] = {
     M2006_SWITCH_MOTOR_SPEED_PID_KP, M2006_SWITCH_MOTOR_SPEED_PID_KI, M2006_SWITCH_MOTOR_SPEED_PID_KD};
@@ -630,21 +630,15 @@ static void set_speed_by_mode(void)
     }
 
     if (triggerOn) {
+        // 若正在解决stuck(reverse)，则以逆向v/4的速度转动
 #    ifdef INFANTRY
-        wantedVTriggerMotor = reverse
-                                  ? (3 * (SHOOT_TRIGGER_SPEED_LIMIT) / 4)
-                                  : (-SHOOT_TRIGGER_SPEED_LIMIT);  // 若正在解决stuck(reverse)，则以逆向v/4的速度转动
+        wantedVTriggerMotor = reverse ? (3 * (SHOOT_TRIGGER_SPEED_LIMIT) / 4) : (-SHOOT_TRIGGER_SPEED_LIMIT);
 #    endif
 #    ifdef HERO
-        // wantedVTriggerMotor = reverse ? (-3*(SHOOT_TRIGGER_SPEED_LIMIT)/4) : (SHOOT_TRIGGER_SPEED_LIMIT); //
-        // 若正在解决stuck(reverse)，则以逆向v/4的速度转动
-        wantedVTriggerMotor = reverse ? (0)
-                                      : (SHOOT_TRIGGER_SPEED_LIMIT);  // 若正在解决stuck(reverse)，则以逆向v/4的速度转动
-
+        wantedVTriggerMotor = reverse ? (3 * (SHOOT_TRIGGER_SPEED_LIMIT) / 4) : (-SHOOT_TRIGGER_SPEED_LIMIT);
 #    endif
 #    ifdef SENTRY
-        wantedVTriggerMotor = reverse ? (-3 * (SHOOT_TRIGGER_SPEED_LIMIT) / 4)
-                                      : (SHOOT_TRIGGER_SPEED_LIMIT);  // 若正在解决stuck(reverse)，则以逆向v/4的速度转动
+        wantedVTriggerMotor = reverse ? (-3 * (SHOOT_TRIGGER_SPEED_LIMIT) / 4) : (SHOOT_TRIGGER_SPEED_LIMIT);
 #    endif
     } else {
         wantedVTriggerMotor = 0;

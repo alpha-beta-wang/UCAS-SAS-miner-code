@@ -5,8 +5,8 @@
 
 /******************机器人设置*********************/
 // #define INFANTRY
-// #define HERO
-#define SENTRY
+#define HERO
+// #define SENTRY
 // #define MINER
 
 #ifdef SENTRY
@@ -227,7 +227,7 @@
 #define GIMBAL_RC_DEADLINE 1  // 低于这个值的摇杆读数一律为0
 
 #ifdef HERO
-#    define SHOOT_SPEED_LIMIT 1000.0f  // 12000.0
+#    define SHOOT_SPEED_LIMIT 12000.0f  // 12000.0
 #    define FRIC_R 0.03f
 #endif
 #ifdef INFANTRY
@@ -251,7 +251,7 @@
 #ifdef HERO
 #    define SHOOT_MULTI_FREQUENCY 1                              // 射击频率：个/s
 #    define SHOOT_MULTI_TIME_GAP (1000 / SHOOT_MULTI_FREQUENCY)  // 连发射击时间间隔
-#    define SHOOT_TRIGGER_SPEED_LIMIT 1000.0f                    // 拨弹轮开启时速度 调前32000.0f
+#    define SHOOT_TRIGGER_SPEED_LIMIT 32000.0f                    // 拨弹轮开启时速度 调前32000.0f
 #    define KEEP_SHOOT_TIME 5                                    // 点射用
 #    define PRESS_LONG_TIME 1000                                 // 长时间保持
 
