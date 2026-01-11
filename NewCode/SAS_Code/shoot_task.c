@@ -106,11 +106,20 @@ static void init_shoot_PIDs(void)
                  motor_speed_pid,
                  M3508_MOTOR_SPEED_PID_MAX_OUT,
                  M3508_MOTOR_SPEED_PID_MAX_IOUT);
-    PID_init(&triggerMotorPID,
+#ifdef HERO
+PID_init(&triggerMotorPID,
              PID_POSITION,
              trigger_motor_speed_pid,
-             M2006_MOTOR_SPEED_PID_MAX_OUT,
-             M2006_MOTOR_SPEED_PID_MAX_IOUT);
+             M3508_MOTOR_SPEED_PID_MAX_OUT,
+             M3508_MOTOR_SPEED_PID_MAX_IOUT);
+#elif
+PID_init(&triggerMotorPID,
+             PID_POSITION,
+             trigger_motor_speed_pid,
+             M3508_MOTOR_SPEED_PID_MAX_OUT,
+             M3508_MOTOR_SPEED_PID_MAX_IOUT);
+#endif
+    
 #    ifdef SENTRY
     PID_init(&switchMotorPID,
              PID_POSITION,

@@ -20,7 +20,7 @@ extern "C" {
 #    define FRIC_FILTER 1.0f
 #endif
 #ifdef HERO
-#    define TRIGGER_MOTOR_SPEED_PID_KP 12.0f
+#    define TRIGGER_MOTOR_SPEED_PID_KP 600.0f
 #    define TRIGGER_MOTOR_SPEED_PID_KI 1.5f
 #    define TRIGGER_MOTOR_SPEED_PID_KD 0.5f
 #    define FRIC_MOTOR_SPEED_PID_KP 5.0f

@@ -5,11 +5,11 @@
 <h2>Tool Versions:</h2>
 IDE-Version: ¦ÌVision V5.23.0.0
 Copyright (C) 2017 ARM Ltd and ARM Germany GmbH. All rights reserved.
-License Information: ZY Zhu, aminos, LIC=X1E4T-RAL7V-24XSS-LRPJU-RV7YN-5K1AF
+License Information: DOG 17568, 1, LIC=7YKYW-QW1DN-HRTXN-YV9BQ-B4KUS-25SY5
  
 Tool Versions:
 Toolchain:       MDK-ARM Professional  Version: 5.23
-Toolchain Path:  D:\keil5\ARM\ARMCC\Bin
+Toolchain Path:  D:\ARM\ARMCC\Bin
 C Compiler:      Armcc.exe V5.06 update 4 (build 422)
 Assembler:       Armasm.exe V5.06 update 4 (build 422)
 Linker/Locator:  ArmLink.exe V5.06 update 4 (build 422)
@@ -21,20 +21,103 @@ Target DLL:      CMSIS_AGDI.dll V1.27.5.0
 Dialog DLL:      TCM.DLL V1.27.0.0
  
 <h2>Project:</h2>
-D:\UCAS-RM\project\RMcode\electric-control-group-2026-code\NewCode\MDK-ARM\standard_robot.uvprojx
-Project File Date:  12/21/2025
+D:\RM\SAScode\electric-control-group-2026-code\NewCode\MDK-ARM\standard_robot.uvprojx
+Project File Date:  01/12/2026
 
 <h2>Output:</h2>
-*** Using Compiler 'V5.06 update 4 (build 422)', folder: 'D:\keil5\ARM\ARMCC\Bin'
+*** Using Compiler 'V5.06 update 4 (build 422)', folder: 'D:\ARM\ARMCC\Bin'
 Build target 'standard_robot'
+assembling startup_stm32f407xx.s...
+compiling spi.c...
+compiling gpio.c...
+compiling rng.c...
+compiling adc.c...
+compiling i2c.c...
+compiling rtc.c...
+compiling tim.c...
+compiling crc.c...
+compiling usart.c...
+compiling dma.c...
+compiling can.c...
+compiling freertos.c...
+../SAS_Code/UI/graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
+  #endif
+../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
+  #endif  // REFEREE_H
+../SAS_Code/IO/serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
+  #define PI 3.14159265358979323846
+../SAS_Code/IO/serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT8_MAX 0x7F
+../SAS_Code/IO/serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT16_MAX 0x7FFF
+../SAS_Code/IO/serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
+  #endif  // SERIAL_ARM_H
+../SAS_Code/IO/CAN_receive.h(368): warning:  #108-D: signed bit field of length 1
+      int16_t shoot : 1;
+../SAS_Code/IO/CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
+      int16_t found : 1;
+../SAS_Code/IO/NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
+  #endif  // SAS_NUC_COMMUNICATE_H
+../SAS_Code/chassis_task.h(84): warning:  #47-D: incompatible redefinition of macro "M3508_MOTOR_SPEED_PID_MAX_OUT"  (declared at line 45 of "../SAS_Code/shoot_task.h")
+  #    define M3508_MOTOR_SPEED_PID_MAX_OUT 15000.0f
+../Src/freertos.c: 10 warnings, 0 errors
+compiling main.c...
+../SAS_Code/IO/serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
+  #define PI 3.14159265358979323846
+../SAS_Code/IO/serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT8_MAX 0x7F
+../SAS_Code/IO/serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT16_MAX 0x7FFF
+../SAS_Code/IO/serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
+  #endif  // SERIAL_ARM_H
+../SAS_Code/IO/CAN_receive.h(368): warning:  #108-D: signed bit field of length 1
+      int16_t shoot : 1;
+../SAS_Code/IO/CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
+      int16_t found : 1;
+../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
+  #endif  // REFEREE_H
+../SAS_Code/IO/NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
+  #endif  // SAS_NUC_COMMUNICATE_H
+../SAS_Code/chassis_task.h(84): warning:  #47-D: incompatible redefinition of macro "M3508_MOTOR_SPEED_PID_MAX_OUT"  (declared at line 45 of "../SAS_Code/shoot_task.h")
+  #    define M3508_MOTOR_SPEED_PID_MAX_OUT 15000.0f
+../Src/main.c(151): warning:  #223-D: function "nuc_control_init" declared implicitly
+      nuc_control_init();
+../Src/main.c(152): warning:  #550-D: variable "rc_p"  was set but never used
+      const static RC_ctrl_t *rc_p;
+../Src/main.c: 11 warnings, 0 errors
+compiling bsp_adc.c...
+compiling stm32f4xx_hal_msp.c...
+compiling bsp_delay.c...
+compiling usbd_desc.c...
+compiling system_stm32f4xx.c...
+compiling bsp_crc32.c...
+compiling bsp_flash.c...
+compiling stm32f4xx_it.c...
+../Src/stm32f4xx_it.c(174): warning:  #223-D: function "xPortSysTickHandler" declared implicitly
+    xPortSysTickHandler();
+../Src/stm32f4xx_it.c: 1 warning, 0 errors
+compiling bsp_can.c...
+compiling bsp_buzzer.c...
+compiling usbd_cdc_if.c...
+compiling usbd_conf.c...
+compiling usb_device.c...
 compiling detect_task.c...
-compiling remote_control.c...
+compiling bsp_fric.c...
+compiling bsp_servo_pwm.c...
+compiling bsp_laser.c...
+compiling bsp_led.c...
+compiling bsp_rc.c...
+compiling bsp_imu_pwm.c...
+compiling bsp_rng.c...
+compiling bsp_usart.c...
+compiling bsp_i2c.c...
+compiling bsp_spi.c...
 compiling calibrate_task.c...
 ../SAS_Code/IO/serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
   #define PI 3.14159265358979323846
-../SAS_Code/IO/serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
+../SAS_Code/IO/serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT8_MAX 0x7F
-../SAS_Code/IO/serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
+../SAS_Code/IO/serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT16_MAX 0x7FFF
 ../SAS_Code/IO/serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
   #endif  // SERIAL_ARM_H
@@ -43,115 +126,44 @@ compiling calibrate_task.c...
 ../SAS_Code/IO/can_receive.h(369): warning:  #108-D: signed bit field of length 1
       int16_t found : 1;
 ..\application\calibrate_task.c: 6 warnings, 0 errors
-compiling referee.c...
-..\SAS_Code\IO\referee.h(231): warning:  #1-D: last line of file ends without a newline
-  #endif  // REFEREE_H
-..\SAS_Code\IO\NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
-  #endif  // SAS_NUC_COMMUNICATE_H
-..\SAS_Code\IO\serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
-  #define PI 3.14159265358979323846
-..\SAS_Code\IO\serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT8_MAX 0x7F
-..\SAS_Code\IO\serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT16_MAX 0x7FFF
-..\SAS_Code\IO\serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
-  #endif  // SERIAL_ARM_H
-..\SAS_Code\IO\can_receive.h(368): warning:  #108-D: signed bit field of length 1
-      int16_t shoot : 1;
-..\SAS_Code\IO\can_receive.h(369): warning:  #108-D: signed bit field of length 1
-      int16_t found : 1;
-..\SAS_Code\IO\referee.c: 8 warnings, 0 errors
-compiling shoot_task.c...
-../SAS_Code/IO/serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
-  #define PI 3.14159265358979323846
-../SAS_Code/IO/serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT8_MAX 0x7F
-../SAS_Code/IO/serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT16_MAX 0x7FFF
-../SAS_Code/IO/serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
-  #endif  // SERIAL_ARM_H
-../SAS_Code/IO/CAN_receive.h(368): warning:  #108-D: signed bit field of length 1
-      int16_t shoot : 1;
-../SAS_Code/IO/CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
-      int16_t found : 1;
-../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
-  #endif  // REFEREE_H
-../SAS_Code/IO/NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
-  #endif  // SAS_NUC_COMMUNICATE_H
-../SAS_Code/UI/graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
-  #endif
-..\SAS_Code\shoot_task.c(189): warning:  #177-D: variable "gun_now_left"  was declared but never referenced
-      static uint8_t gun_now_left = 0, gun_now_right = 0;
-..\SAS_Code\shoot_task.c(189): warning:  #177-D: variable "gun_now_right"  was declared but never referenced
-      static uint8_t gun_now_left = 0, gun_now_right = 0;
-..\SAS_Code\shoot_task.c(190): warning:  #177-D: variable "fricJustOn"  was declared but never referenced
-      static uint8_t fricJustOn = 0;
-..\SAS_Code\shoot_task.c(86): warning:  #177-D: variable "giveSwitchCurrent"  was declared but never referenced
-  static int16_t giveSwitchCurrent;
-..\SAS_Code\shoot_task.c(87): warning:  #177-D: variable "switchMotorPID"  was declared but never referenced
-  static pid_type_def shootMotorPIDs[2], triggerMotorPID, switchMotorPID;
-..\SAS_Code\shoot_task.c(88): warning:  #177-D: variable "wantedVSwitchMotor"  was declared but never referenced
-  static fp32 wantedVShootMotor[2], wantedVTriggerMotor, wantedVSwitchMotor;
-..\SAS_Code\shoot_task.c(89): warning:  #177-D: variable "presentVSwitchMotor"  was declared but never referenced
-  static fp32 presentVShootMotor[2], presentVTriggerMotor, presentVSwitchMotor;
-..\SAS_Code\shoot_task.c(439): warning:  #177-D: function "heat_detect"  was declared but never referenced
-  static void heat_detect(void)
-..\SAS_Code\shoot_task.c(518): warning:  #177-D: function "trigger_rounds_format"  was declared but never referenced
-  static fp32 trigger_rounds_format(fp32 in)
-..\SAS_Code\shoot_task.c(662): warning:  #550-D: variable "fricSpeedL"  was set but never used
-  static int16_t fricSpeedL;
-..\SAS_Code\shoot_task.c(663): warning:  #550-D: variable "fricSpeedR"  was set but never used
-  static int16_t fricSpeedR;
-..\SAS_Code\shoot_task.c: 20 warnings, 0 errors
-compiling oled_task.c...
-..\SAS_Code\IO\oled_task.c(176): warning:  #223-D: function "oled_nuc_decoded" declared implicitly
-                  oled_nuc_decoded();
-..\SAS_Code\IO\oled_task.c: 1 warning, 0 errors
-compiling test_task.c...
-compiling robot_total_mode_task.c...
-../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
-  #endif  // REFEREE_H
-../SAS_Code/IO/serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
-  #define PI 3.14159265358979323846
-../SAS_Code/IO/serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT8_MAX 0x7F
-../SAS_Code/IO/serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT16_MAX 0x7FFF
-../SAS_Code/IO/serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
-  #endif  // SERIAL_ARM_H
-../SAS_Code/IO/CAN_receive.h(368): warning:  #108-D: signed bit field of length 1
-      int16_t shoot : 1;
-../SAS_Code/IO/CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
-      int16_t found : 1;
-../SAS_Code/UI/graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
-  #endif
-../SAS_Code/IO/NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
-  #endif  // SAS_NUC_COMMUNICATE_H
-..\SAS_Code\robot_total_mode_task.c(108): warning:  #1-D: last line of file ends without a newline
-  #endif
-..\SAS_Code\robot_total_mode_task.c(25): warning:  #550-D: variable "data123"  was set but never used
-  static uint16_t data123;
-..\SAS_Code\robot_total_mode_task.c: 11 warnings, 0 errors
 compiling referee_usart_task.c...
 ../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
   #endif  // REFEREE_H
 ..\application\referee_usart_task.c: 1 warning, 0 errors
-compiling NUC_communicate.c...
-..\SAS_Code\IO\referee.h(231): warning:  #1-D: last line of file ends without a newline
+compiling INS_task.c...
+compiling led_flow_task.c...
+compiling remote_control.c...
+compiling voltage_task.c...
+compiling arm_task.c...
+../SAS_Code/IO/serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
+  #define PI 3.14159265358979323846
+../SAS_Code/IO/serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT8_MAX 0x7F
+../SAS_Code/IO/serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT16_MAX 0x7FFF
+../SAS_Code/IO/serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
+  #endif  // SERIAL_ARM_H
+../SAS_Code/IO/CAN_receive.h(368): warning:  #108-D: signed bit field of length 1
+      int16_t shoot : 1;
+../SAS_Code/IO/CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
+      int16_t found : 1;
+../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
   #endif  // REFEREE_H
-..\SAS_Code\IO\NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
+../SAS_Code/IO/NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
   #endif  // SAS_NUC_COMMUNICATE_H
-..\SAS_Code\IO\NUC_communicate.c(90): warning:  #550-D: variable "this_time_rx_len"  was set but never used
-         static uint16_t this_time_rx_len = 0;
-..\SAS_Code\IO\NUC_communicate.c(313): warning:  #1-D: last line of file ends without a newline
-  }
-..\SAS_Code\IO\NUC_communicate.c: 4 warnings, 0 errors
+..\SAS_Code\arm_task.c(810): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\SAS_Code\arm_task.c: 9 warnings, 0 errors
+compiling oled_task.c...
+..\SAS_Code\IO\oled_task.c(176): warning:  #223-D: function "oled_nuc_decoded" declared implicitly
+                  oled_nuc_decoded();
+..\SAS_Code\IO\oled_task.c: 1 warning, 0 errors
 compiling CAN_receive.c...
 ..\SAS_Code\IO\serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
   #define PI 3.14159265358979323846
-..\SAS_Code\IO\serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT8_MAX 0x7F
-..\SAS_Code\IO\serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
+..\SAS_Code\IO\serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
   #define INT16_MAX 0x7FFF
 ..\SAS_Code\IO\serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
   #endif  // SERIAL_ARM_H
@@ -192,7 +204,10 @@ LIP_AND_MAP_TO_RANGE(input.joint36, PI, INT16_MAX);
 LIP_AND_MAP_TO_RANGE(input.joint0_or_reserved, PI, INT8_MAX);
 ..\SAS_Code\IO\CAN_receive.c(1026): warning:  #1035-D: single-precision operand implicitly converted to double-precision
       data.joint0_or_reserved = (int8_t)
-LIP_AND_MAP_TO_RANGE(input.joint0_or_reservput.joint14, PI, INT16_MAX);
+LIP_AND_MAP_TO_RANGE(input.joint0_or_reserved, PI, INT8_MAX);
+..\SAS_Code\IO\CAN_receive.c(1027): warning:  #1035-D: single-precision operand implicitly converted to double-precision
+      data.joint14 = (int16_t)
+LIP_AND_MAP_TO_RANGE(input.joint14, PI, INT16_MAX);
 ..\SAS_Code\IO\CAN_receive.c(1027): warning:  #1035-D: single-precision operand implicitly converted to double-precision
       data.joint14 = (int16_t)
 LIP_AND_MAP_TO_RANGE(input.joint14, PI, INT16_MAX);
@@ -256,58 +271,148 @@ I / INT16_MAX;
 ..\SAS_Code\IO\CAN_receive.c(922): warning:  #177-D: variable "sendToNuc"  was declared but never referenced
     static uint8_t sendToNuc[8];
 ..\SAS_Code\IO\CAN_receive.c: 41 warnings, 0 errors
-compiling INS_task.c...
-compiling freertos.c...
+compiling shoot_task.c...
+../SAS_Code/IO/serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
+  #define PI 3.14159265358979323846
+../SAS_Code/IO/serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT8_MAX 0x7F
+../SAS_Code/IO/serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT16_MAX 0x7FFF
+../SAS_Code/IO/serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
+  #endif  // SERIAL_ARM_H
+../SAS_Code/IO/CAN_receive.h(368): warning:  #108-D: signed bit field of length 1
+      int16_t shoot : 1;
+../SAS_Code/IO/CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
+      int16_t found : 1;
+../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
+  #endif  // REFEREE_H
+../SAS_Code/IO/NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
+  #endif  // SAS_NUC_COMMUNICATE_H
 ../SAS_Code/UI/graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
   #endif
-../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
-  #endif  // REFEREE_H
-../SAS_Code/IO/serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
-  #define PI 3.14159265358979323846
-../SAS_Code/IO/serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT8_MAX 0x7F
-../SAS_Code/IO/serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT16_MAX 0x7FFF
-../SAS_Code/IO/serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
-  #endif  // SERIAL_ARM_H
-../SAS_Code/IO/CAN_receive.h(368): warning:  #108-D: signed bit field of length 1
-      int16_t shoot : 1;
-../SAS_Code/IO/CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
-      int16_t found : 1;
-../SAS_Code/IO/NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
-  #endif  // SAS_NUC_COMMUNICATE_H
-../SAS_Code/chassis_task.h(84): warning:  #47-D: incompatible redefinition of macro "M3508_MOTOR_SPEED_PID_MAX_OUT"  (declared at line 45 of "../SAS_Code/shoot_task.h")
-  #    define M3508_MOTOR_SPEED_PID_MAX_OUT 15000.0f
-../Src/freertos.c: 10 warnings, 0 errors
-compiling main.c...
-../SAS_Code/IO/serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
-  #define PI 3.14159265358979323846
-../SAS_Code/IO/serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT8_MAX 0x7F
-../SAS_Code/IO/serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT16_MAX 0x7FFF
-../SAS_Code/IO/serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
-  #endif  // SERIAL_ARM_H
-../SAS_Code/IO/CAN_receive.h(368): warning:  #108-D: signed bit field of length 1
-      int16_t shoot : 1;
-../SAS_Code/IO/CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
-      int16_t found : 1;
-../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
-  #endif  // REFEREE_H
-../SAS_Code/IO/NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
-  #endif  // SAS_NUC_COMMUNICATE_H
-../SAS_Code/chassis_task.h(84): warning:  #47-D: incompatible redefinition of macro "M3508_MOTOR_SPEED_PID_MAX_OUT"  (declared at line 45 of "../SAS_Code/shoot_task.h")
-  #    define M3508_MOTOR_SPEED_PID_MAX_OUT 15000.0f
-../Src/main.c(151): warning:  #223-D: function "nuc_control_init" declared implicitly
-      nuc_control_init();
-../Src/main.c(152): warning:  #550-D: variable "rc_p"  was set but never used
-      const static RC_ctrl_t *rc_p;
-../Src/main.c: 11 warnings, 0 errors
-compiling buzzer_task.c...
+..\SAS_Code\shoot_task.c(115): warning:  #29-D: expected an expression
+  #elif
+..\SAS_Code\shoot_task.c(198): warning:  #177-D: variable "gun_now_left"  was declared but never referenced
+      static uint8_t gun_now_left = 0, gun_now_right = 0;
+..\SAS_Code\shoot_task.c(198): warning:  #177-D: variable "gun_now_right"  was declared but never referenced
+      static uint8_t gun_now_left = 0, gun_now_right = 0;
+..\SAS_Code\shoot_task.c(199): warning:  #177-D: variable "fricJustOn"  was declared but never referenced
+      static uint8_t fricJustOn = 0;
+..\SAS_Code\shoot_task.c(86): warning:  #177-D: variable "giveSwitchCurrent"  was declared but never referenced
+  static int16_t giveSwitchCurrent;
+..\SAS_Code\shoot_task.c(87): warning:  #177-D: variable "switchMotorPID"  was declared but never referenced
+  static pid_type_def shootMotorPIDs[2], triggerMotorPID, switchMotorPID;
+..\SAS_Code\shoot_task.c(88): warning:  #177-D: variable "wantedVSwitchMotor"  was declared but never referenced
+  static fp32 wantedVShootMotor[2], wantedVTriggerMotor, wantedVSwitchMotor;
+..\SAS_Code\shoot_task.c(89): warning:  #177-D: variable "presentVSwitchMotor"  was declared but never referenced
+  static fp32 presentVShootMotor[2], presentVTriggerMotor, presentVSwitchMotor;
+..\SAS_Code\shoot_task.c(448): warning:  #177-D: function "heat_detect"  was declared but never referenced
+  static void heat_detect(void)
+..\SAS_Code\shoot_task.c(527): warning:  #177-D: function "trigger_rounds_format"  was declared but never referenced
+  static fp32 trigger_rounds_format(fp32 in)
+..\SAS_Code\shoot_task.c(671): warning:  #550-D: variable "fricSpeedL"  was set but never used
+  static int16_t fricSpeedL;
+..\SAS_Code\shoot_task.c(672): warning:  #550-D: variable "fricSpeedR"  was set but never used
+  static int16_t fricSpeedR;
+..\SAS_Code\shoot_task.c: 21 warnings, 0 errors
 compiling servo_task.c...
 ../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
   #endif  // REFEREE_H
 ..\SAS_Code\servo_task.c: 1 warning, 0 errors
+compiling buzzer_task.c...
+compiling robot_total_mode_task.c...
+../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
+  #endif  // REFEREE_H
+../SAS_Code/IO/serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
+  #define PI 3.14159265358979323846
+../SAS_Code/IO/serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT8_MAX 0x7F
+../SAS_Code/IO/serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT16_MAX 0x7FFF
+../SAS_Code/IO/serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
+  #endif  // SERIAL_ARM_H
+../SAS_Code/IO/CAN_receive.h(368): warning:  #108-D: signed bit field of length 1
+      int16_t shoot : 1;
+../SAS_Code/IO/CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
+      int16_t found : 1;
+../SAS_Code/UI/graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
+  #endif
+../SAS_Code/IO/NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
+  #endif  // SAS_NUC_COMMUNICATE_H
+..\SAS_Code\robot_total_mode_task.c(108): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\SAS_Code\robot_total_mode_task.c(25): warning:  #550-D: variable "data123"  was set but never used
+  static uint16_t data123;
+..\SAS_Code\robot_total_mode_task.c: 11 warnings, 0 errors
+compiling NUC_communicate.c...
+..\SAS_Code\IO\referee.h(231): warning:  #1-D: last line of file ends without a newline
+  #endif  // REFEREE_H
+..\SAS_Code\IO\NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
+  #endif  // SAS_NUC_COMMUNICATE_H
+..\SAS_Code\IO\NUC_communicate.c(90): warning:  #550-D: variable "this_time_rx_len"  was set but never used
+         static uint16_t this_time_rx_len = 0;
+..\SAS_Code\IO\NUC_communicate.c(313): warning:  #1-D: last line of file ends without a newline
+  }
+..\SAS_Code\IO\NUC_communicate.c: 4 warnings, 0 errors
+compiling referee.c...
+..\SAS_Code\IO\referee.h(231): warning:  #1-D: last line of file ends without a newline
+  #endif  // REFEREE_H
+..\SAS_Code\IO\NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
+  #endif  // SAS_NUC_COMMUNICATE_H
+..\SAS_Code\IO\serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
+  #define PI 3.14159265358979323846
+..\SAS_Code\IO\serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT8_MAX 0x7F
+..\SAS_Code\IO\serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\ARM\ARMCC\Bin\..\include\stdint.h")
+  #define INT16_MAX 0x7FFF
+..\SAS_Code\IO\serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
+  #endif  // SERIAL_ARM_H
+..\SAS_Code\IO\can_receive.h(368): warning:  #108-D: signed bit field of length 1
+      int16_t shoot : 1;
+..\SAS_Code\IO\can_receive.h(369): warning:  #108-D: signed bit field of length 1
+      int16_t found : 1;
+..\SAS_Code\IO\referee.c: 8 warnings, 0 errors
+compiling test_task.c...
+compiling ui_interface.c...
+..\SAS_Code\UI\ui_interface.c(133): warning:  #1-D: last line of file ends without a newline
+  }
+..\SAS_Code\UI\ui_interface.c: 1 warning, 0 errors
+compiling ist8310driver.c...
+compiling user_lib.c...
+compiling CRC8_CRC16.c...
+compiling graphic_lib.c...
+..\SAS_Code\UI\graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
+  #endif
+../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
+  #endif  // REFEREE_H
+..\SAS_Code\UI\graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\SAS_Code\UI\graphic_lib.c(58): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(69): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(79): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(91): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(103): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(115): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(129): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(142): warning:  #223-D: function "osDelay" declared implicitly
+      osDelay(setDelayTime);
+..\SAS_Code\UI\graphic_lib.c(165): warning:  #940-D: missing return statement at end of non-void function "graphic_data_set_blank" 
+  }
+..\SAS_Code\UI\graphic_lib.c: 12 warnings, 0 errors
+compiling OLED.c...
+compiling mem_mang4.c...
+compiling BMI088driver.c...
+compiling fifo.c...
+compiling AHRS_middleware.c...
+compiling pid.c...
+compiling BMI088Middleware.c...
 compiling graphic_task.c...
 ..\SAS_Code\UI\graphic_lib.h(130): warning:  #1-D: last line of file ends without a newline
   #endif
@@ -320,26 +425,7 @@ compiling graphic_task.c...
 ..\SAS_Code\UI\graphic_task.c(310): warning:  #223-D: function "vTaskDelay" declared implicitly
   	vTaskDelay(200);
 ..\SAS_Code\UI\graphic_task.c: 5 warnings, 0 errors
-compiling arm_task.c...
-../SAS_Code/IO/serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
-  #define PI 3.14159265358979323846
-../SAS_Code/IO/serial_arm.h(75): warning:  #47-D: incompatible redefinition of macro "INT8_MAX"  (declared at line 121 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT8_MAX 0x7F
-../SAS_Code/IO/serial_arm.h(76): warning:  #47-D: incompatible redefinition of macro "INT16_MAX"  (declared at line 122 of "D:\keil5\ARM\ARMCC\Bin\..\include\stdint.h")
-  #define INT16_MAX 0x7FFF
-../SAS_Code/IO/serial_arm.h(95): warning:  #1-D: last line of file ends without a newline
-  #endif  // SERIAL_ARM_H
-../SAS_Code/IO/CAN_receive.h(368): warning:  #108-D: signed bit field of length 1
-      int16_t shoot : 1;
-../SAS_Code/IO/CAN_receive.h(369): warning:  #108-D: signed bit field of length 1
-      int16_t found : 1;
-../SAS_Code/IO/referee.h(231): warning:  #1-D: last line of file ends without a newline
-  #endif  // REFEREE_H
-../SAS_Code/IO/NUC_communicate.h(82): warning:  #1-D: last line of file ends without a newline
-  #endif  // SAS_NUC_COMMUNICATE_H
-..\SAS_Code\arm_task.c(810): warning:  #1-D: last line of file ends without a newline
-  #endif
-..\SAS_Code\arm_task.c: 9 warnings, 0 errors
+compiling ist8310driver_middleware.c...
 compiling chassis_task.cpp...
 ../SAS_Code/IO/serial_arm.h(74): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
   #define PI 3.14159265358979323846
@@ -410,10 +496,53 @@ I) rawAngle -= (2 * PI);
 ..\SAS_Code\gimbal_task.cpp(239): warning:  #550-D: variable "Manual_selfTargetOffsetYaw"  was set but never used
       static fp32 Manual_selfTargetOffsetPitch = 0, Manual_selfTargetOffsetYaw = 0;
 ..\SAS_Code\gimbal_task.cpp: 9 warnings, 0 errors
+compiling stm32f4xx_hal_pcd.c...
+compiling stm32f4xx_hal_pcd_ex.c...
+compiling stm32f4xx_hal_flash_ramfunc.c...
+compiling stm32f4xx_hal_pwr_ex.c...
+compiling stm32f4xx_hal_flash.c...
+compiling stm32f4xx_hal_gpio.c...
+compiling stm32f4xx_hal_dma.c...
+compiling stm32f4xx_hal_rcc_ex.c...
+compiling stm32f4xx_hal_dma_ex.c...
+compiling stm32f4xx_hal_pwr.c...
+compiling stm32f4xx_hal_rcc.c...
+compiling stm32f4xx_ll_usb.c...
+compiling stm32f4xx_hal_flash_ex.c...
+compiling stm32f4xx_hal_cortex.c...
+compiling stm32f4xx_hal.c...
+compiling stm32f4xx_hal_rtc_ex.c...
+compiling stm32f4xx_hal_exti.c...
+compiling stm32f4xx_hal_i2c_ex.c...
+compiling stm32f4xx_hal_crc.c...
+compiling stm32f4xx_hal_rtc.c...
+compiling stm32f4xx_hal_adc_ex.c...
+compiling stm32f4xx_hal_can.c...
+compiling stm32f4xx_hal_rng.c...
+compiling croutine.c...
+compiling stm32f4xx_hal_spi.c...
+compiling stm32f4xx_hal_adc.c...
+compiling queue.c...
+compiling stream_buffer.c...
+compiling timers.c...
+compiling list.c...
+compiling heap_4.c...
+compiling event_groups.c...
+compiling stm32f4xx_hal_i2c.c...
+compiling tasks.c...
+compiling port.c...
+compiling cmsis_os.c...
+compiling usbd_ioreq.c...
+compiling stm32f4xx_hal_tim.c...
+compiling usbd_core.c...
+compiling stm32f4xx_hal_tim_ex.c...
+compiling stm32f4xx_hal_uart.c...
+compiling usbd_cdc.c...
+compiling usbd_ctlreq.c...
 linking...
-Program Size: Code=97396 RO-data=22332 RW-data=1072 ZI-data=77264  
+Program Size: Code=97392 RO-data=22332 RW-data=1072 ZI-data=77264  
 FromELF: creating hex file...
-"standard_tpye_c\standard_tpye_c.axf" - 0 Error(s), 153 Warning(s).
+"standard_tpye_c\standard_tpye_c.axf" - 0 Error(s), 169 Warning(s).
 
 <h2>Software Packages used:</h2>
 
@@ -425,13 +554,13 @@ Package Vendor: ARM
 
 <h2>Collection of Component include folders:</h2>
   .\RTE\_standard_robot
-  D:\keil5\ARM\PACK\ARM\CMSIS\5.0.1\CMSIS\Include
-  D:\keil5\ARM\PACK\Keil\STM32F4xx_DFP\2.12.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include
+  D:\ARM\PACK\ARM\CMSIS\5.0.1\CMSIS\Include
+  D:\ARM\PACK\Keil\STM32F4xx_DFP\2.12.0\Drivers\CMSIS\Device\ST\STM32F4xx\Include
 
 <h2>Collection of Component Files used:</h2>
 
    * Component: ARM::CMSIS:CORE:5.0.1
-Build Time Elapsed:  00:00:12
+Build Time Elapsed:  00:00:27
 </pre>
 </body>
 </html>
