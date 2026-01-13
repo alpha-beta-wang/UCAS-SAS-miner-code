@@ -27,7 +27,7 @@ extern "C" {
 #    define YAW_MID_ECD 5918
 #endif
 #ifdef HERO
-#    define YAW_MID_ECD 8120
+#define YAW_MID_ECD 3400
 #endif
 #ifdef SENTRY
 #    define YAW_MID_ECD 118

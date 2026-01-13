@@ -154,7 +154,7 @@
 
 #ifdef HERO
 #    define CHASSIS_MAX_SPEED 3000.0f       // 单位为mm/s
-#    define CHASSIS_MAX_OMEGA 1.5f * PI     // 单位为rad/s
+#    define CHASSIS_MAX_OMEGA 0.85f * PI     // 单位为rad/s
 #    define CHASSIS_MAX_NUC_SPEED 3000.0f   // 单位为mm/s
 #    define CHASSIS_MAX_NUC_OMEGA 1.5 * PI  // 单位为rad/s
 #    define CHASSIS_WITH_SUPPER_CAP 2       // 使用超级电容时的增益倍数
