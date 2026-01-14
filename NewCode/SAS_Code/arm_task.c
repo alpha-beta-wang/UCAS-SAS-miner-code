@@ -210,10 +210,13 @@ void refresh_motor_angle(void)
 /// @brief 机械臂电机重新使能
 void motor_reenable(void)
 {
-    for (uint8_t i = 1; i <= 6; i++) {
-        if (armCtrl[i].state != 1 && armCtrl[i].T_Rotor < 80) // 电机失能且温度正常
-            CAN_cmd_arm_motor_enable(i);
-    }
+    static uint8_t count = 0;
+    count++;
+    if (count % 100 == 0) // 每100次调用使能一次电机
+        for (uint8_t i = 1; i <= 6; i++) {
+            if (armCtrl[i].T_Rotor < 80) // 电机温度正常
+                CAN_cmd_arm_motor_enable(i);
+        }
 }
 
 void cmd_to_nuc_DMangle(struct armMotorCtrl_t motor[]){
@@ -786,19 +789,7 @@ void arm_task(void const *pvParameters)
 #ifdef ARM_WITH_NUC
         if (armMode != STORE_TEM)
             calc_motor_angle(armCtrl, suctionPos.wantedPos);
-#endif  
-testangle1=suctionPos.nowPos.x;
-testangle2=suctionPos.nowPos.y;
-testangle3=suctionPos.nowPos.z;
-testangle4=suctionPos.nowPos.roll;
-testangle5=suctionPos.nowPos.pitch;
-testangle6=suctionPos.nowPos.yaw;
-Testangle1=armCtrl[1].angle;
-Testangle2=armCtrl[2].angle;
-Testangle3=armCtrl[3].angle;
-Testangle4=armCtrl[4].angle;
-Testangle5=armCtrl[5].angle;
-Testangle6=armCtrl[6].angle;
+#endif
         calc_give_volt();
         CAN_cmd_all(0);
         CAN_cmd_arm_lifting(hingeCtrl.zeroCurrentMark ? 0 : hingeCtrl.giveVolt);
