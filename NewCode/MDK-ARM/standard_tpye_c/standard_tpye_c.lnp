@@ -67,7 +67,6 @@
 "standard_tpye_c\ahrs_middleware.o"
 "..\components\algorithm\arm_cortexM4lf_math.lib"
 "standard_tpye_c\user_lib.o"
-"standard_tpye_c\kalman_filter.o"
 "standard_tpye_c\crc8_crc16.o"
 "standard_tpye_c\fifo.o"
 "standard_tpye_c\mem_mang4.o"

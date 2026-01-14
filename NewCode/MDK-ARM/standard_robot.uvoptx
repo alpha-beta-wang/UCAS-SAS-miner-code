@@ -134,19 +134,27 @@
           <Number>0</Number>
           <Key>DLGUARM</Key>
 <<<<<<< HEAD
+<<<<<<< HEAD
           <Name></Name>
 =======
           <Name>(105=-1,-1,-1,-1,0)</Name>
 >>>>>>> f0f69bf10090a87b5aa265410cc77c934a9fb8dd
+=======
+          <Name></Name>
+>>>>>>> ec8bc679d08742264e08564ddeef178d5bc69be3
         </SetRegEntry>
         <SetRegEntry>
           <Number>0</Number>
           <Key>CMSIS_AGDI</Key>
 <<<<<<< HEAD
+<<<<<<< HEAD
           <Name>-X"" -O206 -S8 -C0 -P00 -N00("ARM CoreSight SW-DP") -D00(2BA01477) -L00(0) -TO18 -TC10000000 -TP20 -TDS8007 -TDT0 -TDC1F -TIEFFFFFFFF -TIP8 -FO7 -FD20000000 -FC1000 -FN1 -FF0STM32F4xx_1024.FLM -FS08000000 -FL0100000 -FP0($$Device:STM32F407IGHx$CMSIS\Flash\STM32F4xx_1024.FLM)</Name>
 =======
           <Name>-X"" -O206 -S8 -C0 -P00 -N00("") -D00(00000000) -L00(0) -TO18 -TC10000000 -TP20 -TDS8007 -TDT0 -TDC1F -TIEFFFFFFFF -TIP8 -FO15 -FD20000000 -FC1000 -FN1 -FF0STM32F4xx_1024.FLM -FS08000000 -FL0100000 -FP0($$Device:STM32F407IGHx$CMSIS\Flash\STM32F4xx_1024.FLM)</Name>
 >>>>>>> f0f69bf10090a87b5aa265410cc77c934a9fb8dd
+=======
+          <Name>-X"" -O206 -S8 -C0 -P00 -N00("ARM CoreSight SW-DP") -D00(2BA01477) -L00(0) -TO18 -TC10000000 -TP20 -TDS8007 -TDT0 -TDC1F -TIEFFFFFFFF -TIP8 -FO15 -FD20000000 -FC1000 -FN1 -FF0STM32F4xx_1024.FLM -FS08000000 -FL0100000 -FP0($$Device:STM32F407IGHx$CMSIS\Flash\STM32F4xx_1024.FLM)</Name>
+>>>>>>> ec8bc679d08742264e08564ddeef178d5bc69be3
         </SetRegEntry>
         <SetRegEntry>
           <Number>0</Number>
@@ -165,20 +173,29 @@
           <count>0</count>
           <WinNumber>1</WinNumber>
 <<<<<<< HEAD
+<<<<<<< HEAD
           <ItemText>Testangle1</ItemText>
 =======
           <ItemText>insBuff_watch</ItemText>
 >>>>>>> f0f69bf10090a87b5aa265410cc77c934a9fb8dd
+=======
+          <ItemText>gimbalYawCtrl</ItemText>
+>>>>>>> ec8bc679d08742264e08564ddeef178d5bc69be3
         </Ww>
         <Ww>
           <count>1</count>
           <WinNumber>1</WinNumber>
 <<<<<<< HEAD
+<<<<<<< HEAD
           <ItemText>enableArm_NOT_HAL_OK[1]</ItemText>
+=======
+          <ItemText>watch</ItemText>
+>>>>>>> ec8bc679d08742264e08564ddeef178d5bc69be3
         </Ww>
         <Ww>
           <count>2</count>
           <WinNumber>1</WinNumber>
+<<<<<<< HEAD
           <ItemText>enableArm_NOT_HAL_OK[6]</ItemText>
         </Ww>
         <Ww>
@@ -213,6 +230,9 @@
 =======
           <ItemText>zeroCurrentMark_watch</ItemText>
 >>>>>>> f0f69bf10090a87b5aa265410cc77c934a9fb8dd
+=======
+          <ItemText>watch_nuc_p</ItemText>
+>>>>>>> ec8bc679d08742264e08564ddeef178d5bc69be3
         </Ww>
       </WatchWindow1>
       <Tracepoint>
@@ -904,7 +924,7 @@
       <GroupNumber>5</GroupNumber>
       <FileNumber>51</FileNumber>
       <FileType>1</FileType>
-      <tvExp>1</tvExp>
+      <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
       <PathWithFileName>..\SAS_Code\IO\remote_control.c</PathWithFileName>
@@ -988,7 +1008,7 @@
       <GroupNumber>5</GroupNumber>
       <FileNumber>58</FileNumber>
       <FileType>8</FileType>
-      <tvExp>1</tvExp>
+      <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
       <PathWithFileName>..\SAS_Code\chassis_task.cpp</PathWithFileName>

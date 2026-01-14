@@ -304,11 +304,13 @@ void refresh_motor_angle(void)
 /// @brief 机械臂电机重新使能
 void motor_reenable(void)
 {
-    for (uint8_t i = 1; i <= 6; i++)
-    {
-        if (armCtrl[i].state != 1 && armCtrl[i].T_Rotor < 80) // 电机失能且温度正常
-            CAN_cmd_arm_motor_enable(i, MIT_MODE_CAN_BAIS);
-    }
+    static uint8_t count = 0;
+    count++;
+    if (count % 100 == 0) // 每100次调用使能一次电机
+        for (uint8_t i = 1; i <= 6; i++) {
+            if (armCtrl[i].T_Rotor < 80) // 电机温度正常
+                CAN_cmd_arm_motor_enable(i, MIT_MODE_CAN_BAIS);
+        }
 }
 
 /// @brief 计算MIT积分前馈补偿力矩
@@ -1010,11 +1012,7 @@ void arm_task(void const *pvParameters)
         CAN_cmd_betweentwoSTM2(rc_p->rc.ch[0], rc_p->rc.ch[1], rc_p->rc.ch[2], rc_p->rc.ch[3]);
         CAN_cmd_betweentwoSTM3(remoteControl_p->mouse_x, remoteControl_p->mouse_y);
         refresh_motor_angle();
-
-        if (HAL_GetTick() - last_motor_enable_time >= 200){
-            motor_reenable();          // 执行电机使能逻辑
-            last_motor_enable_time = HAL_GetTick(); // 更新上次执行时间
-        }; // 电机失能重新使能
+        motor_reenable();          // 执行电机使能逻辑
 
 #ifdef ARM_WITH_NUC
         cal_suction_pos(armCtrl);
@@ -1024,18 +1022,6 @@ void arm_task(void const *pvParameters)
         if (armMode != STORE_TEM)
             calc_motor_angle(armCtrl, suctionPos.wantedPos);
 #endif
-        testangle1 = suctionPos.nowPos.x;
-        testangle2 = suctionPos.nowPos.y;
-        testangle3 = suctionPos.nowPos.z;
-        testangle4 = suctionPos.nowPos.roll;
-        testangle5 = suctionPos.nowPos.pitch;
-        testangle6 = suctionPos.nowPos.yaw;
-        Testangle1 = armCtrl[1].angle;
-        Testangle2 = armCtrl[2].angle;
-        Testangle3 = armCtrl[3].angle;
-        Testangle4 = armCtrl[4].angle;
-        Testangle5 = armCtrl[5].angle;
-        Testangle6 = armCtrl[6].angle;
         calc_give_volt();
         update_mit_integral();
         CAN_cmd_all(0);

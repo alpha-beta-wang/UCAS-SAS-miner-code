@@ -27,7 +27,7 @@ extern "C" {
 #    define YAW_MID_ECD 5918
 #endif
 #ifdef HERO
-#    define YAW_MID_ECD 8120
+#define YAW_MID_ECD 3400
 #endif
 #ifdef SENTRY
 #    define YAW_MID_ECD 118
@@ -116,8 +116,13 @@ extern "C" {
 #define COMMUNICATING_PERIOD_S 0.1f  // 与裁判系统的通讯周期。单位为s
 
 #ifdef SENTRY
-#    define SPIN_SPEED_WHEN_OFFLINE 1.9f
-#    define SPIN_SPEED_WHEN_GAME_NOT_START 1.9f
+#    if NUC_SCAN
+#        define SPIN_SPEED_WHEN_OFFLINE 1.9f
+#        define SPIN_SPEED_WHEN_GAME_NOT_START 1.9f
+#    else
+#        define SPIN_SPEED_WHEN_OFFLINE 0.0f
+#        define SPIN_SPEED_WHEN_GAME_NOT_START 0.0f
+#    endif
 #endif
 
 void chassis_task(void const *pvParameters);
