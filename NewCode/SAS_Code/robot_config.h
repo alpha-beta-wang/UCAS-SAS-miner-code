@@ -5,9 +5,9 @@
 
 /******************机器人设置*********************/
 // #define INFANTRY
-#define HERO
+// #define HERO
 // #define SENTRY
-// #define MINER
+#define MINER
 
 #ifdef SENTRY
 #    define SENTRY_GIMBAL
@@ -28,14 +28,14 @@
 #endif
 
 #ifdef MINER
-// #define MINER_GIMBAL_CHASSIS
+#    define MINER_GIMBAL_CHASSIS
 #    ifdef MINER_GIMBAL_CHASSIS
 #        define GIMBAL_WITH_IMU
 #        define MECANUM_WHEELS
 #    endif
-#    define MINER_ARM
+// #    define MINER_ARM
 #    ifdef MINER_ARM
-// #define ARM_WITH_NUC
+// #        define ARM_WITH_NUC
 #    endif
 #endif
 
@@ -44,9 +44,9 @@
 #endif
 
 #ifdef GIMBAL_WITHOUT_IMU
-// #define FULL_ROUNDS //转90度以上（要考虑优弧转动）
+// #    define FULL_ROUNDS        // 转90度以上（要考虑优弧转动）
 #    define LIMIT_ROUND  // 无需考虑优弧转动
-// #define ABSOLUTE_LOCATION //上云台按绝对位置处理
+// #    define ABSOLUTE_LOCATION  // 上云台按绝对位置处理
 #    define RELATIVE_LOCATION  // 上下云台按相对位置处理
 
 #endif
@@ -101,15 +101,15 @@
 #    define MINER_ARM_ROLL_POS KEY_PRESSED_OFFSET_Q    // 滚转正向
 #    define MINER_ARM_ROLL_NEG KEY_PRESSED_OFFSET_E    // 滚转负向
 #    define MINER_ARM_ORI_MODE KEY_PRESSED_OFFSET_G    // 角度模式
-// #define MINER_ARM_HINGE_MODE      KEY_PRESSED_OFFSET_R  //机械臂铰链模式
+// #    define MINER_ARM_HINGE_MODE KEY_PRESSED_OFFSET_R  // 机械臂铰链模式
 
 #    define MINER_STO_MODE_1 KEY_PRESSED_OFFSET_Q    // 第一个矿位
 #    define MINER_STO_MODE_2 KEY_PRESSED_OFFSET_E    // 第二个矿位
 #    define MINER_ARM_STO_MODE KEY_PRESSED_OFFSET_Z  // 自动放矿
 #    define MINER_ARM_FET_MODE KEY_PRESSED_OFFSET_X  // 自动取矿
 
-// #define MINER_ARM_POS_OFF         KEY_PRESSED_OFFSET_Q
-// #define MINER_ARM_POS_ON          KEY_PRESSED_OFFSET_W
+// #    define MINER_ARM_POS_OFF KEY_PRESSED_OFFSET_Q
+// #    define MINER_ARM_POS_ON KEY_PRESSED_OFFSET_W
 
 #    define CHASSIS_OR_ARM KEY_PRESSED_OFFSET_V  // 切回底盘模式
 
@@ -154,7 +154,7 @@
 
 #ifdef HERO
 #    define CHASSIS_MAX_SPEED 3000.0f       // 单位为mm/s
-#    define CHASSIS_MAX_OMEGA 0.85f * PI     // 单位为rad/s
+#    define CHASSIS_MAX_OMEGA 0.85f * PI    // 单位为rad/s
 #    define CHASSIS_MAX_NUC_SPEED 3000.0f   // 单位为mm/s
 #    define CHASSIS_MAX_NUC_OMEGA 1.5 * PI  // 单位为rad/s
 #    define CHASSIS_WITH_SUPPER_CAP 2       // 使用超级电容时的增益倍数
@@ -166,7 +166,7 @@
 
 #ifdef SENTRY
 #    define CHASSIS_MAX_SPEED 3000.0f  // 单位为mm/s
-// #define CHASSIS_MAX_OMEGA 1.2*PI   //单位为rad/s
+// #    define CHASSIS_MAX_OMEGA 1.2*PI   //单位为rad/s
 #    define CHASSIS_MAX_OMEGA 0.4 * PI
 #    define CHASSIS_MAX_NUC_SPEED 500.0f    // 单位为mm/s
 #    define CHASSIS_MAX_NUC_OMEGA 0.4 * PI  // 单位为rad/s
@@ -251,7 +251,7 @@
 #ifdef HERO
 #    define SHOOT_MULTI_FREQUENCY 1                              // 射击频率：个/s
 #    define SHOOT_MULTI_TIME_GAP (1000 / SHOOT_MULTI_FREQUENCY)  // 连发射击时间间隔
-#    define SHOOT_TRIGGER_SPEED_LIMIT 32000.0f                    // 拨弹轮开启时速度 调前32000.0f
+#    define SHOOT_TRIGGER_SPEED_LIMIT 32000.0f                   // 拨弹轮开启时速度 调前32000.0f
 #    define KEEP_SHOOT_TIME 5                                    // 点射用
 #    define PRESS_LONG_TIME 1000                                 // 长时间保持
 

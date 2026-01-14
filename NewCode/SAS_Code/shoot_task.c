@@ -74,10 +74,8 @@ uint8_t switchStop = 0;
 #    endif
 
 static struct InstructBuff_t insBuff;             // 全局发射机构控制指令缓冲
-struct InstructBuff_t *insBuff_watch = &insBuff;  // watch
 // 在云台任务中控制速度
 static int zeroCurrentMark;  // 当离线时，直接发送零电流的时候
-int *zeroCurrentMark_watch = &zeroCurrentMark;
 const static RC_ctrl_t *rc_p;
 static const NUC_can_cmd_decoded_t *nuc_p;       // NUC数据位置。未来制造全自动机器人时需要
 static const remote_control_t *remoteControl_p;  // 图传链路控制
