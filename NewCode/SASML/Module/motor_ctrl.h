@@ -1,6 +1,7 @@
 /**
+ * Copyright (c) 2025 - UCAS-SAS
  * @file motor_ctrl.h
- * @author Asphr
+ * @author Asphr (zhuzhenyan23@mails.ucas.ac.cn)
  * @brief  电机控制库
  * @version 1.0
  * @date Dec 12, 2025
@@ -10,8 +11,8 @@
 
 #ifdef __cplusplus
 
-#include "Drivers/Devices/motor_dji.h"
-#include "Middlewares/Algorithm/PID.h"
+#include "motor.h"
+#include "pid.h"
 
 class MotorCtrlBase
 {
