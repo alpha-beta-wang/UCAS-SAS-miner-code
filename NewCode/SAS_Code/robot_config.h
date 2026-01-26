@@ -4,10 +4,10 @@
 #include "remote_control.h"
 
 /******************机器人设置*********************/
-// #define INFANTRY
+#define INFANTRY
 // #define HERO
 // #define SENTRY
-#define MINER
+// #define MINER
 
 #ifdef SENTRY
 #    define SENTRY_GIMBAL
