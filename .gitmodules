@@ -1,3 +1,3 @@
-[submodule "NewCode/SASML"]
-	path = NewCode/SASML
+[submodule "SASML"]
+	path = SASML
 	url = git@gitee.com:ucas-sas-robot-team/sasml.git
