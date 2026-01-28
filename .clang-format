@@ -25,6 +25,7 @@ BraceWrapping:
   AfterFunction: true
   AfterStruct: true
   AfterControlStatement: Never
+  BeforeElse: true
 
 # 指针/引用对齐
 PointerAlignment: Right    # 指针和引用符号 * 和 & 靠右对齐类型
