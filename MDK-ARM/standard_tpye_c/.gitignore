@@ -1,2 +1,8 @@
 *.o
 *.d
+*.crf
+*.map
+*.htm
+*.dep
+*.iex
+*.lnp
