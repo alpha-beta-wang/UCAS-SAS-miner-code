@@ -15,7 +15,6 @@
 #include "remote_control.h"
 #include "robot_config.h"
 #include "robot_total_mode_task.h"
-#include "shoot_task.h"
 #include "user_lib.h"
 
 #ifdef __cplusplus
@@ -23,15 +22,6 @@ extern "C" {
 #endif
 
 // 预先测量的云台在中心时的yawECD。在机器人重新安装云台后，可能导致ECD和这个不一样
-#ifdef INFANTRY
-#    define YAW_MID_ECD 5918
-#endif
-#ifdef HERO
-#define YAW_MID_ECD 3400
-#endif
-#ifdef SENTRY
-#    define YAW_MID_ECD 118
-#endif
 
 #define CHASSIS_TASK_INIT_TIME 500  // 电机初始化时间
 #define CHASSIS_CONTROL_TIME_MS 5   // 每5ms执行一次任务
@@ -69,29 +59,6 @@ extern "C" {
     }
 /**********************PID控制参数********************/
 // 底盘电机速度环PID
-#ifdef INFANTRY
-#    define M3508_MOTOR_SPEED_PID_KP 100.0f
-#    define M3508_MOTOR_SPEED_PID_KI 0.0f
-#    define M3508_MOTOR_SPEED_PID_KD 0.0f
-#    define M3508_MOTOR_SPEED_PID_MAX_OUT 15000.0f
-#    define M3508_MOTOR_SPEED_PID_MAX_IOUT 2000.0f
-#endif
-
-#ifdef HERO
-#    define M3508_MOTOR_SPEED_PID_KP 100.0f
-#    define M3508_MOTOR_SPEED_PID_KI 0.0f
-#    define M3508_MOTOR_SPEED_PID_KD 0.0f
-#    define M3508_MOTOR_SPEED_PID_MAX_OUT 15000.0f
-#    define M3508_MOTOR_SPEED_PID_MAX_IOUT 2000.0f
-#endif
-
-#ifdef SENTRY
-#    define M3508_MOTOR_SPEED_PID_KP 100.0f
-#    define M3508_MOTOR_SPEED_PID_KI 0.0f
-#    define M3508_MOTOR_SPEED_PID_KD 0.0f
-#    define M3508_MOTOR_SPEED_PID_MAX_OUT 15000.0f
-#    define M3508_MOTOR_SPEED_PID_MAX_IOUT 2000.0f
-#endif
 
 #ifdef MINER_GIMBAL_CHASSIS
 #    define M3508_MOTOR_SPEED_PID_KP 150.0f
@@ -115,15 +82,6 @@ extern "C" {
 
 #define COMMUNICATING_PERIOD_S 0.1f  // 与裁判系统的通讯周期。单位为s
 
-#ifdef SENTRY
-#    if NUC_SCAN
-#        define SPIN_SPEED_WHEN_OFFLINE 1.9f
-#        define SPIN_SPEED_WHEN_GAME_NOT_START 1.9f
-#    else
-#        define SPIN_SPEED_WHEN_OFFLINE 0.0f
-#        define SPIN_SPEED_WHEN_GAME_NOT_START 0.0f
-#    endif
-#endif
 
 void chassis_task(void const *pvParameters);
 

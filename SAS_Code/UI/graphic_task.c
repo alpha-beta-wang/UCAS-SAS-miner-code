@@ -4,7 +4,6 @@
 #include "referee.h"
 #include "robot_config.h"
 #include "robot_total_mode_task.h"
-#include  "shoot_task.h"
 
 uint8_t test1 = 0;
 /// @brief 三维ID,s，p表示编号，v表示分组

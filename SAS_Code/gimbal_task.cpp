@@ -33,22 +33,13 @@ static fp32 hingePID[3] = {
     M3508_HINGE_MOTOR_SPEED_PID_KP, M3508_HINGE_MOTOR_SPEED_PID_KI, M3508_HINGE_MOTOR_SPEED_PID_KD};
 #endif
 
-#ifdef MINER
 static betweenTwoSTM_t *betweenTwoSTMMessage_p;
-#endif
 
 static const uint8_t *robotMode;
 // 控制指针
-#ifndef MINER
-static const RC_ctrl_t *rc_p;  // 遥控器位置指针，需要初始化
-#endif
 // static const fromNUC_t *nuc_p; // NUC数据位置。未来制造全自动机器人时需要
 static const NUC_can_cmd_decoded_t *nuc_p;       // NUC数据解码指针
 static const remote_control_t *remoteControl_p;  // 图传链路控制
-
-#ifndef MINER
-const int16_t *triggerCurrent_p;
-#endif
 
 typedef struct
 {
@@ -126,11 +117,7 @@ static void init_gimbal_ctrls(void)
     for (i = 0; i < 2; i++) {
         (gimbalCtrl[i])->zeroVoltMark = 0;
         (gimbalCtrl[i])->nowAbsoluteAngle = *((gimbalCtrl[i])->anglePoint);
-#ifdef MINER_GIMBAL_CHASSIS
         gimbalCtrl[i]->wantedAbsoluteAngle = 0;
-#else
-        gimbalCtrl[i]->wantedAbsoluteAngle = (gimbalCtrl[i])->nowAbsoluteAngle;
-#endif
     }
     PID_clear(&gimbalYawCtrl.aglPid);
     PID_clear(&gimbalYawCtrl.spdPid);
@@ -187,18 +174,8 @@ void refresh_angle_states(void)
     // 当前姿态角和角速度
     gimbalYawCtrl.nowAbsoluteAngle = *(gimbalYawCtrl.anglePoint);
     gimbalYawCtrl.radSpeed = *(gimbalYawCtrl.gyroPointer);
-#ifdef INFANTRY
     gimbalPitchCtrl.nowAbsoluteAngle = *(gimbalPitchCtrl.anglePoint);
     gimbalPitchCtrl.radSpeed = *(gimbalPitchCtrl.gyroPointer);
-#else
-#    ifdef MINER_GIMBAL_CHASSIS
-    gimbalPitchCtrl.nowAbsoluteAngle = *(gimbalPitchCtrl.anglePoint);
-    gimbalPitchCtrl.radSpeed = *(gimbalPitchCtrl.gyroPointer);
-#    else
-    gimbalPitchCtrl.nowAbsoluteAngle = -*(gimbalPitchCtrl.anglePoint);
-    gimbalPitchCtrl.radSpeed = -*(gimbalPitchCtrl.gyroPointer);
-#    endif
-#endif
 
 #ifdef MINER_GIMBAL_CHASSIS
     static int8_t rotate = 0;
@@ -220,18 +197,6 @@ void refresh_angle_states(void)
 int16_t stm_pitch_channel;
 #endif
 
-#ifdef SENTRY
-void set_auto_scan_pitch_yaw()
-{
-#if NUC_SCAN
-    gimbalPitchCtrl.wantedAbsoluteAngle = (0.0 + PITCH_TEST_RAD_MIN) / 2 +
-                                          (0.0 - PITCH_TEST_RAD_MIN) * sin((HAL_GetTick() % 2000) / 2000.0 * 2 * PI);
-    gimbalYawCtrl.wantedAbsoluteAngle += GIMBAL_AUTO_SPIN_SPEED * GIMBAL_TASK_CTRL_TIME / 1000.0;
-    // 是增加wanted，以避免静差影响
-#endif
-}
-#endif
-
 void get_control_angles(void)
 {
     static fp32 Manual_selfTargetOffsetPitch = 0, Manual_selfTargetOffsetYaw = 0;
@@ -240,14 +205,9 @@ void get_control_angles(void)
 
     static uint8_t hingeCtrlKey[2] = {0};
 #endif
-#ifndef MINER
-    rc_deadband_limit(rc_p->rc.ch[RC_GIMBAL_YAW], yaw_channel, GIMBAL_RC_DEADLINE);
-    rc_deadband_limit(rc_p->rc.ch[RC_GIMBAL_PITCH], pitch_channel, GIMBAL_RC_DEADLINE);
-#else
     betweenTwoSTMMessage_deadband_limit(betweenTwoSTMMessage_p->rc_ch[RC_GIMBAL_YAW], yaw_channel, GIMBAL_RC_DEADLINE);
     betweenTwoSTMMessage_deadband_limit(
         betweenTwoSTMMessage_p->rc_ch[RC_GIMBAL_PITCH], pitch_channel, GIMBAL_RC_DEADLINE);
-#endif
 #ifdef STM_STUDIO_PITCH_CHANNEL
     stm_pitch_channel = pitch_channel;
 #endif
@@ -275,69 +235,6 @@ void get_control_angles(void)
         if (!switch_is_down(betweenTwoSTMMessage_p->switch_A) && switch_is_up(betweenTwoSTMMessage_p->switch_B)) {
             gimbalYawCtrl.wantedAbsoluteAngle += (yaw_channel * YAW_RC_SEN) / 2;
             gimbalPitchCtrl.wantedAbsoluteAngle += (pitch_channel * PITCH_RC_SEN) / 2;
-        }
-        gimbalYawCtrl.wantedAbsoluteAngle = kalmanFilter(&KfpYawWantAgl, gimbalYawCtrl.wantedAbsoluteAngle);
-        gimbalPitchCtrl.wantedAbsoluteAngle = kalmanFilter(&KfpPitchWantAgl, gimbalPitchCtrl.wantedAbsoluteAngle);
-    }
-#endif
-#ifndef MINER
-    else if (*robotMode == ROBOT_STATE_AUTO)  // 全自动模式
-    {
-#    ifdef SENTRY
-        // 哨兵的全自动模式
-        if (toe_is_error(MINI_PC_TOE)) {
-            set_auto_scan_pitch_yaw();
-        } else {
-            if (gimbal_NUC_is_available()) {
-#        ifdef USE_USART
-                gimbalYawCtrl.wantedAbsoluteAngle = gimbalYawCtrl.nowAbsoluteAngle + nuc_p->yaw;
-                gimbalPitchCtrl.wantedAbsoluteAngle = ((fp32)nuc_p->pitch);
-#        endif
-#        ifdef USE_CAN
-                if (nuc_p->found) {
-                    gimbalYawCtrl.wantedAbsoluteAngle = gimbalYawCtrl.nowAbsoluteAngle + ((fp32)nuc_p->yaw);
-                    gimbalPitchCtrl.wantedAbsoluteAngle = gimbalPitchCtrl.nowAbsoluteAngle + ((fp32)nuc_p->pitch);
-                } else {
-                    set_auto_scan_pitch_yaw();
-                }
-#        endif
-                gimbal_clear_read_mark();
-            }
-        }
-#    else  // 英雄和步兵的全自动模式
-        // 哨兵的全自动模式
-        if (toe_is_error(MINI_PC_TOE)) {
-            // nothing to do
-        } else {
-            if (gimbal_NUC_is_available()) {
-#        ifdef USE_USART
-                gimbalYawCtrl.wantedAbsoluteAngle = gimbalYawCtrl.nowAbsoluteAngle + nuc_p->yaw;
-                gimbalPitchCtrl.wantedAbsoluteAngle = ((fp32)nuc_p->pitch);
-#        endif
-#        ifdef USE_CAN
-                gimbalYawCtrl.wantedAbsoluteAngle = gimbalYawCtrl.nowAbsoluteAngle + ((fp32)nuc_p->yaw);
-                gimbalPitchCtrl.wantedAbsoluteAngle = gimbalPitchCtrl.nowAbsoluteAngle + ((fp32)nuc_p->pitch);
-#        endif
-                gimbal_clear_read_mark();
-            }
-        }
-#    endif
-    }
-    else
-    {
-        // 普通车模式。
-        if (!robot_is_auxiliaryTarget())  // 非自瞄状态，使用遥控器和鼠标控制云台姿态
-        {
-            gimbalYawCtrl.wantedAbsoluteAngle += yaw_channel * YAW_RC_SEN + remoteControl_p->mouse_x * PITCH_MOUSE_SEN;
-            gimbalPitchCtrl.wantedAbsoluteAngle += pitch_channel * PITCH_RC_SEN +
-                                                   remoteControl_p->mouse_y * PITCH_MOUSE_SEN;
-        } else {
-            // 自瞄模式，直接跟随NUC数据。只有英雄和步兵可能是自瞄状态。自瞄状态是普通车或者小陀螺模式下按下鼠标右键开启的云台自动跟随自瞄的方法。
-            if (gimbal_NUC_is_available()) {
-                gimbalYawCtrl.wantedAbsoluteAngle = gimbalYawCtrl.nowAbsoluteAngle + ((fp32)nuc_p->yaw);
-                gimbalPitchCtrl.wantedAbsoluteAngle = gimbalPitchCtrl.nowAbsoluteAngle + ((fp32)nuc_p->pitch);
-                gimbal_clear_read_mark();
-            }
         }
         gimbalYawCtrl.wantedAbsoluteAngle = kalmanFilter(&KfpYawWantAgl, gimbalYawCtrl.wantedAbsoluteAngle);
         gimbalPitchCtrl.wantedAbsoluteAngle = kalmanFilter(&KfpPitchWantAgl, gimbalPitchCtrl.wantedAbsoluteAngle);
@@ -374,12 +271,6 @@ void limit_angles()
         if (radFormat(c->wantedAbsoluteAngle - c->nowAbsoluteAngle) < (-PI / 2))
             c->wantedAbsoluteAngle = c->nowAbsoluteAngle - (PI / 2);
     }
-#ifndef MINER
-    if (radFormat(gimbalPitchCtrl.wantedAbsoluteAngle) > PITCH_TEST_RAD_MAX)
-        gimbalPitchCtrl.wantedAbsoluteAngle = PITCH_TEST_RAD_MAX;
-    if (radFormat(gimbalPitchCtrl.wantedAbsoluteAngle) < PITCH_TEST_RAD_MIN)
-        gimbalPitchCtrl.wantedAbsoluteAngle = PITCH_TEST_RAD_MIN;
-#endif
 #ifdef MINER_GIMBAL_CHASSIS
     if (radFormat(gimbalPitchCtrl.wantedAbsoluteAngle) > PITCH_LIMIT_RAD_MAX)
         gimbalPitchCtrl.wantedAbsoluteAngle = PITCH_LIMIT_RAD_MAX;
@@ -469,7 +360,7 @@ static void whether_hinge_stop(void)
     static uint8_t isSwitch = 0, stop = 0, wait = 0;
     fp32 nowHingeSpeed = 0.0f;
     deadband_limit(hingeCtrl.nowSpeed, nowHingeSpeed, HINGE_MOTOR_SPEED_DEADLINE);
-    nowHingeSpeed = fabs(hingeCtrl.nowSpeed);
+    nowHingeSpeed = std::fabs(static_cast<double>(hingeCtrl.nowSpeed));
     wait++;
     if (wait > 20) {
         if (isSwitch == 0 && nowHingeSpeed > HINGE_MOTOR_SPEED_DEADLINE)
@@ -501,7 +392,7 @@ static void hinge_init(void)
         hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC * 1.1;
         whether_hinge_stop();
     } else {
-        if (abs(GIMBAL_HINGE_SET_POS - hingeCtrl.revolutions) < 2) {
+        if (std::abs(GIMBAL_HINGE_SET_POS - hingeCtrl.revolutions) < 2) {
             hingeCtrl.wantedSpeed = 0;
             hingeCtrl.isInit = 1;
         } else
@@ -520,19 +411,11 @@ void gimbal_with_IMU_task(void const *pvParameters)
 #    endif
     init_gimbal_ctrls();
     osDelay(GIMBAL_TASK_INIT_TIME);
-#    ifndef MINER
-    rc_p = get_remote_control_point();  // 获取遥控器数据和NUC数据指针
-    robotMode = get_robot_present_mode();
-#    else
     betweenTwoSTMMessage_p = get_between_two_STM_message_point();
     robotMode = &(betweenTwoSTMMessage_p->robotMode);
-#    endif
     nuc_p = get_nuc_control_point();
     // decode_serial((uint8_t*)nuc_p, &output);
     remoteControl_p = get_usart_remote_control_p();
-#    ifndef MINER
-    triggerCurrent_p = get_trigger_current_p();  // 获取shoot_task源文件里计算的M2006的电流。
-#    endif
     while (1) {
         refresh_angle_states();  // 从传感器获得当前角度数据
         get_control_angles();    // 从遥控器获得目标角度
@@ -542,33 +425,6 @@ void gimbal_with_IMU_task(void const *pvParameters)
         limit_angles();
 
         calc_PID();  // 总是控制角度，双环，但测试时需要
-#    ifdef HERO
-#        ifdef ZERO_CURRENT_SAFE_GIMBAL
-        CAN_cmd_gimbal(0, 0);
-        CAN_cmd_yaw(0);
-#        else
-        CAN_cmd_gimbal(-gimbalPitchCtrl.giveVolt);  // 使用的反馈值来自IMU,和电机无关，不会正反馈
-        CAN_cmd_yaw(gimbalYawCtrl.giveVolt);
-#        endif
-#    endif
-#    ifdef INFANTRY
-#        ifdef ZERO_CURRENT_SAFE_GIMBAL
-        CAN_cmd_gimbal(0, 0);
-        CAN_cmd_yaw(0);
-#        else
-        CAN_cmd_gimbal(gimbalPitchCtrl.giveVolt, *triggerCurrent_p);
-        CAN_cmd_yaw(gimbalYawCtrl.giveVolt);
-#        endif
-#    endif
-#    ifdef SENTRY
-#        ifdef ZERO_CURRENT_SAFE_GIMBAL
-        CAN_cmd_gimbal(0, 0);
-        CAN_cmd_yaw(0);
-#        else  // 待测试
-        CAN_cmd_gimbal(gimbalPitchCtrl.giveVolt, *triggerCurrent_p);
-        CAN_cmd_yaw(gimbalYawCtrl.giveVolt);
-#        endif
-#    endif
 
 // 摄像机pitch/yaw转+两根铰链
 #    ifdef MINER_GIMBAL_CHASSIS

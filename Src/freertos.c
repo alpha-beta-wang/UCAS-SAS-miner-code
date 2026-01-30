@@ -37,7 +37,6 @@
 #include "voltage_task.h"
 #include "chassis_task.h"
 #include "gimbal_task.h"
-#include "shoot_task.h"
 #include "arm_task.h"
 #include "robot_total_mode_task.h"
 #include "NUC_communicate.h"
@@ -65,9 +64,6 @@ osThreadId gimbalTaskHandle;
 osThreadId armTaskHandle;
 osThreadId shootTaskHandle;
 osThreadId shootTriggerHandle;
-#ifdef INFANTRY
-osThreadId servoHandle;
-#endif
 
 
 /* USER CODE END PTD */
@@ -207,23 +203,6 @@ void MX_FREERTOS_Init(void) {
     armTaskHandle = osThreadCreate(osThread(armTask), NULL);
     #endif
     
-    #ifndef MINER
-    osThreadDef(shootTask, shoot_task, osPriorityHigh, 0, 640);
-    shootTaskHandle = osThreadCreate(osThread(shootTask), NULL);
-
-    osThreadDef(shootTrgMonitor, shoot_trigger_monitor, osPriorityRealtime, 0, 128);
-    shootTriggerHandle = osThreadCreate(osThread(shootTrgMonitor), NULL);
-    #endif
-
-    #ifdef SENTRY_CHASSIS
-    osThreadDef(toNUCTask, to_nuc_send_task, osPriorityAboveNormal, 0, 128);
-    toNUCTaskHandle = osThreadCreate(osThread(toNUCTask), NULL);
-    #endif
-    
-    #ifdef INFANTRY
-    osThreadDef(servo, servo_task, osPriorityNormal, 0, 128);
-    servoHandle = osThreadCreate(osThread(servo), NULL);
-    #endif
 #endif
   /* USER CODE END RTOS_THREADS */
 

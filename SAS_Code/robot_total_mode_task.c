@@ -39,7 +39,7 @@ void robot_total_mode_task(void const* pvParameters) {
         if (!keyBoardAndMouseHasChanged)  // 键鼠状态清除
         {
             if (switch_is_up(rc_p->rc.ch[RC_TOTAL_MODE])) {
-                robotState = ROBOT_STATE_SPINNER;
+                // robotState = ROBOT_STATE_SPINNER;
             } else if (switch_is_mid(rc_p->rc.ch[RC_TOTAL_MODE])) {
                 robotState = ROBOT_STATE_COMMON;
             } else if (switch_is_down(rc_p->rc.ch[RC_TOTAL_MODE])) {
@@ -57,10 +57,10 @@ void robot_total_mode_task(void const* pvParameters) {
             robotState = ROBOT_STATE_COMMON;
             keyBoardAndMouseHasChanged = 1;
         }
-        if (remoteControl_p->keyboard_value  & ROBOT_STATE_TO_SPINNER) {
-            robotState = ROBOT_STATE_SPINNER;
-            keyBoardAndMouseHasChanged = 1;
-        }
+        // if (remoteControl_p->keyboard_value  & ROBOT_STATE_TO_SPINNER) {
+        //     robotState = ROBOT_STATE_SPINNER;
+        //     keyBoardAndMouseHasChanged = 1;
+        // }
         // 掉线检测
         if (toe_is_error(MINI_PC_TOE)) {
             robotAuxiliaryTarget = 0;
@@ -68,15 +68,6 @@ void robot_total_mode_task(void const* pvParameters) {
         if (toe_is_error(DBUS_TOE)) {
             robotState = ROBOT_STATE_POWERLESS;
         }
-#ifndef MINER
-        if (toe_is_error(REFEREE_CONTROL_TOE))
-        {
-            keyBoardAndMouseHasChanged = 0;
-            if(!game_not_started()){
-                robotState = ROBOT_STATE_AUTO;
-            }
-        }
-#endif
         
         // 强制无力
         if (switch_is_down(rc_p->rc.ch[RC_POWERLESS])) {

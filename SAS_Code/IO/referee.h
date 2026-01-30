@@ -25,6 +25,7 @@ typedef enum {
     BLUE_AERIAL = 106,
     BLUE_SENTRY = 107,
 } robot_id_t;
+
 typedef enum {
     PROGRESS_UNSTART = 0,
     PROGRESS_PREPARE = 1,
@@ -190,10 +191,6 @@ extern void referee_data_solve(uint8_t *frame);
 int game_not_started(void);
 void get_power_limit(uint16_t *powerLimit);
 extern void get_chassis_power_and_buffer(fp32 *power, fp32 *buffer);
-extern void get_shoot_heat_limit_and_heat_infantry(uint16_t *heat_limit, uint16_t *heat);
-extern void get_shoot_heat_limit_and_heat_hero(uint16_t *heat_limit, uint16_t *heat);
-extern void get_shoot_heat_limit_and_heat_sentry_1(uint16_t *heat_limit, uint16_t *heat);
-// extern void get_shoot_heat_limit_and_heat_sentry_2(uint16_t *heat_limit, uint16_t *heat);
 const remote_control_t *get_usart_remote_control_p(void);
 const custom_robot_data_t *get_custom_robot_P(void);
 uint8_t get_robot_id(void);
@@ -206,16 +203,6 @@ uint16_t get_shoot_heat_1(void);
 // #endif
 // extern uint8_t get_hurt_armor_id(void);
 // extern uint8_t get_whether_armor_hurt(void);
-#ifdef SENTRY
-extern uint8_t get_game_progress(void);
-extern uint16_t get_stage_remaining_time(void);
-extern uint16_t get_bullet_remaining(void);
-extern uint8_t get_centerGain(void);
-extern uint8_t get_current_HP(void);
-extern uint8_t get_maximum_HP(void);
-extern uint8_t get_red_HP(void);
-extern uint8_t get_blue_HP(void);
-#endif
 #ifdef USE_USART
 void get_toNUCData(toNUC_t *toNUCData);
 #endif

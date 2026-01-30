@@ -65,18 +65,6 @@ extern "C" {
 // 错误码以及对应设备顺序
 enum errorList {
     DBUS_TOE = 0,
-#ifdef SENTRY
-    CHASSIS_LF_M_TOE,
-    CHASSIS_RF_M_TOE,
-    CHASSIS_RB_M_TOE,
-    CHASSIS_LB_M_TOE,
-    YAW_GM_TOE,
-    PITCH_GM_TOE,
-    SHOOT_TRIGGER_TOE,
-    SHOOT_FRIC_L_TOE,
-    SHOOT_FRIC_R_TOE,
-    SHOOT_SHIFT_TOE,
-#elif defined(MINER)
 #    ifdef MINER_GIMBAL_CHASSIS
     CHASSIS_LF_M_TOE,
     CHASSIS_RF_M_TOE,
@@ -96,17 +84,6 @@ enum errorList {
     ARM_LIFTING_TOE,
     ARM_SERIAL_TOE,
 #    endif
-#else
-    CHASSIS_LF_M_TOE,
-    CHASSIS_RF_M_TOE,
-    CHASSIS_RB_M_TOE,
-    CHASSIS_LB_M_TOE,
-    YAW_GM_TOE,
-    PITCH_GM_TOE,
-    SHOOT_TRIGGER_TOE,
-    SHOOT_FRIC_L_TOE,
-    SHOOT_FRIC_R_TOE,
-#endif
     BOARD_GYRO_TOE,
     BOARD_ACCEL_TOE,
     BOARD_MAG_TOE,

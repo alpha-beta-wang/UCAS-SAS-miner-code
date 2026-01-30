@@ -36,9 +36,7 @@ static int16_t vx_channel, vy_channel, w_channel;  // 遥控器deadband limit后
 static fp32 motor_speed_pid[3] = {
     M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, M3508_MOTOR_SPEED_PID_KD};  // PID 初始化参数
 #endif
-#ifdef MINER
 static betweenTwoSTM_t *betweenTwoSTMMessage_p;
-#endif
 
 #ifdef WITH_REFEREE
 fp32 powerNow;                  // 上一次裁判系统读到的底盘总功率
@@ -89,13 +87,6 @@ static void analyse_total_control(void)  // 通过遥控器和键盘参数设置
     robotTotalSpeedControl.vy = 0;
     robotTotalSpeedControl.w = 0;
     if (*robotMode == ROBOT_STATE_POWERLESS) zeroCurrentMark = 1;
-#ifdef SENTRY
-    else if (*robotMode == ROBOT_STATE_AUTO) {
-#    ifdef WITH_REFEREE
-        if (game_not_started()) zeroCurrentMark = 0;
-#    endif
-    }
-#endif
     if (*robotMode == ROBOT_STATE_POWERLESS) {
         robotTotalSpeedControl.vx = 0;
         robotTotalSpeedControl.vy = 0;
@@ -138,133 +129,6 @@ static void analyse_total_control(void)  // 通过遥控器和键盘参数设置
         }
     }
 #endif
-#ifndef MINER
-    else if (*robotMode == ROBOT_STATE_AUTO)
-    {
-#    ifndef SENTRY
-        if (!toe_is_error(MINI_PC_TOE)) {
-#        ifdef USE_USART
-#            ifndef MINER_ARM
-            // 注意2025。2.22版本usart解码未完善
-            robotTotalSpeedControl.vx = ((fp32)nuc_p->x);
-            robotTotalSpeedControl.vy = ((fp32)nuc_p->y);
-            robotTotalSpeedControl.w = ((fp32)nuc_p->w);
-// robotTotalSpeedControl.vx = ((fp32)nuc_p->x) * CHASSIS_MAX_SPEED / (fp32)INT16_MAX;
-// robotTotalSpeedControl.vy = ((fp32)nuc_p->y) * CHASSIS_MAX_SPEED / (fp32)INT16_MAX;
-// robotTotalSpeedControl.w = ((fp32)nuc_p->w) * CHASSIS_MAX_OMEGA / (fp32)INT16_MAX;
-#            endif
-#        endif
-#        ifdef USE_CAN
-#            ifndef MINER_ARM
-            robotTotalSpeedControl.vx = ((fp32)nuc_p->vx);
-            robotTotalSpeedControl.vy = ((fp32)nuc_p->vy);
-            robotTotalSpeedControl.w = ((fp32)nuc_p->w);
-#            endif
-#        endif
-        } else {
-            robotTotalSpeedControl.vx = 0;
-            robotTotalSpeedControl.vy = 0;
-            robotTotalSpeedControl.w = 0;
-        }
-#    endif
-#    ifdef SENTRY
-        if (!game_not_started()) {
-            if (!toe_is_error(MINI_PC_TOE)) {
-#        ifdef USE_USART
-#            ifndef MINER_ARM
-                // 注意2025。2.22版本usart解码未完善
-                robotTotalSpeedControl.vx = ((fp32)nuc_p->x);
-                robotTotalSpeedControl.vy = ((fp32)nuc_p->y);
-                robotTotalSpeedControl.w = ((fp32)nuc_p->w);
-// robotTotalSpeedControl.vx = ((fp32)nuc_p->x) * CHASSIS_MAX_SPEED / (fp32)INT16_MAX;
-// robotTotalSpeedControl.vy = ((fp32)nuc_p->y) * CHASSIS_MAX_SPEED / (fp32)INT16_MAX;
-// robotTotalSpeedControl.w = ((fp32)nuc_p->w) * CHASSIS_MAX_OMEGA / (fp32)INT16_MAX;
-#            endif
-#        endif
-#        ifdef USE_CAN
-#            ifndef MINER_ARM                                                               // 不是机械臂，是哨兵
-                if (nuc_p->found) {                                                         // 找到了目标
-                    robotTotalSpeedControl.vx = ((fp32)nuc_p->vx) * CHASSIS_MAX_NUC_SPEED;  //((fp32)nuc_p->vx);
-                    robotTotalSpeedControl.vy = ((fp32)nuc_p->vy) * CHASSIS_MAX_NUC_SPEED;  //((fp32)nuc_p->vy);
-                    robotTotalSpeedControl.w = SPIN_SPEED_WHEN_OFFLINE;
-                    ((fp32)nuc_p->w);
-                } else {
-                    // 没有找到目标，小陀螺旋转+上下扫描
-                    robotTotalSpeedControl.vx = (fp32)nuc_p->vx * CHASSIS_MAX_NUC_SPEED;    //((fp32)nuc_p->vx);
-                    robotTotalSpeedControl.vy = ((fp32)nuc_p->vy) * CHASSIS_MAX_NUC_SPEED;  //((fp32)nuc_p->vy);
-                    robotTotalSpeedControl.w = SPIN_SPEED_WHEN_OFFLINE;
-                }
-#            endif
-#        endif
-            } else {  // nuc掉线了，小陀螺旋转+上下扫描
-                robotTotalSpeedControl.vx = 0;
-                robotTotalSpeedControl.vy = 0;
-                robotTotalSpeedControl.w = SPIN_SPEED_WHEN_OFFLINE;
-            }
-        } else {
-            robotTotalSpeedControl.vx = ((fp32)nuc_p->vx) * CHASSIS_MAX_NUC_SPEED;  //((fp32)nuc_p->vx);
-            robotTotalSpeedControl.vy = ((fp32)nuc_p->vy) * CHASSIS_MAX_NUC_SPEED;  //((fp32)nuc_p->vy);
-            robotTotalSpeedControl.w = SPIN_SPEED_WHEN_GAME_NOT_START;
-        }
-#    endif
-    }
-    else if (*robotMode == ROBOT_STATE_COMMON)
-    {
-        if (key_has_changed()) {
-            if (remoteControl_p->keyboard_value & CHASSIS_FORTH)  // 前
-                robotTotalSpeedControl.vx = CHASSIS_KEYBOARD_SPEED;
-            if (remoteControl_p->keyboard_value & CHASSIS_BACK)  // 后
-                robotTotalSpeedControl.vx = -CHASSIS_KEYBOARD_SPEED;
-            if (remoteControl_p->keyboard_value & CHASSIS_LEFT_MOVE)  // 左
-                robotTotalSpeedControl.vy = CHASSIS_KEYBOARD_SPEED;
-            if (remoteControl_p->keyboard_value & CHASSIS_RIGHT_MOVE)  // 右
-                robotTotalSpeedControl.vy = -CHASSIS_KEYBOARD_SPEED;
-            if (remoteControl_p->keyboard_value & CHASSIS_RIGHT_ROTATE)  // 右旋
-                robotTotalSpeedControl.w = -CHASSIS_KEYBOARD_OMEGA;
-            if (remoteControl_p->keyboard_value & CHASSIS_LEFT_ROTATE)  // 左旋
-                robotTotalSpeedControl.w = CHASSIS_KEYBOARD_OMEGA;
-        } else {
-            rc_deadband_limit(rc_p->rc.ch[RC_CHASSIS_X], vx_channel, CHASSIS_RC_DEADLINE);
-            if (switch_is_up(rc_p->rc.ch[RC_CHOOSE_Y_OR_W])) {
-                rc_deadband_limit(rc_p->rc.ch[RC_CHASSIS_Y_OR_W], vy_channel, CHASSIS_RC_DEADLINE);
-                w_channel = 0;
-            } else {
-                rc_deadband_limit(rc_p->rc.ch[RC_CHASSIS_Y_OR_W], w_channel, CHASSIS_RC_DEADLINE);
-                vy_channel = 0;
-            }
-            robotTotalSpeedControl.vx = vx_channel * CHASSIS_SPEED_RC;
-            robotTotalSpeedControl.vy = -vy_channel * CHASSIS_SPEED_RC;
-            robotTotalSpeedControl.w = -w_channel * CHASSIS_OMEGA_RC;
-        }
-    }
-    else
-    {
-        if (key_has_changed()) {
-            if (remoteControl_p->keyboard_value & CHASSIS_FORTH)  // 前
-                robotTotalSpeedControl.vx = CHASSIS_MAX_SPEED;
-            if (remoteControl_p->keyboard_value & CHASSIS_BACK)  // 后
-                robotTotalSpeedControl.vx = -CHASSIS_MAX_SPEED;
-            if (remoteControl_p->keyboard_value & CHASSIS_LEFT_MOVE)  // 左
-                robotTotalSpeedControl.vy = CHASSIS_MAX_SPEED;
-            if (remoteControl_p->keyboard_value & CHASSIS_RIGHT_MOVE)  // 右
-                robotTotalSpeedControl.vy = -CHASSIS_MAX_SPEED;
-            robotTotalSpeedControl.w = CHASSIS_KEYBOARD_OMEGA;
-        } else {
-            rc_deadband_limit(rc_p->rc.ch[RC_CHASSIS_X], vx_channel, CHASSIS_RC_DEADLINE);
-            rc_deadband_limit(rc_p->rc.ch[RC_CHASSIS_Y_OR_W], vy_channel, CHASSIS_RC_DEADLINE);
-            robotTotalSpeedControl.vx = vx_channel * CHASSIS_SPEED_RC;
-            robotTotalSpeedControl.vy = -vy_channel * CHASSIS_SPEED_RC;
-            robotTotalSpeedControl.w = CHASSIS_MAX_OMEGA;
-        }
-    }
-#endif
-#ifndef MINER
-    if (remoteControl_p->keyboard_value & USE_SUPPER_CAP) {
-        robotTotalSpeedControl.vx *= CHASSIS_WITH_SUPPER_CAP;
-        robotTotalSpeedControl.vy *= CHASSIS_WITH_SUPPER_CAP;
-        robotTotalSpeedControl.w *= CHASSIS_WITH_SUPPER_CAP;
-    }
-#endif
 }
 
 #ifndef MINER_ARM
@@ -273,14 +137,7 @@ static void refresh_ECD(void)  // 更新当前云台yawECD值和弧度制的值�
 /*#ifdef MINER
 robotTotalSpeedControl.gimbalAngleFromChassis=(fp32)betweenTwoSTMMessage_p->yawAngle*PI/(fp32)INT16_MAX-*yawAngle_p-initYawMid;
 #else*/
-#    ifndef MINER
-    robotTotalSpeedControl.nowYawECD = get_motor_measure_point(YAW_GM)->ecd;
-    robotTotalSpeedControl.gimbalAngleFromChassis = (robotTotalSpeedControl.nowYawECD - YAW_MID_ECD) * 2 * PI /
-                                                    ECD_FULL_ROUND;
-#    endif
-#    ifdef MINER_GIMBAL_CHASSIS
     robotTotalSpeedControl.gimbalAngleFromChassis = get_DM_motor_measure_point(14)->para.pos;
-#    endif
     /*#endif*/
 }
 #endif
@@ -370,21 +227,11 @@ static void power_control(void)  // 2.3，对计算得到的发送电流进行�
 }
 #endif
 
-uint8_t data8 = 0;
-uint8_t data9 = 0;
-uint8_t data10 = 0;
-uint8_t data11 = 0;
-float data12 = 0.0;
-
 void chassis_task(void const *pvParameters)
 {
     osDelay(CHASSIS_TASK_INIT_TIME);  // 等待电机初始化
     PIDs_init();                      // 初始化PID
     Filters_init();
-#ifndef MINER
-    rc_p = get_remote_control_point();  // 获取遥控器数据和NUC数据指针
-    robotMode = get_robot_present_mode();
-#endif
     nuc_p = get_nuc_control_point();
     remoteControl_p = get_usart_remote_control_p();
     custom_robot_p = get_custom_robot_P();
@@ -399,16 +246,11 @@ initYawMid=(fp32)betweenTwoSTMMessage_p->yawAngle*PI/(fp32)INT16_MAX-*yawAngle_p
 #endif
 
     while (1) {
-        data12 = nuc_p->vx;
         analyse_total_control();
 #ifndef MINER_ARM
         refresh_ECD();
 #else
 #endif
-        data8 = custom_robot_p->data[1];
-        data9 = custom_robot_p->data[2];
-        data10 = custom_robot_p->data[3];
-        data11 = custom_robot_p->data[4];
         // robot_id_for_test=RobotStatus.robot_id;
 
         first_order_filt();

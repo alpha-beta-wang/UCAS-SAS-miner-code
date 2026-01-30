@@ -1,6 +1,8 @@
 #ifndef SAS_GIMBAL_H
 #define SAS_GIMBAL_H
 
+#include <cstdlib>
+#include <cmath>
 #include "arm_math.h"
 #include "arm_task.h"
 #include "bsp_led.h"
@@ -18,7 +20,6 @@
 #include "remote_control.h"
 #include "robot_config.h"
 #include "robot_total_mode_task.h"
-#include "shoot_task.h"
 #include "struct_typedef.h"
 #include "user_lib.h"
 
@@ -37,21 +38,6 @@ extern "C" {
 // 这段时间为SAFE_AUTO_SHIFT_TIME 单位ms
 #define SAFE_AUTO_SHIFT_TIME 1500
 
-#ifdef INFANTRY
-#    define PITCH_TEST_RAD_MIN (-0.20f)
-#    define PITCH_TEST_RAD_MAX (0.40f)  // 0.26
-#endif
-
-#ifdef HERO
-#    define PITCH_TEST_RAD_MIN (-0.40f)
-#    define PITCH_TEST_RAD_MAX (0.68f)
-#endif
-
-#ifdef SENTRY
-#    define PITCH_TEST_RAD_MIN (-0.3f)  // 待测试
-#    define PITCH_TEST_RAD_MAX (0.3f)
-#endif
-
 #ifdef MINER_GIMBAL_CHASSIS
 #    define PITCH_LIMIT_RAD_MIN (-1.0f)
 #    define PITCH_LIMIT_RAD_MAX (0.8f)
@@ -60,86 +46,6 @@ extern "C" {
 #endif
 
 /**********************PID控制参数********************/
-#ifdef INFANTRY
-// 输入角度 rad ，输出角速度rad/s 的PID系数
-#    define PITCH_AGL_KP 15.0f
-#    define PITCH_AGL_KI 0.0f
-#    define PITCH_AGL_KD 1.0f
-#    define PITCH_AGL_SPD_MAX_OUT (100.0f)
-#    define PITCH_AGL_SPD_MAX_IOUT (0.7f)
-
-// 输入角速度 rad/s 、输出电压 int16_t 的PID系数
-#    define PITCH_SPD_KP 5000.0f  // 8000.0f
-#    define PITCH_SPD_KI 0.0f
-#    define PITCH_SPD_KD 0.0f
-#    define PITCH_VOLT_MAX_OUT 20000.0f
-#    define PITCH_VOLT_MAX_IOUT 5000.0f
-
-#    define YAW_AGL_KP 15.0f
-#    define YAW_AGL_KI 0.0f
-#    define YAW_AGL_KD 1.0f
-#    define YAW_AGL_SPD_MAX_OUT (1000.0f)
-#    define YAW_AGL_SPD_MAX_IOUT (0.7f)
-
-#    define YAW_SPD_KP 3000.0f  // 10000.0
-#    define YAW_SPD_KI 0.0f
-#    define YAW_SPD_KD 10.0f
-#    define YAW_VOLT_MAX_OUT 14000.0f
-#    define YAW_VOLT_MAX_IOUT 5000.0f
-#endif
-
-#ifdef HERO
-#    define PITCH_AGL_KP 50.0f
-#    define PITCH_AGL_KI 0.0f
-#    define PITCH_AGL_KD 0.0f
-#    define PITCH_AGL_SPD_MAX_OUT (200.0f)
-#    define PITCH_AGL_SPD_MAX_IOUT (0.7f)
-
-#    define PITCH_SPD_KP 4000.0f
-#    define PITCH_SPD_KI 0.0f
-#    define PITCH_SPD_KD 0.0f
-#    define PITCH_VOLT_MAX_OUT 20000.0f
-#    define PITCH_VOLT_MAX_IOUT 5000.0f
-
-#    define YAW_AGL_KP 25.0f
-#    define YAW_AGL_KI 0.0f
-#    define YAW_AGL_KD 0.0f
-#    define YAW_AGL_SPD_MAX_OUT (1000.0f)
-#    define YAW_AGL_SPD_MAX_IOUT (0.7f)
-
-#    define YAW_SPD_KP 4500.0f
-#    define YAW_SPD_KI 0.0f
-#    define YAW_SPD_KD 0.0f
-#    define YAW_VOLT_MAX_OUT 11000.0f
-#    define YAW_VOLT_MAX_IOUT 5000.0f
-#endif
-
-#ifdef SENTRY  // 待测试
-#    define PITCH_AGL_KP 40.0f
-#    define PITCH_AGL_KI 0.0f
-#    define PITCH_AGL_KD 0.0f
-#    define PITCH_AGL_SPD_MAX_OUT (40.0f)
-#    define PITCH_AGL_SPD_MAX_IOUT (0.7f)
-
-#    define PITCH_SPD_KP 4000.0f
-#    define PITCH_SPD_KI 0.0f
-#    define PITCH_SPD_KD 0.0f
-#    define PITCH_VOLT_MAX_OUT 20000.0f
-#    define PITCH_VOLT_MAX_IOUT 40.0f
-
-#    define YAW_AGL_KP 13.0f
-#    define YAW_AGL_KI 0.0f
-#    define YAW_AGL_KD 0.0f
-#    define YAW_AGL_SPD_MAX_OUT (80.0f)
-#    define YAW_AGL_SPD_MAX_IOUT (0.7f)
-
-#    define YAW_SPD_KP 18000.0f
-#    define YAW_SPD_KI 0.0f
-#    define YAW_SPD_KD 0.0f
-#    define YAW_VOLT_MAX_OUT 20000.0f
-#    define YAW_VOLT_MAX_IOUT 5000.0f
-#endif
-
 #ifdef MINER_GIMBAL_CHASSIS  // 待测试
 #    define PITCH_AGL_KP 80.0f
 #    define PITCH_AGL_KI 0.0f
@@ -188,10 +94,6 @@ extern "C" {
 #endif
 
 #define PID_DEATH_AREA 0.005  // 防止I不断累积
-
-#ifdef SENTRY
-#    define GIMBAL_AUTO_SPIN_SPEED (1.0f)
-#endif
 
 #define limit_angle(input, output, min, max) \
     {                                        \

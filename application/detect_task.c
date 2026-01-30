@@ -288,9 +288,6 @@ static void detect_init(uint32_t time)
             {10, 10, 11},   //motor1
             {10, 10, 10},   //motor2
 #endif
-#ifdef SENTRY
-            {10,10,13},     // shift
-#endif
             {2, 3, 7},      //board gyro
             {5, 5, 7},      //board accel
             {40, 200, 7},   //board mag

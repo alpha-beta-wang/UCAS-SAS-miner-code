@@ -25,19 +25,11 @@ typedef struct
     uint8_t start : 8;  // 开始符号，'S'
     int8_t pitch : 8;   // 云台旋转动作，向上为正
     int16_t yaw : 16;   // 云台旋转动作，逆时针为正
-#    ifdef SENTRY
-    int8_t pitchWithoutIMU : 8;  // 云台旋转动作，向上为正
-    int16_t yawWithoutIMU : 16;  // 云台旋转动作，逆时针为正
-#    endif
     int16_t x : 16;     // 云台坐标系下,底盘的x速度
     int16_t y : 16;     // 云台坐标系下,底盘的y速度
     int16_t w : 16;     // 云台坐标系下,底盘的角速度w
     uint8_t shoot : 8;  // 是否发射（拨弹轮启动）
-#    ifdef SENTRY
-    uint8_t shootUp : 8;  // 保留位,默认为0
-#    else
     uint8_t reserved : 8;  // 保留位,默认为0
-#    endif
     uint8_t checksum : 8;  // 校验和
     uint8_t end : 8;       // 结尾标志符号，'E'
 } fromNUC_t;

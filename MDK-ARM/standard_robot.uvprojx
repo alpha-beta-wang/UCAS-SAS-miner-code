@@ -625,11 +625,6 @@
               <FilePath>..\SAS_Code\robot_total_mode_task.c</FilePath>
             </File>
             <File>
-              <FileName>shoot_task.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\SAS_Code\shoot_task.c</FilePath>
-            </File>
-            <File>
               <FileName>CAN_receive.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\SAS_Code\IO\CAN_receive.c</FilePath>

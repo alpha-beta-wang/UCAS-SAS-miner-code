@@ -171,32 +171,6 @@ void get_power_limit(uint16_t *powerLimit){
     *powerLimit=robot_state.chassis_power_limit;
 }
 
-
-void get_shoot_heat_limit_and_heat_infantry(uint16_t *heat_limit, uint16_t *heat)
-{
-    *heat_limit = robot_state.shooter_barrel_heat_limit;
-    *heat = power_heat_data_t.shooter_17mm_1_barrel_heat;
-}
-
-void get_shoot_heat_limit_and_heat_hero(uint16_t *heat_limit, uint16_t *heat)
-{
-    *heat_limit = robot_state.shooter_barrel_heat_limit;
-    *heat = power_heat_data_t.shooter_42mm_barrel_heat;
-}
-
-
-void get_shoot_heat_limit_and_heat_sentry_1(uint16_t *heat_limit, uint16_t *heat)
-{
-    *heat_limit = robot_state.shooter_barrel_heat_limit;
-    *heat = power_heat_data_t.shooter_17mm_1_barrel_heat;
-}
-
-// void get_shoot_heat_limit_and_heat_sentry_2(uint16_t *heat_limit, uint16_t *heat)
-// {
-//     *heat_limit = robot_state.shooter_barrel_heat_limit;
-//     *heat = power_heat_data_t.shooter_17mm_2_barrel_heat;
-// }
-
 uint8_t get_robot_id(void)
 {
     return robot_state.robot_id;
@@ -205,10 +179,6 @@ int game_not_started(void)
 {
     return (game_state.game_progress < PROGRESS_BATTLE);
 }
-// #ifdef SENTRY_CHASSIS
-// uint8_t get_power_LIMITE(void){
-//     return (uint8_t)robot_state.chassis_power_limit;
-// }
 
 // uint8_t get_power(void){
 //     return (uint8_t)power_heat_data_t.chassis_power;
@@ -218,17 +188,6 @@ int game_not_started(void)
 //     return (uint8_t)power_heat_data_t.buffer_energy;
 // }
 
-uint16_t get_shoot_heat_limit(void){
-    return robot_state.shooter_barrel_heat_limit;
-}
-
-uint16_t get_shoot_heat_1(void){
-    return power_heat_data_t.shooter_17mm_1_barrel_heat;
-}
-
-// // uint16_t get_shoot_heat_2(void){
-// //     return power_heat_data_t.shooter_17mm_2_barrel_heat;
-// // }
 
 // #endif
 
@@ -239,35 +198,6 @@ uint16_t get_shoot_heat_1(void){
 // uint8_t get_whether_armor_hurt(void){
 //     return (uint8_t)(robot_hurt_t.HP_deduction_reason);
 // }
-
-#ifdef SENTRY
-uint8_t get_game_progress(void){
-    return game_state.game_progress;
-}
-uint16_t get_stage_remaining_time(void){
-    return game_state.stage_remain_time;
-}
-uint16_t get_bullet_remaining(void){
-    return bullet_remaining_t.projectile_allowance_17mm;
-}
-uint8_t get_centerGain(void){
-    return (uint8_t)((rfid_status_t.rfid_status&0x00800000)>>23);
-}
-uint8_t get_current_HP(void){
-    return (uint8_t)(robot_state.current_HP/10);
-}
-uint8_t get_maximum_HP(void){
-    return (uint8_t)(robot_state.maximum_HP/10);
-}
-uint8_t get_red_HP(void){
-    return (uint8_t)((game_robot_HP_t.red_1_robot_HP + game_robot_HP_t.red_3_robot_HP + game_robot_HP_t.red_4_robot_HP + game_robot_HP_t.red_7_robot_HP) / 10);
-}
-uint8_t get_blue_HP(void){
-    return (uint8_t)((game_robot_HP_t.blue_1_robot_HP + game_robot_HP_t.blue_3_robot_HP + game_robot_HP_t.blue_4_robot_HP + game_robot_HP_t.blue_7_robot_HP) / 10);
-}
-
-#endif
-
 
 #ifdef USE_USART
 #ifndef TEST_USART

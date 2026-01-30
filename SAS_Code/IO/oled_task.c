@@ -100,7 +100,6 @@ void oled_task(void const * argument)
                     OLED_printf(3, 2, "%d", get_battery_percentage());
                 }
 
-                #ifndef SENTRY
                 OLED_show_string(90, 3, "DBUS");
                 OLED_show_graphic(115, 3, &check_box[error_list_local[DBUS_TOE].error_exist]);
                 for(i = CHASSIS_LF_M_TOE; i < SHOOT_FRIC_R_TOE + 1; i++)
@@ -111,41 +110,6 @@ void oled_task(void const * argument)
                     OLED_show_char(show_col + 6, show_row, '0'+i);
                     OLED_show_graphic(show_col + 12, show_row, &check_box[error_list_local[i].error_exist]);
                 }
-                #else
-                #ifdef SENTRY_CHASSIS
-                for(i = CHASSIS_LF_M_TOE; i < YAW_DOWN_G_TOE + 1; i++)
-                {
-                    show_col = ((i-1) * 32) % 128;
-                    show_row = 15 + (i-1) / 4 * 12;
-                    OLED_show_char(show_col, show_row, 'M');
-                    OLED_show_char(show_col + 6, show_row, '0'+i);
-                    OLED_show_graphic(show_col + 12, show_row, &check_box[error_list_local[i].error_exist]);
-                }
-                i=GIMBALSTM32_TOE;
-                show_col = ((i-1) * 32) % 128;
-                show_row = 15 + (i-1) / 4 * 12;
-                OLED_show_string(show_col, show_row, "STM");
-                OLED_show_graphic(show_col + 18, show_row, &check_box[error_list_local[i].error_exist]);
-                #endif
-                #ifdef SENTRY_GIMBAL
-                OLED_show_string(90, 3, "DBUS");
-                OLED_show_graphic(115, 3, &check_box[error_list_local[DBUS_TOE].error_exist]);
-                for(i = YAW_UP_TOE; i < SHOOT_DOWN_TRIGGER_TOE; i++)
-                {
-                    show_col = ((i-1) * 32) % 128;
-                    show_row = 15 + (i-1) / 4 * 12;
-                    OLED_show_char(show_col, show_row, 'M');
-                    OLED_show_char(show_col + 6, show_row, '0'+i);
-                    OLED_show_graphic(show_col + 12, show_row, &check_box[error_list_local[i].error_exist]);
-                }
-                i=SHOOT_DOWN_TRIGGER_TOE;
-                show_col = ((i-1) * 32) % 128;
-                show_row = 15 + (i-1) / 4 * 12;
-                OLED_show_char(show_col, show_row, 'M');
-                OLED_show_string(show_col + 6, show_row, "10");
-                OLED_show_graphic(show_col + 18, show_row, &check_box[error_list_local[i].error_exist]);
-                #endif
-                #endif
                 for(i = BOARD_GYRO_TOE; i < REFEREE_TOE + 1; i++)
                 {
                     show_col = ((i-1) * 32) % 128;
@@ -160,14 +124,10 @@ void oled_task(void const * argument)
                 OLED_show_graphic(show_col + 18, show_row, &check_box[error_list_local[i].error_exist]);
                 #endif
                 #ifdef OLED_SENTRY_GIMBAL_WITHOUT_IMU
-                #ifdef SENTRY
-                oled_gimbal_without_imu();
-                #endif
+                
                 #endif
                 #ifdef OLED_GIMBAL_WITH_IMU
-                #ifndef SENTRY_CHASSIS
-                oled_gimbal_with_imu();
-                #endif
+                
                 #endif
                 #ifdef OLED_CAN_RECEIVE
                 oled_can_receive();

@@ -33,7 +33,6 @@ int test_miner_nuc = 0;
         (ptr)->temperate = (data)[6];                                  \
     }
 
-#ifdef MINER
 void DM_GET_MOTOR_MEASURE(DM_motor_measure_t *ptr, uint8_t *data)
 {
     (ptr)->para.id = (data[0]) & 0x0F;
@@ -48,8 +47,6 @@ void DM_GET_MOTOR_MEASURE(DM_motor_measure_t *ptr, uint8_t *data)
     (ptr)->para.Tcoil = (fp32)(data[7]);
 }
 
-#endif
-
 #define GET_NUC_MEASURE(ptr, data) \
     {                              \
         decode_serial(data, ptr);  \
@@ -58,51 +55,29 @@ void DM_GET_MOTOR_MEASURE(DM_motor_measure_t *ptr, uint8_t *data)
         detect_hook(MINI_PC_TOE);  \
     }
 static motor_measure_t motor_robot[LENGTH_OF_MOTOR_ID];
-#ifdef MINER
 int test_miner_enable = 0;
 static DM_motor_measure_t DM_motor_robot[DM_MOTOR_NUM];
 
-#endif
 static CAN_TxHeaderTypeDef can_tx_message;
 static uint8_t can_send_data[8];
-#ifdef MINER
+
 betweenTwoSTM_t betweenTwoSTMMessage;
 SerialArm_down_t serialArmDownMessage1;
 SerialArm_down_t serialArmDownMessage4;
-#endif
+
 #ifdef USE_CAN
-static fromNUC_t nuc_ctrl_raw;
 static NUC_can_cmd_decoded_t nuc_ctrl;
 static uint8_t gimbalreadmark = NUC_DATA_NOT_AVAILABLE; // 数据使用标志，值为0表明数据不可用（已使用过），值为1表明数据可用（被接收后尚未被使用）
-static uint8_t shootreadmark = NUC_DATA_NOT_AVAILABLE;
 #endif
 
 #ifdef STM_STUDIO_CAN_SEND
-#ifdef SENTRY
-int16_t shootDownFricLSend;
-int16_t shootDownFricRSend;
-int16_t shootDownTriggerSend;
-#endif
 
 #endif
 
 #ifdef CAN_RECEIVE
-#ifdef HERO
-int16_t yawMotorReceive;
-int16_t pitchMotorReceive;
-int16_t shootMotorReceive;
-int16_t triggerMotorReceive;
-#endif
-#ifdef SENTRY_GIMBAL
-int16_t shootDownFricLReceive;
-int16_t shootDownFricRReceive;
-int16_t shootDownTriggerReceive;
-#endif
+
 #endif
 
-#ifdef SENTRY_GIMBAL
-static power_and_heat_t powerAndHeat;
-#endif
 /**
  * @brief          hal库CAN回调函数,接收电机数据
  * @param[in]      hcan:CAN句柄指针
@@ -114,79 +89,6 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
     uint8_t rx_data[8];
 
     HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &rx_header, rx_data);
-#ifdef SENTRY
-#ifndef CAN_RECEIVE
-    switch (rx_header.StdId)
-    {
-    case CAN_3508_M1_ID:
-    case CAN_3508_M2_ID:
-    case CAN_3508_M3_ID:
-    case CAN_3508_M4_ID:
-    case CAN_YAW_MOTOR_ID:
-    case CAN_PIT_MOTOR_ID:
-    case CAN_TRIGGER_MOTOR_ID:
-    {
-        static uint8_t i = 0;
-        // get motor id
-        // 根据我们实际使用的修改
-        i = rx_header.StdId - CAN_3508_M1_ID;
-        if ((hcan == &SHOOT_CAN) && (i == 0 || i == 1 || i == 2))
-        {
-            GET_MOTOR_MEASURE(&motor_robot[i + SHOOT_FRIC_L], rx_data);
-            detect_hook(SHOOT_FRIC_L_TOE + i);
-            break;
-        }
-
-        GET_MOTOR_MEASURE(&motor_robot[i], rx_data);
-        detect_hook(CHASSIS_LF_M_TOE + i);
-        break;
-    }
-
-    case CAN_FROM_NUC:
-    {
-        test_miner_nuc++;
-        GET_NUC_MEASURE(&nuc_ctrl, rx_data);
-    }
-
-    default:
-    {
-        break;
-    }
-    }
-#else
-    if (hcan == &SHOOT_CAN)
-    {
-        switch (rx_header.StdId)
-        {
-        case CAN_GIMBAL_ALL_ID:
-            pitchMotorReceive = (int16_t)(rx_data[2] << 8 | rx_data[3]);
-            triggerMotorReceive = (int16_t)(rx_data[4] << 8 | rx_data[5]);
-            break;
-        case CAN_SHOOT_ALL_ID:
-            shootMotorReceive = (int16_t)(rx_data[0] << 8 | rx_data[1]);
-            break;
-        default:
-        {
-            break;
-        }
-        }
-    }
-    else
-    {
-        switch (rx_header.StdId)
-        {
-        case CAN_YAW_CAN1_ID:
-            yawMotorReceive = (int16_t)(rx_data[0] << 8 | rx_data[1]);
-            break;
-        default:
-        {
-            break;
-        }
-        }
-    }
-
-#endif
-#elif defined(MINER)
 #ifdef MINER_GIMBAL_CHASSIS
     if (hcan == &BETWEEN_TWO_STM_CAN)
     {
@@ -352,82 +254,8 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
         }
     }
 #endif
-#else
-#ifndef CAN_RECEIVE
-    switch (rx_header.StdId)
-    {
-    case CAN_3508_M1_ID:
-    case CAN_3508_M2_ID:
-    case CAN_3508_M3_ID:
-    case CAN_3508_M4_ID:
-    case CAN_YAW_MOTOR_ID:
-    case CAN_PIT_MOTOR_ID:
-    case CAN_TRIGGER_MOTOR_ID:
-    {
-        static uint8_t i = 0;
-        // get motor id
-        // 根据我们实际使用的修改
-        i = rx_header.StdId - CAN_3508_M1_ID;
-        if ((hcan == &SHOOT_CAN) && (i == 0 || i == 1))
-        {
-            GET_MOTOR_MEASURE(&motor_robot[i + SHOOT_FRIC_L], rx_data);
-            detect_hook(SHOOT_FRIC_L_TOE + i);
-            break;
-        }
-
-        GET_MOTOR_MEASURE(&motor_robot[i], rx_data);
-        detect_hook(CHASSIS_LF_M_TOE + i);
-        break;
-    }
-
-    case CAN_FROM_NUC:
-    {
-        GET_NUC_MEASURE(&nuc_ctrl, rx_data);
-    }
-
-    default:
-    {
-        break;
-    }
-    }
-#else
-    if (hcan == &SHOOT_CAN)
-    {
-        switch (rx_header.StdId)
-        {
-        case CAN_GIMBAL_ALL_ID:
-            pitchMotorReceive = (int16_t)(rx_data[2] << 8 | rx_data[3]);
-            triggerMotorReceive = (int16_t)(rx_data[4] << 8 | rx_data[5]);
-            break;
-        case CAN_SHOOT_ALL_ID:
-            shootMotorReceive = (int16_t)(rx_data[0] << 8 | rx_data[1]);
-            break;
-        default:
-        {
-            break;
-        }
-        }
-    }
-    else
-    {
-        switch (rx_header.StdId)
-        {
-        case CAN_YAW_CAN1_ID:
-            yawMotorReceive = (int16_t)(rx_data[0] << 8 | rx_data[1]);
-            break;
-        default:
-        {
-            break;
-        }
-        }
-    }
-
-#endif
-
-#endif
 }
 
-#ifdef MINER
 
 /**
  * @brief  通过CAN总线发送板间通信数据帧1
@@ -835,160 +663,13 @@ void CAN_cmd_camera_lifting(int16_t motor2)
     HAL_CAN_AddTxMessage(&GIMBAL_CAMERA_CAN, &can_tx_message, can_send_data, &send_mail_box);
 }
 
-#else
-#ifndef HERO
-void CAN_cmd_gimbal(int16_t pitch, int16_t shoot)
-{
-    uint32_t send_mail_box;
-    can_tx_message.StdId = CAN_GIMBAL_ALL_ID;
-    can_tx_message.IDE = CAN_ID_STD;
-    can_tx_message.RTR = CAN_RTR_DATA;
-    can_tx_message.DLC = 0x08;
-    can_send_data[0] = 0;
-    can_send_data[1] = 0;
-    can_send_data[2] = (pitch >> 8);
-    can_send_data[3] = pitch;
-    can_send_data[4] = (shoot >> 8);
-    can_send_data[5] = shoot;
-    can_send_data[6] = 0;
-    can_send_data[7] = 0;
-    HAL_CAN_AddTxMessage(&GIMBAL_CAN, &can_tx_message, can_send_data, &send_mail_box);
-}
 
-void CAN_cmd_shoot(int16_t motor5, int16_t motor6)
-{
-    uint32_t send_mail_box;
-    can_tx_message.StdId = CAN_SHOOT_ALL_ID;
-    can_tx_message.IDE = CAN_ID_STD;
-    can_tx_message.RTR = CAN_RTR_DATA;
-    can_tx_message.DLC = 0x08;
-    can_send_data[0] = (motor5 >> 8);
-    can_send_data[1] = motor5;
-    can_send_data[2] = (motor6 >> 8);
-    can_send_data[3] = motor6;
-    can_send_data[4] = 0;
-    can_send_data[5] = 0;
-    can_send_data[6] = 0;
-    can_send_data[7] = 0;
-    HAL_CAN_AddTxMessage(&SHOOT_CAN, &can_tx_message, can_send_data, &send_mail_box);
-}
-#else
-void CAN_cmd_gimbal(int16_t pitch)
-{
-    uint32_t send_mail_box;
-    can_tx_message.StdId = CAN_GIMBAL_ALL_ID;
-    can_tx_message.IDE = CAN_ID_STD;
-    can_tx_message.RTR = CAN_RTR_DATA;
-    can_tx_message.DLC = 0x08;
-    can_send_data[0] = 0;
-    can_send_data[1] = 0;
-    can_send_data[2] = (pitch >> 8);
-    can_send_data[3] = pitch;
-    can_send_data[4] = 0;
-    can_send_data[5] = 0;
-    can_send_data[6] = 0;
-    can_send_data[7] = 0;
-    HAL_CAN_AddTxMessage(&GIMBAL_CAN, &can_tx_message, can_send_data, &send_mail_box);
-}
-
-void CAN_cmd_shoot(int16_t motor5, int16_t motor6, int16_t shoot)
-{
-    uint32_t send_mail_box;
-    can_tx_message.StdId = CAN_SHOOT_ALL_ID;
-    can_tx_message.IDE = CAN_ID_STD;
-    can_tx_message.RTR = CAN_RTR_DATA;
-    can_tx_message.DLC = 0x08;
-    can_send_data[0] = (motor5 >> 8);
-    can_send_data[1] = motor5;
-    can_send_data[2] = (motor6 >> 8);
-    can_send_data[3] = motor6;
-    can_send_data[4] = 0;
-    can_send_data[5] = 0;
-    can_send_data[6] = 0;
-    can_send_data[7] = 0;
-    HAL_CAN_AddTxMessage(&SHOOT_CAN, &can_tx_message, can_send_data, &send_mail_box);
-
-    can_tx_message.StdId = CAN_SHOOT_TRIGGER_ID;
-    can_tx_message.IDE = CAN_ID_STD;
-    can_tx_message.RTR = CAN_RTR_DATA;
-    can_tx_message.DLC = 0x08;
-    can_send_data[0] = 0;
-    can_send_data[1] = 0;
-    can_send_data[2] = 0;
-    can_send_data[3] = 0;
-    can_send_data[4] = (shoot >> 8);
-    can_send_data[5] = shoot;
-    can_send_data[6] = 0;
-    can_send_data[7] = 0;
-    HAL_CAN_AddTxMessage(&CHASSIS_CAN, &can_tx_message, can_send_data, &send_mail_box);
-}
-#endif
-
-void CAN_cmd_yaw(int16_t yaw)
-{
-    uint32_t send_mail_box;
-    can_tx_message.StdId = CAN_YAW_CAN1_ID;
-    can_tx_message.IDE = CAN_ID_STD;
-    can_tx_message.RTR = CAN_RTR_DATA;
-    can_tx_message.DLC = 0x08;
-    can_send_data[0] = (yaw >> 8);
-    can_send_data[1] = yaw;
-    can_send_data[2] = 0;
-    can_send_data[3] = 0;
-    can_send_data[4] = 0;
-    can_send_data[5] = 0;
-    can_send_data[6] = 0;
-    can_send_data[7] = 0;
-    HAL_CAN_AddTxMessage(&CHASSIS_CAN, &can_tx_message, can_send_data, &send_mail_box);
-}
-
-void CAN_cmd_chassis(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor4)
-{
-    uint32_t send_mail_box;
-    can_tx_message.StdId = CAN_CHASSIS_ALL_ID;
-    can_tx_message.IDE = CAN_ID_STD;
-    can_tx_message.RTR = CAN_RTR_DATA;
-    can_tx_message.DLC = 0x08;
-    can_send_data[0] = motor1 >> 8;
-    can_send_data[1] = motor1;
-    can_send_data[2] = motor2 >> 8;
-    can_send_data[3] = motor2;
-    can_send_data[4] = motor3 >> 8;
-    can_send_data[5] = motor3;
-    can_send_data[6] = motor4 >> 8;
-    can_send_data[7] = motor4;
-
-    HAL_CAN_AddTxMessage(&CHASSIS_CAN, &can_tx_message, can_send_data, &send_mail_box);
-}
-
-#ifdef SENTRY
-void CAN_cmd_shift(int16_t motor)
-{
-    uint32_t send_mail_box;
-    can_tx_message.StdId = CAN_SHOOT_ALL_ID;
-    can_tx_message.IDE = CAN_ID_STD;
-    can_tx_message.RTR = CAN_RTR_DATA;
-    can_tx_message.DLC = 0x08;
-    can_send_data[0] = 0;
-    can_send_data[1] = 0;
-    can_send_data[2] = 0;
-    can_send_data[3] = 0;
-    can_send_data[4] = motor >> 8;
-    can_send_data[5] = motor;
-    can_send_data[6] = 0;
-    can_send_data[7] = 0;
-    HAL_CAN_AddTxMessage(&SHOOT_CAN, &can_tx_message, can_send_data, &send_mail_box);
-}
-#endif
-
-#endif
 
 const motor_measure_t *get_motor_measure_point(uint8_t i)
 {
     return &motor_robot[i];
 }
 
-#ifdef MINER
 betweenTwoSTM_t *get_between_two_STM_message_point(void)
 {
     return &betweenTwoSTMMessage;
@@ -1025,7 +706,6 @@ fp32 uint_to_float(int32_t x_int, fp32 x_min, fp32 x_max, int32_t bits) // 用�
     float offset = x_min;
     return ((float)x_int) * span / ((float)((1 << bits) - 1)) + offset;
 }
-#endif
 
 #ifdef USE_CAN
 const NUC_can_cmd_decoded_t *get_nuc_control_point(void)
@@ -1048,21 +728,6 @@ void gimbal_clear_read_mark(void)
 int gimbal_NUC_is_available(void)
 {
     return (gimbalreadmark == NUC_DATA_AVAILABLE);
-}
-// 发射
-void shoot_set_read_mark(void)
-{
-    shootreadmark = NUC_DATA_AVAILABLE; // 数据刚刚被接收，尚未使用
-}
-
-void shoot_clear_read_mark(void)
-{
-    shootreadmark = NUC_DATA_NOT_AVAILABLE;
-}
-
-int shoot_NUC_is_available(void)
-{
-    return (shootreadmark == NUC_DATA_AVAILABLE);
 }
 
 int found_armor(void)
@@ -1095,37 +760,6 @@ int found_armor(void)
 
 static uint8_t sendToNuc[8];
 
-#ifdef SENTRY
-void CAN_cmd_nuc(void)
-{
-    uint32_t send_mail_box;
-    can_tx_message.StdId = CAN_TO_NUC;
-    can_tx_message.IDE = CAN_ID_STD;
-    can_tx_message.RTR = CAN_RTR_DATA;
-    can_tx_message.DLC = 0x08;
-    sendToNuc[0] = ((get_bullet_remaining() << 1) | (get_centerGain())) >> 8;
-    sendToNuc[1] = (get_bullet_remaining() << 1) | (get_centerGain());
-    sendToNuc[2] = ((get_stage_remaining_time() << 3) | (get_game_progress())) >> 8;
-    sendToNuc[3] = (get_stage_remaining_time() << 3) | (get_game_progress());
-    sendToNuc[4] = get_current_HP();
-    sendToNuc[5] = get_maximum_HP();
-    sendToNuc[6] = get_red_HP();
-    sendToNuc[7] = get_blue_HP();
-    HAL_CAN_AddTxMessage(&CHASSIS_CAN, &can_tx_message, sendToNuc, &send_mail_box);
-}
-#endif
-#ifdef SENTRY_CHASSIS
-void to_nuc_send_task(void const *pvParameters)
-{
-    osDelay(ROBOT_NUC_TASK_INIT_TIME);
-    while (1)
-    {
-
-        CAN_cmd_nuc();
-        osDelay(ROBOT_NUC_TASK_TIME);
-    }
-}
-#endif
 #endif
 
 #ifdef OLED_CAN_RECEIVE

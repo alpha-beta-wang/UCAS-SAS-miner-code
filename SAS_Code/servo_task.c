@@ -48,31 +48,31 @@ void servo_task(void const * argument)
     while(1)
     {
         if(key_has_changed()){
-            if(remoteControl_p->keyboard_value&BULLET_BASE_OPEN){
-                #ifdef LED_SERVO
-                aRGB_led_show(0xFF00FF00);
-                #endif
-                target_pwm = SERVO_OPEN_PWM;
-            }
-            else if(remoteControl_p->keyboard_value&BULLET_BASE_CLOSE){
-                #ifdef LED_SERVO
-                aRGB_led_show(0xFFFF0000);
-                #endif
-                target_pwm = SERVO_CLOSE_PWM;
-            }
+            // if(remoteControl_p->keyboard_value&BULLET_BASE_OPEN){
+            //     #ifdef LED_SERVO
+            //     aRGB_led_show(0xFF00FF00);
+            //     #endif
+            //     target_pwm = SERVO_OPEN_PWM;
+            // }
+            // else if(remoteControl_p->keyboard_value&BULLET_BASE_CLOSE){
+            //     #ifdef LED_SERVO
+            //     aRGB_led_show(0xFFFF0000);
+            //     #endif
+            //     target_pwm = SERVO_CLOSE_PWM;
+            // }
         }else{
-            if(switch_is_up(rc_p->rc.ch[RC_CHOOSE_Y_OR_W])){
-                #ifdef LED_SERVO
-                aRGB_led_show(0xFF00FF00);
-                #endif
-                target_pwm = SERVO_OPEN_PWM;
-            }
-            else if(switch_is_down(rc_p->rc.ch[RC_CHOOSE_Y_OR_W])){
-                #ifdef LED_SERVO
-                aRGB_led_show(0xFFFF0000);
-                #endif
-                target_pwm = SERVO_CLOSE_PWM;
-            }
+            // if(switch_is_up(rc_p->rc.ch[RC_CHOOSE_Y_OR_W])){
+            //     #ifdef LED_SERVO
+            //     aRGB_led_show(0xFF00FF00);
+            //     #endif
+            //     target_pwm = SERVO_OPEN_PWM;
+            // }
+            // else if(switch_is_down(rc_p->rc.ch[RC_CHOOSE_Y_OR_W])){
+            //     #ifdef LED_SERVO
+            //     aRGB_led_show(0xFFFF0000);
+            //     #endif
+            //     target_pwm = SERVO_CLOSE_PWM;
+            // }
         }
         for(uint8_t i = 0; i < 7; i++)
         {
