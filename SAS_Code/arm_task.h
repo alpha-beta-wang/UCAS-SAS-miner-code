@@ -1,7 +1,10 @@
 #ifndef SAS_ARM_H
 #define SAS_ARM_H
 
-#include "CAN_receive.h"
+#include "service_can.h"
+#include "motor_ctrl.h"
+#include "motor_damiao.h"
+#include "motor_dji.h"
 #include "robot_config.h"
 #include "robot_total_mode_task.h"
 #include "arm_math.h"
@@ -169,19 +172,19 @@ typedef struct
 } Matrix4x4;
 
 // 铰链电机（M3508）控制结构体
-typedef struct
-{
-    uint16_t ecd;        ///< 电机编码器值
-    int16_t nowSpeed;    ///< 当前转速 (rpm)
-    int16_t wantedSpeed; ///< 期望转速 (rpm)
-    int16_t giveVolt;    ///< 给定电压
-    int16_t revolutions; ///< 电机旋转圈数
+// typedef struct
+// {
+//     uint16_t ecd;        ///< 电机编码器值
+//     int16_t nowSpeed;    ///< 当前转速 (rpm)
+//     int16_t wantedSpeed; ///< 期望转速 (rpm)
+//     int16_t giveVolt;    ///< 给定电压
+//     int16_t revolutions; ///< 电机旋转圈数
 
-    uint8_t zeroCurrentMark; ///< 电流清零标志
-    uint8_t isInit;          ///< 初始化完成标志
+//     uint8_t zeroCurrentMark; ///< 电流清零标志
+//     uint8_t isInit;          ///< 初始化完成标志
 
-    pid_type_def spdPID; ///< 速度环PID控制器。输入转速rpm, 输出GM3508电压 int16
-} hingeMotorCtrl_t;
+//     pid_type_def spdPID; ///< 速度环PID控制器。输入转速rpm, 输出GM3508电压 int16
+// } hingeMotorCtrl_t;
 
 #define limit_angle(input, output, min, max) \
     {                                        \

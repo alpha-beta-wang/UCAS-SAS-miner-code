@@ -7,7 +7,7 @@
 #define MINER
 
 #ifdef MINER
-#    define MINER_GIMBAL_CHASSIS
+// #    define MINER_GIMBAL_CHASSIS
 #    ifdef MINER_GIMBAL_CHASSIS
 #        define GIMBAL_WITH_IMU
 #        define MECANUM_WHEELS

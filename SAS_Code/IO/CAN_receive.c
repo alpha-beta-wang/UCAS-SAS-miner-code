@@ -83,178 +83,178 @@ static uint8_t gimbalreadmark = NUC_DATA_NOT_AVAILABLE; // 数据使用标志，
  * @param[in]      hcan:CAN句柄指针
  * @retval         none
  */
-void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
-{
-    CAN_RxHeaderTypeDef rx_header;
-    uint8_t rx_data[8];
+// void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
+// {
+//     CAN_RxHeaderTypeDef rx_header;
+//     uint8_t rx_data[8];
 
-    HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &rx_header, rx_data);
-#ifdef MINER_GIMBAL_CHASSIS
-    if (hcan == &BETWEEN_TWO_STM_CAN)
-    {
-        switch (rx_header.StdId)
-        {
-        case CAN_G_STM1_CAN_ID:
-        {
-            betweenTwoSTMMessage.robotMode = (uint8_t)rx_data[0];
-            betweenTwoSTMMessage.switch_A = (uint8_t)rx_data[1];
-            betweenTwoSTMMessage.switch_B = (uint8_t)rx_data[2];
-            betweenTwoSTMMessage.keyboard_value = (int16_t)(rx_data[3] << 8 | rx_data[4]);
-            betweenTwoSTMMessage.chassisOrArm = (uint8_t)rx_data[5];
-            betweenTwoSTMMessage.whetherKeyChange = (uint8_t)rx_data[6];
-            detect_hook(GIMBALSTM32_TOE);
-        }
-        break;
-        case CAN_G_STM2_CAN_ID:
-        {
-            betweenTwoSTMMessage.rc_ch[0] = (uint16_t)(rx_data[0] << 8 | rx_data[1]);
-            betweenTwoSTMMessage.rc_ch[1] = (uint16_t)(rx_data[2] << 8 | rx_data[3]);
-            betweenTwoSTMMessage.rc_ch[2] = (uint16_t)(rx_data[4] << 8 | rx_data[5]);
-            betweenTwoSTMMessage.rc_ch[3] = (uint16_t)(rx_data[6] << 8 | rx_data[7]);
-        }
-        break;
-        case CAN_G_STM3_CAN_ID:
-        {
-            betweenTwoSTMMessage.mouseX = (int16_t)(rx_data[0] << 8 | rx_data[1]);
-            betweenTwoSTMMessage.mouseY = (int16_t)(rx_data[2] << 8 | rx_data[3]);
-        }
-        break;
-        default:
-        {
-            break;
-        }
-        }
-    }
+//     HAL_CAN_GetRxMessage(hcan, CAN_RX_FIFO0, &rx_header, rx_data);
+// #ifdef MINER_GIMBAL_CHASSIS
+//     if (hcan == &BETWEEN_TWO_STM_CAN)
+//     {
+//         switch (rx_header.StdId)
+//         {
+//         case CAN_G_STM1_CAN_ID:
+//         {
+//             betweenTwoSTMMessage.robotMode = (uint8_t)rx_data[0];
+//             betweenTwoSTMMessage.switch_A = (uint8_t)rx_data[1];
+//             betweenTwoSTMMessage.switch_B = (uint8_t)rx_data[2];
+//             betweenTwoSTMMessage.keyboard_value = (int16_t)(rx_data[3] << 8 | rx_data[4]);
+//             betweenTwoSTMMessage.chassisOrArm = (uint8_t)rx_data[5];
+//             betweenTwoSTMMessage.whetherKeyChange = (uint8_t)rx_data[6];
+//             detect_hook(GIMBALSTM32_TOE);
+//         }
+//         break;
+//         case CAN_G_STM2_CAN_ID:
+//         {
+//             betweenTwoSTMMessage.rc_ch[0] = (uint16_t)(rx_data[0] << 8 | rx_data[1]);
+//             betweenTwoSTMMessage.rc_ch[1] = (uint16_t)(rx_data[2] << 8 | rx_data[3]);
+//             betweenTwoSTMMessage.rc_ch[2] = (uint16_t)(rx_data[4] << 8 | rx_data[5]);
+//             betweenTwoSTMMessage.rc_ch[3] = (uint16_t)(rx_data[6] << 8 | rx_data[7]);
+//         }
+//         break;
+//         case CAN_G_STM3_CAN_ID:
+//         {
+//             betweenTwoSTMMessage.mouseX = (int16_t)(rx_data[0] << 8 | rx_data[1]);
+//             betweenTwoSTMMessage.mouseY = (int16_t)(rx_data[2] << 8 | rx_data[3]);
+//         }
+//         break;
+//         default:
+//         {
+//             break;
+//         }
+//         }
+//     }
 
-    if (hcan == &CHASSIS_CAN)
-    {
-        switch (rx_header.StdId)
-        {
-        case CAN_3508_M1_ID:
-        case CAN_3508_M2_ID:
-        case CAN_3508_M3_ID:
-        case CAN_3508_M4_ID:
-        {
-            static uint8_t i = 0;
-            // get motor id
-            // 根据我们实际使用的修改
-            i = rx_header.StdId - CAN_3508_M1_ID + CHASSIS_LF_M;
-            GET_MOTOR_MEASURE(&motor_robot[i], rx_data);
-            detect_hook(i + CHASSIS_LF_M_TOE);
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
-    }
-    else if (hcan == &GIMBAL_CAMERA_CAN)
-    {
-        switch (rx_header.StdId)
-        {
-        case CAN_CAMERA_PITCH_ID:
-        {
-            DM_GET_MOTOR_MEASURE(&DM_motor_robot[GIMBAL_CAMERA_PITCH_M - GIMBAL_ARM_M1], rx_data);
-            detect_hook(GIMBALS_CAMERA_PITCH_TOE);
-            break;
-        }
-        case CAN_CAMERA_YAW_ID:
-        {
-            DM_GET_MOTOR_MEASURE(&DM_motor_robot[GIMBAL_CAMERA_YAW_M - GIMBAL_ARM_M1], rx_data);
-            detect_hook(GIMBALS_CAMERA_YAW_TOE);
-            break;
-        }
-        case CAN_CAMERA_LIFTING_ID:
-        {
-            GET_MOTOR_MEASURE(&motor_robot[GIMBAL_CAMERA_LIFTING_M], rx_data);
-            detect_hook(GIMBALS_CAMERA_LIFTING_TOE);
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
-    }
-#else
-    if (hcan == &GIMBAL_ARM_CAN)
-    {
-        switch (rx_header.StdId)
-        {
-        case CAN_ARM_M1_MST_ID:
-        {
-            DM_GET_MOTOR_MEASURE(&DM_motor_robot[GIMBAL_ARM_M1 - GIMBAL_ARM_M1], rx_data);
-            detect_hook(ARM_M1_TOE);
-            break;
-        }
-        case CAN_ARM_M2_MST_ID:
-        {
-            DM_GET_MOTOR_MEASURE(&DM_motor_robot[GIMBAL_ARM_M2 - GIMBAL_ARM_M1], rx_data);
-            detect_hook(ARM_M2_TOE);
-            break;
-        }
-        case CAN_ARM_M3_MST_ID:
-        case CAN_ARM_M4_MST_ID:
-        case CAN_ARM_M5_MST_ID:
-        case CAN_ARM_M6_MST_ID:
-        {
-            static uint8_t i = 0;
-            // get motor id
-            // 根据我们实际使用的修改
-            i = rx_header.StdId - CAN_ARM_M1_MST_ID + GIMBAL_ARM_M1;
-            DM_GET_MOTOR_MEASURE(&DM_motor_robot[i - GIMBAL_ARM_M1], rx_data);
-            detect_hook(i + ARM_M1_TOE);
-            break;
-        }
-        default:
-        {
-            break;
-        }
-        }
-    }
-    if (hcan == &ARM_LIFTING_CAN)
-    {
-        switch (rx_header.StdId)
-        {
-        case CAN_ARM_LIFTING_ID:
-        {
-            GET_MOTOR_MEASURE(&motor_robot[GIMBAL_ARM_LIFTING_M], rx_data);
-            detect_hook(ARM_LIFTING_TOE);
-            break;
-        }
-        default:
-            break;
-        }
-    }
-    if (hcan == &ARM_SERIAL_CAN)
-    {
-        switch (rx_header.StdId)
-        {
-        case CAN_ARM_SERIAL_RX_ID_1:
-        {
-            test_miner_nuc++;
-            // for (uint8_t i = 2; i <= 6; i += 2) {
-            //     uint8_t temp = rx_data[i];
-            //     rx_data[i] = rx_data[i + 1];
-            //     rx_data[i + 1] = temp;
-            // }
-            SerialArm_down_decode(rx_data, &serialArmDownMessage1);
-            detect_hook(ARM_SERIAL_TOE);
-            break;
-        }
-        case CAN_ARM_SERIAL_RX_ID_4:
-        {
-            SerialArm_down_decode(rx_data, &serialArmDownMessage4);
-            detect_hook(ARM_SERIAL_TOE);
-            break;
-        }
-        default:
-            break;
-        }
-    }
-#endif
-}
+//     if (hcan == &CHASSIS_CAN)
+//     {
+//         switch (rx_header.StdId)
+//         {
+//         case CAN_3508_M1_ID:
+//         case CAN_3508_M2_ID:
+//         case CAN_3508_M3_ID:
+//         case CAN_3508_M4_ID:
+//         {
+//             static uint8_t i = 0;
+//             // get motor id
+//             // 根据我们实际使用的修改
+//             i = rx_header.StdId - CAN_3508_M1_ID + CHASSIS_LF_M;
+//             GET_MOTOR_MEASURE(&motor_robot[i], rx_data);
+//             detect_hook(i + CHASSIS_LF_M_TOE);
+//             break;
+//         }
+//         default:
+//         {
+//             break;
+//         }
+//         }
+//     }
+//     else if (hcan == &GIMBAL_CAMERA_CAN)
+//     {
+//         switch (rx_header.StdId)
+//         {
+//         case CAN_CAMERA_PITCH_ID:
+//         {
+//             DM_GET_MOTOR_MEASURE(&DM_motor_robot[GIMBAL_CAMERA_PITCH_M - GIMBAL_ARM_M1], rx_data);
+//             detect_hook(GIMBALS_CAMERA_PITCH_TOE);
+//             break;
+//         }
+//         case CAN_CAMERA_YAW_ID:
+//         {
+//             DM_GET_MOTOR_MEASURE(&DM_motor_robot[GIMBAL_CAMERA_YAW_M - GIMBAL_ARM_M1], rx_data);
+//             detect_hook(GIMBALS_CAMERA_YAW_TOE);
+//             break;
+//         }
+//         case CAN_CAMERA_LIFTING_ID:
+//         {
+//             GET_MOTOR_MEASURE(&motor_robot[GIMBAL_CAMERA_LIFTING_M], rx_data);
+//             detect_hook(GIMBALS_CAMERA_LIFTING_TOE);
+//             break;
+//         }
+//         default:
+//         {
+//             break;
+//         }
+//         }
+//     }
+// #else
+//     if (hcan == &GIMBAL_ARM_CAN)
+//     {
+//         switch (rx_header.StdId)
+//         {
+//         case CAN_ARM_M1_MST_ID:
+//         {
+//             DM_GET_MOTOR_MEASURE(&DM_motor_robot[GIMBAL_ARM_M1 - GIMBAL_ARM_M1], rx_data);
+//             detect_hook(ARM_M1_TOE);
+//             break;
+//         }
+//         case CAN_ARM_M2_MST_ID:
+//         {
+//             DM_GET_MOTOR_MEASURE(&DM_motor_robot[GIMBAL_ARM_M2 - GIMBAL_ARM_M1], rx_data);
+//             detect_hook(ARM_M2_TOE);
+//             break;
+//         }
+//         case CAN_ARM_M3_MST_ID:
+//         case CAN_ARM_M4_MST_ID:
+//         case CAN_ARM_M5_MST_ID:
+//         case CAN_ARM_M6_MST_ID:
+//         {
+//             static uint8_t i = 0;
+//             // get motor id
+//             // 根据我们实际使用的修改
+//             i = rx_header.StdId - CAN_ARM_M1_MST_ID + GIMBAL_ARM_M1;
+//             DM_GET_MOTOR_MEASURE(&DM_motor_robot[i - GIMBAL_ARM_M1], rx_data);
+//             detect_hook(i + ARM_M1_TOE);
+//             break;
+//         }
+//         default:
+//         {
+//             break;
+//         }
+//         }
+//     }
+//     if (hcan == &ARM_LIFTING_CAN)
+//     {
+//         switch (rx_header.StdId)
+//         {
+//         case CAN_ARM_LIFTING_ID:
+//         {
+//             GET_MOTOR_MEASURE(&motor_robot[GIMBAL_ARM_LIFTING_M], rx_data);
+//             detect_hook(ARM_LIFTING_TOE);
+//             break;
+//         }
+//         default:
+//             break;
+//         }
+//     }
+//     if (hcan == &ARM_SERIAL_CAN)
+//     {
+//         switch (rx_header.StdId)
+//         {
+//         case CAN_ARM_SERIAL_RX_ID_1:
+//         {
+//             test_miner_nuc++;
+//             // for (uint8_t i = 2; i <= 6; i += 2) {
+//             //     uint8_t temp = rx_data[i];
+//             //     rx_data[i] = rx_data[i + 1];
+//             //     rx_data[i + 1] = temp;
+//             // }
+//             SerialArm_down_decode(rx_data, &serialArmDownMessage1);
+//             detect_hook(ARM_SERIAL_TOE);
+//             break;
+//         }
+//         case CAN_ARM_SERIAL_RX_ID_4:
+//         {
+//             SerialArm_down_decode(rx_data, &serialArmDownMessage4);
+//             detect_hook(ARM_SERIAL_TOE);
+//             break;
+//         }
+//         default:
+//             break;
+//         }
+//     }
+// #endif
+// }
 
 
 /**
@@ -561,7 +561,7 @@ void CAN_cmd_arm_motor_clear_err(uint16_t motor_id, uint16_t mode_id)
 void CAN_cmd_arm_lifting(int16_t motor1)
 {
     uint32_t send_mail_box;
-    can_tx_message.StdId = CAN_LIFTING_ALL_ID;
+    can_tx_message.StdId = 0x200;
     can_tx_message.IDE = CAN_ID_STD;
     can_tx_message.RTR = CAN_RTR_DATA;
     can_tx_message.DLC = 0x08;
@@ -647,7 +647,7 @@ void CAN_cmd_camera_yaw(uint16_t motor_id, fp32 pos, fp32 vel)
 void CAN_cmd_camera_lifting(int16_t motor2)
 {
     uint32_t send_mail_box;
-    can_tx_message.StdId = CAN_LIFTING_ALL_ID;
+    can_tx_message.StdId = 0x200;
     can_tx_message.IDE = CAN_ID_STD;
     can_tx_message.RTR = CAN_RTR_DATA;
     can_tx_message.DLC = 0x08;

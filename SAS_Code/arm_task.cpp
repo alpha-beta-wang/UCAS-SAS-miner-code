@@ -2,47 +2,11 @@
 
 #ifdef MINER_ARM
 
-float testangle1 = 0.0;
-float testangle2 = 0.0;
-float testangle3 = 0.0;
-float testangle4 = 0.0;
-float testangle5 = 0.0;
-float testangle6 = 0.0;
-float Testangle1 = 0.0;
-float Testangle2 = 0.0;
-float Testangle3 = 0.0;
-float Testangle4 = 0.0;
-float Testangle5 = 0.0;
-float Testangle6 = 0.0;
-
 uint8_t err[7] = {0}; // 电机错误码
 
 uint8_t enableArm_NOT_HAL_OK[7] = {2, 2, 2, 2, 2, 2, 2};
 uint8_t can_cmd_HAL_OK[7] = {2, 2, 2, 2, 2, 2, 2};
 
-// 机械臂电机控制结构体
-struct armMotorCtrl_t
-{
-    // 电机状态
-    uint8_t state;   // 电机状态码，1为使能，其他错误
-    uint8_t T_Rotor; // DM电机绕组温度
-    // rads
-    fp32 angle;
-    fp32 delta_angle;
-    fp32 wantedAngle;
-    fp32 wantedSpeed; // MIT模式下暂时设置为0，用以反向约束
-    fp32 tor;         // 前馈力矩
-    fp32 mit_int;     // MIT积分累计
-    fp32 mit_int_tor; // MIT积分输出
-    // 控制量
-    uint8_t ctrl_mode; // 电机控制模式，
-    uint8_t zeroVoltMark;
-    DM_motor_tmp tmp;
-    fp32 mit_kp;
-    fp32 mit_kd;
-    fp32 mit_ki;
-    fp32 mit_int_limit; // MIT积分输出限幅
-};
 // 吸盘位置
 struct armPosition
 {
@@ -51,19 +15,38 @@ struct armPosition
     Pose deltaPos;
 } suctionPos;
 
-struct armMotorCtrl_t armCtrl[7];
-static hingeMotorCtrl_t hingeCtrl;
+// 机械臂电机对象
+static DMMotor armMotor[8] = {
+    {0                , 0, &hcan2, MotorType::DM10010}, // 无用对象，只是为了能按id索引对象
+    // 机械臂1-6号电机
+    {CAN_ARM1_MST_ID, CAN_ARM1_SLV_ID, &hcan2, MotorType::DM10010},
+    {CAN_ARM2_MST_ID, CAN_ARM2_SLV_ID, &hcan2, MotorType::DM8009},
+    {CAN_ARM3_MST_ID, CAN_ARM3_SLV_ID, &hcan2, MotorType::DM4310},
+    {CAN_ARM4_MST_ID, CAN_ARM4_SLV_ID, &hcan2, MotorType::DM4310},
+    {CAN_ARM5_MST_ID, CAN_ARM5_SLV_ID, &hcan2, MotorType::DM4310},
+    {CAN_ARM6_MST_ID, CAN_ARM6_SLV_ID, &hcan2, MotorType::DM4310},
+    // 夹爪电机
+    {CAN_ARM_GRIPPER_MST_ID, CAN_ARM_GRIPPER_SLV_ID, &hcan2, MotorType::DM4310},
+};
 
+// 机械臂铰链电机对象
+static DJIMotor hingeMotor(CAN_ARM_LIFTING_ID, &hcan2, MotorType::DJI_C620);
+static Control::Pid speed_pid(Control::PidMode::Position, 20.0f, 10.0f, 0.05f,
+10000.0f, 1000.0f);
+static Control::DJISpeedCtrl speed_ctrl(&hingeMotor, speed_pid);
+static uint8_t isHingeInit; // 铰链电机是否完成初始化
+
+// 控制量 
 static const uint8_t *robotMode;
 static arm_mode armMode;
 
-fp32 last_motor_enable_time = 0.0f; // 机械臂任务开始时间
-
 static uint8_t controller; // 是1否0使用自定义控制器
-static uint8_t isPumpOn;   // 吸盘泵状态
+// static uint8_t isPumpOn;   // 吸盘泵状态
 
 uint8_t chassisOrArm; // 用于键鼠信号的底盘与机械臂隔离，1表示键鼠控制机械臂
 // uint8_t whetherKeyChange;//双板通讯的键鼠信号是否改变
+
+fp32 deltaAngle[7] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}; // 暂存机械臂各电机角度变化量
 
 // 控制指针
 static const RC_ctrl_t *rc_p;           // 遥控器位置指针，需要初始化
@@ -73,34 +56,6 @@ static SerialArm_down_t to_nuc_1;
 static SerialArm_down_t to_nuc_4;
 static const remote_control_t *remoteControl_p; // 图传链路控制
 static const custom_robot_data_t *custom_robot_p;
-
-static fp32 hingePID[3] = {M3508_HINGE_ARM_MOTOR_SPEED_PID_KP, M3508_HINGE_ARM_MOTOR_SPEED_PID_KI, M3508_HINGE_ARM_MOTOR_SPEED_PID_KD};
-
-typedef struct
-{
-    fp32 LastP; // 上次估算协方差 初始化值为0.02
-    fp32 Now_P; // 当前估算协方差 初始化值为0
-    fp32 out;   // 卡尔曼滤波器输出 初始化值为0
-    fp32 Kg;    // 卡尔曼增益 初始化值为0
-    fp32 Q;     // 过程噪声协方差 初始化值为0.00001
-    fp32 R;     // 观测噪声协方差 初始化值为0.00003
-} KFP_t;        // Kalman Filter parameter
-
-KFP_t kfpArmWantAgl[7] = {{0.02, 0, 0, 0.9, 0.0001, 0.0003}};
-
-static fp32 kalmanFilter(KFP_t *kfp, fp32 input)
-{
-    // 预测协方差方程：k时刻系统估算协方差 = k-1时刻的系统协方差 + 过程噪声协方差
-    kfp->Now_P = kfp->LastP + kfp->Q;
-    // 卡尔曼增益方程：卡尔曼增益 = k时刻系统估算协方差 / （k时刻系统估算协方差 + 观测噪声协方差）
-    kfp->Kg = kfp->Now_P / (kfp->Now_P + kfp->R);
-
-    // 更新最优值方程：k时刻状态变量的最优值 = 状态变量的预测值 + 卡尔曼增益 * （测量值 - 状态变量的预测值）
-    kfp->out = kfp->out + kfp->Kg * (input - kfp->out); // 因为这一次的预测值就是上一次的输出值
-    // 更新协方差方程: 本次的系统协方差付给 kfp->LastP 威下一次运算准备。
-    kfp->LastP = (1 - kfp->Kg) * kfp->Now_P;
-    return kfp->out;
-}
 
 /**
  * @brief  判断铰链电机要停止，用于铰链电机初始化
@@ -114,8 +69,8 @@ static void whether_hinge_stop(void)
 {
     static uint8_t isSwitch = 0, wait = 0, stop = 0;
     fp32 nowHingeSpeed = 0.0f;
-    deadband_limit(hingeCtrl.nowSpeed, nowHingeSpeed, HINGE_MOTOR_SPEED_DEADLINE);
-    nowHingeSpeed = fabs(nowHingeSpeed);
+    deadband_limit(hingeMotor.getVelocity(), nowHingeSpeed, HINGE_MOTOR_SPEED_DEADLINE);
+    nowHingeSpeed = std::fabs(nowHingeSpeed);
     wait++;
     if (wait > 80)
     { // 非阻塞式延时启动，防止上电瞬间误判
@@ -124,9 +79,9 @@ static void whether_hinge_stop(void)
         else if (isSwitch == 1 && nowHingeSpeed == 0.0f)
         {
             isSwitch = 0;
-            hingeCtrl.isInit = 1;
-            hingeCtrl.wantedSpeed = 0;
-            hingeCtrl.revolutions = 0;
+            isHingeInit = 1;
+            hingeMotor.setTargetVelocity(0.0f);
+            // hingeCtrl.revolutions = 0;
             wait = 0;
         }
         if (nowHingeSpeed < HINGE_MOTOR_SPEED_DEADLINE) // 连续停止检测，不关心电机是否运动过，用于若一开始就在限位附近
@@ -136,33 +91,27 @@ static void whether_hinge_stop(void)
         if (stop > 10)
         {
             isSwitch = 0;
-            hingeCtrl.isInit = 1;
-            hingeCtrl.wantedSpeed = 0;
-            hingeCtrl.revolutions = 0;
+            isHingeInit = 1;
+            hingeMotor.setTargetVelocity(0.0f);
+            // hingeCtrl.revolutions = 0;
             wait = 0;
         }
     }
 }
 
 /// @brief 铰链电机给定电压计算
-static void calc_give_volt(void)
+void calc_give_volt(void)
 {
-    PID_calc(&(hingeCtrl.spdPID), hingeCtrl.nowSpeed, hingeCtrl.wantedSpeed);
-    hingeCtrl.giveVolt = hingeCtrl.spdPID.out;
+    djiMotorControl(&hcan2, &hingeMotor);
 }
 
 /// @brief  发送所有机械臂电机控制命令
 /// @param interval can发送间隔
 static void CAN_cmd_all(uint32_t interval)
 {
-    // CAN_cmd_arm_motor(1, armCtrl[1].wantedAngle, armCtrl[1].zeroVoltMark ? 0 : DM10010_MOTOR_SPD_MAX);
-    for (uint8_t i = 1; i <= 6; i++)
+    for (uint8_t i = 1; i <= 7; i++)
     {
-        fp32 torque_cmd = armCtrl[i].tor + armCtrl[i].mit_int_tor;
-        limit_angle(torque_cmd, torque_cmd, -armCtrl[i].tmp.TMAX, armCtrl[i].tmp.TMAX);
-
-        can_cmd_HAL_OK[i] = CAN_cmd_arm_motor_MIT(i, armCtrl[i].tmp, armCtrl[i].wantedAngle, armCtrl[i].wantedSpeed,
-                                                  armCtrl[i].mit_kp, armCtrl[i].mit_kd, armCtrl[i].tor);
+        armMotor[i].controlMit();
         osDelay(interval);
     }
 }
@@ -186,119 +135,48 @@ static void init_arm_ctrls(void)
     isPumpOn = 0;
     chassisOrArm = 1; // 初始化为机械臂
     // whetherKeyChange = 0;
-    laser_off();
 
     // 机械臂控制参量初始化
-    for (uint8_t i = 1; i <= 6; i++)
+    for (uint8_t i = 1; i <= 7; i++)
     {
-        armCtrl[i].angle = 0;
-        armCtrl[i].delta_angle = 0;
-        armCtrl[i].wantedAngle = 0;
-        armCtrl[i].wantedSpeed = 0;
-        armCtrl[i].tor = 0;
-        armCtrl[i].ctrl_mode = MIT_MODE_CAN_BAIS;
-        armCtrl[i].zeroVoltMark = 0;
-        armCtrl[i].mit_int = 0;
-        armCtrl[i].mit_int_tor = 0;
-        armCtrl[i].mit_int_limit = 0;
+        armMotor[i].setTargetPosition(0.0f);
+        armMotor[i].setTargetVelocity(0.0f);
+        armMotor[i].setTargetTorque(0.0f);
 
         if (i == 1)
-        {
-            armCtrl[i].tmp.PMAX = DM10010_MOTOR_PMAX;
-            armCtrl[i].tmp.VMAX = DM10010_MOTOR_VMAX;
-            armCtrl[i].tmp.TMAX = DM10010_MOTOR_TMAX;
-            armCtrl[i].mit_kp = DM10010_MOTOR_MIT_KP;
-            armCtrl[i].mit_kd = DM10010_MOTOR_MIT_KD;
-            armCtrl[i].mit_ki = DM10010_MOTOR_MIT_KI;
-            armCtrl[i].mit_int_limit = DM10010_MOTOR_MIT_INT_LIMIT;
-        }
+            armMotor[i].setMitGains(DM10010_MOTOR_MIT_KP, DM10010_MOTOR_MIT_KD);
         else if (i == 2)
-        {
-            armCtrl[i].tmp.PMAX = DM8009_MOTOR_PMAX;
-            armCtrl[i].tmp.VMAX = DM8009_MOTOR_VMAX;
-            armCtrl[i].tmp.TMAX = DM8009_MOTOR_TMAX;
-            armCtrl[i].mit_kp = DM8009_MOTOR_MIT_KP;
-            armCtrl[i].mit_kd = DM8009_MOTOR_MIT_KD;
-            armCtrl[i].mit_ki = DM8009_MOTOR_MIT_KI;
-            armCtrl[i].mit_int_limit = DM8009_MOTOR_MIT_INT_LIMIT;
-        }
+            armMotor[i].setMitGains(DM8009_MOTOR_MIT_KP, DM8009_MOTOR_MIT_KD);
         else
-        {
-            armCtrl[i].tmp.PMAX = DM4310_MOTOR_PMAX;
-            armCtrl[i].tmp.VMAX = DM4310_MOTOR_VMAX;
-            armCtrl[i].tmp.TMAX = DM4310_MOTOR_TMAX;
-            armCtrl[i].mit_kp = DM4310_MOTOR_MIT_KP;
-            armCtrl[i].mit_kd = DM4310_MOTOR_MIT_KD;
-            armCtrl[i].mit_ki = DM4310_MOTOR_MIT_KI;
-            armCtrl[i].mit_int_limit = DM4310_MOTOR_MIT_INT_LIMIT;
-        }
+            armMotor[i].setMitGains(DM4310_MOTOR_MIT_KP, DM4310_MOTOR_MIT_KD);
     }
 
     // 向电机写入寄存器参数，设置模式
-    // for (uint8_t j = 0; j < 3; j++)
-    //     for (uint8_t i = 1; i <= 6; i++)
-    //     {
-    //         CAN_cmd_arm_motor_write_reg(i, 10, MIT_MODE_ID_WRITE_REG, 0, 0, 0);
-    //         osDelay(10);
-    //     }
+    for (uint8_t j = 0; j < 2; j++)
+        for (uint8_t i = 1; i <= 7; i++)
+        {
+            armMotor[i].switchControlMode(DMControlMode::MIT);
+            osDelay(10);
+        }
 
     // 机械臂电机使能初始化
-    for (uint8_t i = 1; i <= 6; i++)
+    for (uint8_t i = 1; i <= 7; i++)
     {
         uint8_t retryCnt = 0;
         do
         {
-            enableArm_NOT_HAL_OK[i] = CAN_cmd_arm_motor_enable(i, MIT_MODE_CAN_BAIS);
-
+            armMotor[i].enable();
             osDelay(10); // 等待电机响应
-
-            const DM_motor_measure_t *dm_motor_feedback;
-            dm_motor_feedback = get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1);
-            armCtrl[i].state = dm_motor_feedback->para.state;
 
             retryCnt++;
 
-        } while (armCtrl[i].state != 1 && retryCnt < ARM_MOTOR_INIT_MAX_RETRY);
+        } while (armMotor[i].getErrorCode() != 1 && retryCnt < ARM_MOTOR_INIT_MAX_RETRY);  // 待改
     }
 
     suctionPos.wantedPos = suctionPos.nowPos;     // 防止上电突然移动
-    hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC; // 铰链自动上升到最高点
-    hingeCtrl.zeroCurrentMark = 0;
-    hingeCtrl.isInit = 0;
-    PID_init(&(hingeCtrl.spdPID), PID_POSITION, hingePID, HINGE_VOLT_MAX_OUT, HINGE_VOLT_MAX_IOUT);
-    PID_clear(&(hingeCtrl.spdPID));
+    hingeMotor.setTargetVelocity(HINGE_ARM_SPD_MAX_RC); // 铰链电机初始速度
+    isHingeInit = 0;
     CAN_cmd_all(100);
-}
-
-/// @brief 获取电机反馈数据
-void refresh_motor_angle(void)
-{
-    static int8_t rotate = 0;
-    const DM_motor_measure_t *dm_motor_feedback;
-    for (uint8_t i = 1; i <= 6; i++)
-    {
-        dm_motor_feedback = get_DM_motor_measure_point(i + GIMBAL_ARM_M1 - 1);
-        armCtrl[i].angle = dm_motor_feedback->para.pos;
-        armCtrl[i].state = dm_motor_feedback->para.state;
-        armCtrl[i].T_Rotor = dm_motor_feedback->para.Tcoil;
-        err[i] = armCtrl[i].state;
-    }
-    hingeCtrl.ecd = get_motor_measure_point(GIMBAL_ARM_LIFTING_M)->ecd;
-    hingeCtrl.nowSpeed = get_motor_measure_point(GIMBAL_ARM_LIFTING_M)->speed_rpm;
-    // 基于ecd实现圈数计算
-    if (hingeCtrl.isInit)
-    {
-        if (rotate == 0 && hingeCtrl.ecd > HINGE_ECD_EDGE) // 若ecd跨过某个“大数”，设置标志
-            rotate = 1;
-        else if (rotate && hingeCtrl.ecd < HINGE_ECD_EDGE)
-        { // 设置的标志位 + ecd变小，说明转过了一圈
-            rotate = 0;
-            if (hingeCtrl.nowSpeed > 0)
-                hingeCtrl.revolutions--;
-            else if (hingeCtrl.nowSpeed < 0)
-                hingeCtrl.revolutions++;
-        }
-    }
 }
 
 /// @brief 机械臂电机重新使能
@@ -308,78 +186,9 @@ void motor_reenable(void)
     count++;
     if (count % 100 == 0) // 每100次调用使能一次电机
         for (uint8_t i = 1; i <= 6; i++) {
-            if (armCtrl[i].T_Rotor < 80) // 电机温度正常
-                CAN_cmd_arm_motor_enable(i, MIT_MODE_CAN_BAIS);
+            if (armMotor[i].getTemperature() < 80) // 电机温度正常
+                armMotor[i].enable();
         }
-}
-
-/// @brief 计算MIT积分前馈补偿力矩
-static void update_mit_integral(void)
-{
-    const fp32 dt = ARM_TASK_CTRL_PERIOD_S;
-    const fp32 deadband = ARM_MIT_INT_DEADBAND_RAD;
-    const fp32 leak_rate = ARM_MIT_INT_LEAK_RATE;
-    for (uint8_t i = 1; i <= 6; i++)
-    {
-        armCtrl[i].mit_int_tor = 0.0f;
-
-        if (armCtrl[i].mit_ki <= 0.0f || armCtrl[i].ctrl_mode != MIT_MODE_CAN_BAIS || armCtrl[i].zeroVoltMark || armCtrl[i].state != 1)
-        {
-            armCtrl[i].mit_int = 0.0f;
-            continue;
-        }
-
-        fp32 error = armCtrl[i].wantedAngle - armCtrl[i].angle;
-
-        fp32 decay = 1.0f;
-        if (leak_rate > 0.0f)
-        {
-            decay = 1.0f - leak_rate * dt;
-            if (decay < 0.0f)
-                decay = 0.0f;
-        }
-
-        // 死区：误差很小不积分，避免抖动导致积分乱飘
-        if (deadband > 0.0f && fabsf(error) < deadband)
-        {
-            if (leak_rate > 0.0f)
-                armCtrl[i].mit_int *= decay;
-        }
-        else
-        {
-            // 抗饱和：若总力矩已饱和且误差会继续把输出推向饱和方向，则暂停积分（可选泄放）
-            fp32 torque_i = armCtrl[i].mit_int * armCtrl[i].mit_ki;
-            fp32 torque_total = armCtrl[i].tor + torque_i;
-            uint8_t saturated = (fabsf(torque_total) >= armCtrl[i].tmp.TMAX);
-            if (!saturated || (error * torque_total) <= 0.0f)
-            {
-                armCtrl[i].mit_int += error * dt;
-            }
-            else if (leak_rate > 0.0f)
-            {
-                armCtrl[i].mit_int *= decay;
-            }
-        }
-
-        // 积分输出限幅（并考虑前馈力矩占用的余量，保证总输出不会因为积分项而撞TMAX）
-        fp32 torque_limit = (armCtrl[i].mit_int_limit > 0.0f) ? armCtrl[i].mit_int_limit : armCtrl[i].tmp.TMAX;
-        if (torque_limit > armCtrl[i].tmp.TMAX)
-            torque_limit = armCtrl[i].tmp.TMAX;
-        fp32 headroom = armCtrl[i].tmp.TMAX - fabsf(armCtrl[i].tor);
-        if (headroom < 0.0f)
-            headroom = 0.0f;
-        if (torque_limit > headroom)
-            torque_limit = headroom;
-        if (torque_limit <= 0.0f)
-        {
-            armCtrl[i].mit_int = 0.0f;
-            continue;
-        }
-
-        fp32 max_int = torque_limit / armCtrl[i].mit_ki;
-        limit_angle(armCtrl[i].mit_int, armCtrl[i].mit_int, -max_int, max_int);
-        armCtrl[i].mit_int_tor = armCtrl[i].mit_int * armCtrl[i].mit_ki;
-    }
 }
 
 void cmd_to_nuc_DMangle(struct armMotorCtrl_t motor[])
@@ -398,24 +207,24 @@ void cmd_to_nuc_DMangle(struct armMotorCtrl_t motor[])
     CAN_cmd_serialArmUp_2(&data2);
 }
 
-void calc_motor_angle(struct armMotorCtrl_t motor[], Pose deltaPos)
-{
-    SerialArm_up_formated_t data;
-    SerialArm_up_encode(deltaPos, &data);
-    CAN_cmd_serialArmUp(&data);
-    motor[1].wantedAngle = nuc_p_1->joint14;
-    motor[2].wantedAngle = nuc_p_1->joint25;
-    motor[3].wantedAngle = nuc_p_1->joint36;
-    motor[4].wantedAngle = nuc_p_4->joint14;
-    motor[5].wantedAngle = nuc_p_4->joint25;
-    motor[6].wantedAngle = nuc_p_4->joint36;
-    limit_angle(armCtrl[1].wantedAngle, armCtrl[1].wantedAngle, MOTOR_1_MIN_LIMIT_ANGLE, MOTOR_1_MAX_LIMIT_ANGLE);
-    limit_angle(armCtrl[2].wantedAngle, armCtrl[2].wantedAngle, MOTOR_2_MIN_LIMIT_ANGLE, MOTOR_2_MAX_LIMIT_ANGLE);
-    limit_angle(armCtrl[3].wantedAngle, armCtrl[3].wantedAngle, MOTOR_3_MIN_LIMIT_ANGLE, MOTOR_3_MAX_LIMIT_ANGLE);
-    limit_angle(armCtrl[4].wantedAngle, armCtrl[4].wantedAngle, MOTOR_4_MIN_LIMIT_ANGLE, MOTOR_4_MAX_LIMIT_ANGLE);
-    limit_angle(armCtrl[5].wantedAngle, armCtrl[5].wantedAngle, MOTOR_5_MIN_LIMIT_ANGLE, MOTOR_5_MAX_LIMIT_ANGLE);
-    limit_angle(armCtrl[6].wantedAngle, armCtrl[6].wantedAngle, MOTOR_6_MIN_LIMIT_ANGLE, MOTOR_6_MAX_LIMIT_ANGLE);
-}
+// void calc_motor_angle(struct armMotorCtrl_t motor[], Pose deltaPos)
+// {
+//     SerialArm_up_formated_t data;
+//     SerialArm_up_encode(deltaPos, &data);
+//     CAN_cmd_serialArmUp(&data);
+//     motor[1].wantedAngle = nuc_p_1->joint14;
+//     motor[2].wantedAngle = nuc_p_1->joint25;
+//     motor[3].wantedAngle = nuc_p_1->joint36;
+//     motor[4].wantedAngle = nuc_p_4->joint14;
+//     motor[5].wantedAngle = nuc_p_4->joint25;
+//     motor[6].wantedAngle = nuc_p_4->joint36;
+//     limit_angle(armCtrl[1].wantedAngle, armCtrl[1].wantedAngle, MOTOR_1_MIN_LIMIT_ANGLE, MOTOR_1_MAX_LIMIT_ANGLE);
+//     limit_angle(armCtrl[2].wantedAngle, armCtrl[2].wantedAngle, MOTOR_2_MIN_LIMIT_ANGLE, MOTOR_2_MAX_LIMIT_ANGLE);
+//     limit_angle(armCtrl[3].wantedAngle, armCtrl[3].wantedAngle, MOTOR_3_MIN_LIMIT_ANGLE, MOTOR_3_MAX_LIMIT_ANGLE);
+//     limit_angle(armCtrl[4].wantedAngle, armCtrl[4].wantedAngle, MOTOR_4_MIN_LIMIT_ANGLE, MOTOR_4_MAX_LIMIT_ANGLE);
+//     limit_angle(armCtrl[5].wantedAngle, armCtrl[5].wantedAngle, MOTOR_5_MIN_LIMIT_ANGLE, MOTOR_5_MAX_LIMIT_ANGLE);
+//     limit_angle(armCtrl[6].wantedAngle, armCtrl[6].wantedAngle, MOTOR_6_MIN_LIMIT_ANGLE, MOTOR_6_MAX_LIMIT_ANGLE);
+// }
 
 // 方位控制
 void get_direction_control(fp32 dx_axis, fp32 dy_axis, fp32 dz_axis)
@@ -435,12 +244,12 @@ void get_direction_control(fp32 dx_axis, fp32 dy_axis, fp32 dz_axis)
     suctionPos.deltaPos.yaw = 0;
     suctionPos.deltaPos.roll = 0;
 #else
-    armCtrl[1].delta_angle = dx_axis;
-    armCtrl[2].delta_angle = -dy_axis;
-    armCtrl[3].delta_angle = dz_axis;
-    armCtrl[4].delta_angle = 0;
-    armCtrl[5].delta_angle = 0;
-    armCtrl[6].delta_angle = 0;
+    deltaAngle[1] = dx_axis;
+    deltaAngle[2] = -dy_axis;
+    deltaAngle[3] = dz_axis;
+    deltaAngle[4] = 0;
+    deltaAngle[5] = 0;
+    deltaAngle[6] = 0;
 #endif
 }
 
@@ -455,174 +264,174 @@ void get_orientation_control(fp32 yaw, fp32 pit, fp32 roll)
     suctionPos.deltaPos.y = 0;
     suctionPos.deltaPos.z = 0;
 #else
-    armCtrl[1].delta_angle = 0;
-    armCtrl[2].delta_angle = 0;
-    armCtrl[3].delta_angle = 0;
-    armCtrl[4].delta_angle = pit;
-    armCtrl[5].delta_angle = yaw;
-    armCtrl[6].delta_angle = roll;
+    deltaAngle[1] = 0;
+    deltaAngle[2] = 0;
+    deltaAngle[3] = 0;
+    deltaAngle[4] = pit;
+    deltaAngle[5] = yaw;
+    deltaAngle[6] = roll;
 #endif
 }
 
 void get_storage(void)
 {
-    static uint8_t init = 0, align = 0, goal = 0, wait = 0;
-    static fp32 set_store_angle[2][6] = {{0.1, -1.68, 1.265, -0.316, -0.116, 0.043}, {0.138, -0.256, 2.65, 1.29, -0.18, -0.076}}; // 设定角度待调试
-    static int16_t hingeSetPos[2] = {11, 12};
-    armMode = STORE_TEM;
-    // 初始化抬升
-    if (!init)
-    {
-        hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC;
-#ifndef ARM_WITH_NUC
-        armCtrl[1].delta_angle = -armCtrl[1].angle;
-        armCtrl[2].delta_angle = -armCtrl[2].angle;
-        armCtrl[3].delta_angle = -armCtrl[3].angle;
-#else
-        armCtrl[1].wantedAngle = 0;
-        armCtrl[2].wantedAngle = 0;
-        armCtrl[3].wantedAngle = 0;
-#endif
-        hingeCtrl.isInit = 0;
-        init = 1;
-    }
-    if (!goal && hingeCtrl.isInit)
-    {
-        goal = 1;
-        for (uint8_t i = 1; i <= 6; i++)
-        {
-            armCtrl[i].delta_angle = set_store_angle[rc_p->rc.ch[SWITCH_SD] - 1][i - 1] - armCtrl[i].angle;
-            armCtrl[i].wantedAngle = set_store_angle[rc_p->rc.ch[SWITCH_SD] - 1][i - 1];
-            goal &= (fabs(armCtrl[i].delta_angle) < 0.001);
-        }
-        goal &= hingeCtrl.isInit;
-    }
-    else if (goal)
-    {
-        if (abs(hingeSetPos[rc_p->rc.ch[SWITCH_SD] - 1] - hingeCtrl.revolutions) < 1)
-        {
-            hingeCtrl.wantedSpeed = 0;
-            align = 1;
-        }
-        else
-        {
-            align = 0;
-            hingeCtrl.wantedSpeed = (hingeSetPos[rc_p->rc.ch[SWITCH_SD] - 1] - hingeCtrl.revolutions) > 0 ? -HINGE_ARM_SPD_MAX_RC : HINGE_ARM_SPD_MAX_RC;
-        }
-        if (align)
-        {
-            if (switch_is_mid(rc_p->rc.ch[AIR_PUMP]))
-            {
-                laser_off();
-                isPumpOn = 0;
-            }
-            else if (switch_is_down(rc_p->rc.ch[AIR_PUMP]))
-            {
-                laser_on();
-                isPumpOn = 1;
-#ifndef ARM_WITH_NUC
-                armCtrl[2].delta_angle = -0.01;
-#else
-                armCtrl[2].wantedAngle = armCtrl[2].angle - 0.01;
-#endif
-            }
-            wait++;
-            // 放完后回正
-            if (wait > 200)
-            {
-                for (uint8_t i = 1; i <= 6; i++)
-                    armCtrl[i].wantedAngle = 0;
-                hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC;
-                hingeCtrl.isInit = 0;
-                armMode = STORE;
-                init = 0;
-                align = 0;
-                goal = 0;
-                wait = 0;
-            }
-        }
-    }
+//     static uint8_t init = 0, align = 0, goal = 0, wait = 0;
+//     static fp32 set_store_angle[2][6] = {{0.1, -1.68, 1.265, -0.316, -0.116, 0.043}, {0.138, -0.256, 2.65, 1.29, -0.18, -0.076}}; // 设定角度待调试
+//     static int16_t hingeSetPos[2] = {11, 12};
+//     armMode = STORE_TEM;
+//     // 初始化抬升
+//     if (!init)
+//     {
+//         hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC;
+// #ifndef ARM_WITH_NUC
+//         armCtrl[1].delta_angle = -armCtrl[1].angle;
+//         armCtrl[2].delta_angle = -armCtrl[2].angle;
+//         armCtrl[3].delta_angle = -armCtrl[3].angle;
+// #else
+//         armCtrl[1].wantedAngle = 0;
+//         armCtrl[2].wantedAngle = 0;
+//         armCtrl[3].wantedAngle = 0;
+// #endif
+//         hingeCtrl.isInit = 0;
+//         init = 1;
+//     }
+//     if (!goal && hingeCtrl.isInit)
+//     {
+//         goal = 1;
+//         for (uint8_t i = 1; i <= 6; i++)
+//         {
+//             armCtrl[i].delta_angle = set_store_angle[rc_p->rc.ch[SWITCH_SD] - 1][i - 1] - armCtrl[i].angle;
+//             armCtrl[i].wantedAngle = set_store_angle[rc_p->rc.ch[SWITCH_SD] - 1][i - 1];
+//             goal &= (fabs(armCtrl[i].delta_angle) < 0.001);
+//         }
+//         goal &= hingeCtrl.isInit;
+//     }
+//     else if (goal)
+//     {
+//         if (abs(hingeSetPos[rc_p->rc.ch[SWITCH_SD] - 1] - hingeCtrl.revolutions) < 1)
+//         {
+//             hingeCtrl.wantedSpeed = 0;
+//             align = 1;
+//         }
+//         else
+//         {
+//             align = 0;
+//             hingeCtrl.wantedSpeed = (hingeSetPos[rc_p->rc.ch[SWITCH_SD] - 1] - hingeCtrl.revolutions) > 0 ? -HINGE_ARM_SPD_MAX_RC : HINGE_ARM_SPD_MAX_RC;
+//         }
+//         if (align)
+//         {
+//             if (switch_is_mid(rc_p->rc.ch[AIR_PUMP]))
+//             {
+//                 laser_off();
+//                 isPumpOn = 0;
+//             }
+//             else if (switch_is_down(rc_p->rc.ch[AIR_PUMP]))
+//             {
+//                 laser_on();
+//                 isPumpOn = 1;
+// #ifndef ARM_WITH_NUC
+//                 armCtrl[2].delta_angle = -0.01;
+// #else
+//                 armCtrl[2].wantedAngle = armCtrl[2].angle - 0.01;
+// #endif
+//             }
+//             wait++;
+//             // 放完后回正
+//             if (wait > 200)
+//             {
+//                 for (uint8_t i = 1; i <= 6; i++)
+//                     armCtrl[i].wantedAngle = 0;
+//                 hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC;
+//                 hingeCtrl.isInit = 0;
+//                 armMode = STORE;
+//                 init = 0;
+//                 align = 0;
+//                 goal = 0;
+//                 wait = 0;
+//             }
+//         }
+//     }
 }
 
 /// @brief 键鼠自动放矿，测试用
 /// @param
 void get_storage_keyboard(uint8_t minePOS, uint8_t mineMODE)
 {
-    static uint8_t init = 0, align = 0, goal = 0, wait = 0;
-    static fp32 set_store_angle[2][6] = {{0.1, -1.68, 1.265, -0.316, -0.116, 0.043}, {0.138, -0.256, 2.65, 1.29, -0.18, -0.076}}; // 设定角度待调试
-    static int16_t hingeSetPos[2] = {11, 12};
-    // 初始化抬升
-    if (!init)
-    {
-        hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC;
-#ifndef ARM_WITH_NUC
-        armCtrl[1].delta_angle = -armCtrl[1].angle;
-        armCtrl[2].delta_angle = -armCtrl[2].angle;
-        armCtrl[3].delta_angle = -armCtrl[3].angle;
-#else
-        armCtrl[1].wantedAngle = 0;
-        armCtrl[2].wantedAngle = 0;
-        armCtrl[3].wantedAngle = 0;
-#endif
-        hingeCtrl.isInit = 0;
-        init = 1;
-    }
-    if (!goal && hingeCtrl.isInit)
-    {
-        goal = 1;
-        for (uint8_t i = 1; i <= 6; i++)
-        {
-            armCtrl[i].delta_angle = set_store_angle[minePOS][i - 1] - armCtrl[i].angle;
-            armCtrl[i].wantedAngle = set_store_angle[minePOS][i - 1];
-            goal &= (fabs(armCtrl[i].delta_angle) < 0.001);
-        }
-        goal &= hingeCtrl.isInit;
-    }
-    else if (goal)
-    {
-        if (abs(hingeSetPos[minePOS] - hingeCtrl.revolutions) < 1)
-        {
-            hingeCtrl.wantedSpeed = 0;
-            align = 1;
-        }
-        else
-        {
-            align = 0;
-            hingeCtrl.wantedSpeed = (hingeSetPos[minePOS] - hingeCtrl.revolutions) > 0 ? -HINGE_ARM_SPD_MAX_RC : HINGE_ARM_SPD_MAX_RC;
-        }
-        if (align)
-        {
-            if (mineMODE)
-            {
-                laser_off();
-                isPumpOn = 0;
-            }
-            else
-            {
-                laser_on();
-                isPumpOn = 1;
-#ifndef ARM_WITH_NUC
-                armCtrl[2].delta_angle = -0.01;
-#else
-                armCtrl[2].wantedAngle = armCtrl[2].angle - 0.01;
-#endif
-            }
-            wait++;
-            // 放完后回正
-            if (wait > 200)
-            {
-                for (uint8_t i = 1; i <= 6; i++)
-                    armCtrl[i].wantedAngle = 0;
-                hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC;
-                hingeCtrl.isInit = 0;
-                armMode = STORE;
-                init = 0;
-                align = 0;
-                goal = 0;
-                wait = 0;
-            }
-        }
-    }
+//     static uint8_t init = 0, align = 0, goal = 0, wait = 0;
+//     static fp32 set_store_angle[2][6] = {{0.1, -1.68, 1.265, -0.316, -0.116, 0.043}, {0.138, -0.256, 2.65, 1.29, -0.18, -0.076}}; // 设定角度待调试
+//     static int16_t hingeSetPos[2] = {11, 12};
+//     // 初始化抬升
+//     if (!init)
+//     {
+//         hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC;
+// #ifndef ARM_WITH_NUC
+//         armCtrl[1].delta_angle = -armCtrl[1].angle;
+//         armCtrl[2].delta_angle = -armCtrl[2].angle;
+//         armCtrl[3].delta_angle = -armCtrl[3].angle;
+// #else
+//         armCtrl[1].wantedAngle = 0;
+//         armCtrl[2].wantedAngle = 0;
+//         armCtrl[3].wantedAngle = 0;
+// #endif
+//         hingeCtrl.isInit = 0;
+//         init = 1;
+//     }
+//     if (!goal && hingeCtrl.isInit)
+//     {
+//         goal = 1;
+//         for (uint8_t i = 1; i <= 6; i++)
+//         {
+//             armCtrl[i].delta_angle = set_store_angle[minePOS][i - 1] - armCtrl[i].angle;
+//             armCtrl[i].wantedAngle = set_store_angle[minePOS][i - 1];
+//             goal &= (fabs(armCtrl[i].delta_angle) < 0.001);
+//         }
+//         goal &= hingeCtrl.isInit;
+//     }
+//     else if (goal)
+//     {
+//         if (abs(hingeSetPos[minePOS] - hingeCtrl.revolutions) < 1)
+//         {
+//             hingeCtrl.wantedSpeed = 0;
+//             align = 1;
+//         }
+//         else
+//         {
+//             align = 0;
+//             hingeCtrl.wantedSpeed = (hingeSetPos[minePOS] - hingeCtrl.revolutions) > 0 ? -HINGE_ARM_SPD_MAX_RC : HINGE_ARM_SPD_MAX_RC;
+//         }
+//         if (align)
+//         {
+//             if (mineMODE)
+//             {
+//                 laser_off();
+//                 isPumpOn = 0;
+//             }
+//             else
+//             {
+//                 laser_on();
+//                 isPumpOn = 1;
+// #ifndef ARM_WITH_NUC
+//                 armCtrl[2].delta_angle = -0.01;
+// #else
+//                 armCtrl[2].wantedAngle = armCtrl[2].angle - 0.01;
+// #endif
+//             }
+//             wait++;
+//             // 放完后回正
+//             if (wait > 200)
+//             {
+//                 for (uint8_t i = 1; i <= 6; i++)
+//                     armCtrl[i].wantedAngle = 0;
+//                 hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC;
+//                 hingeCtrl.isInit = 0;
+//                 armMode = STORE;
+//                 init = 0;
+//                 align = 0;
+//                 goal = 0;
+//                 wait = 0;
+//             }
+//         }
+//     }
 }
 
 /// @brief 获取机械臂控制信号
@@ -648,8 +457,7 @@ void get_arm_control_sig(void)
         }
         suctionPos.wantedPos = suctionPos.nowPos;
         hingeCtrl.zeroCurrentMark = 1;
-        laser_off();
-        isPumpOn = 0;
+        // isPumpOn = 0;
     }
     if (key_has_changed())
     {
@@ -658,15 +466,11 @@ void get_arm_control_sig(void)
         {
             armMode = DIRECTION;
             chassisOrArm = 1;
-            for (uint8_t i = 1; i <= 6; i++)
-                armCtrl[i].zeroVoltMark = 0;
         }
         if (remoteControl_p->keyboard_value & MINER_ARM_ORI_MODE)
         {
             armMode = ORIENTATION;
             chassisOrArm = 1;
-            for (uint8_t i = 1; i <= 6; i++)
-                armCtrl[i].zeroVoltMark = 0;
         }
         /*if (remoteControl_p->keyboard_value & MINER_ARM_HINGE_MODE) {
             armMode = HINGE;
@@ -678,16 +482,12 @@ void get_arm_control_sig(void)
             armMode = STORE_TEM;
             chassisOrArm = 1;
             mineMODE = 1;
-            for (uint8_t i = 1; i <= 6; i++)
-                armCtrl[i].zeroVoltMark = 0;
         }
         if (armMode != STORE && remoteControl_p->keyboard_value & MINER_ARM_FET_MODE)
         {
             armMode = STORE_TEM;
             chassisOrArm = 1;
             mineMODE = 0;
-            for (uint8_t i = 1; i <= 6; i++)
-                armCtrl[i].zeroVoltMark = 0;
         }
         if (remoteControl_p->keyboard_value & CHASSIS_OR_ARM)
         {
@@ -714,12 +514,10 @@ void get_arm_control_sig(void)
                 {
                     if (isPumpOn)
                     {
-                        laser_off();
                         isPumpOn = 0;
                     }
                     else
                     {
-                        laser_on();
                         isPumpOn = 1;
                     }
                 }
@@ -853,13 +651,11 @@ void get_arm_control_sig(void)
                 lastPumpMode = 1;
                 if (isPumpOn == 0)
                 {
-                    isPumpOn = 1;
-                    laser_on();
+                    // isPumpOn = 1;
                 }
                 else
                 {
-                    isPumpOn = 0;
-                    laser_off();
+                    // isPumpOn = 0;
                 }
             }
             else if (!switch_is_up(rc_p->rc.ch[AIR_PUMP]))
@@ -873,12 +669,12 @@ void cal_suction_pos(struct armMotorCtrl_t armctrl[])
 {
     float q[7] = {0, 0, 0, 0, 0, 0, 0};
     q[0] = 0;
-    q[1] = armctrl[1].angle;
-    q[2] = armctrl[2].angle;
-    q[3] = armctrl[3].angle;
-    q[4] = armctrl[4].angle;
-    q[5] = armctrl[5].angle;
-    q[6] = armctrl[6].angle;
+    q[1] = armMotor[1].getAngleRad();
+    q[2] = armMotor[2].getAngleRad();
+    q[3] = armMotor[3].getAngleRad();
+    q[4] = armMotor[4].getAngleRad();
+    q[5] = armMotor[5].getAngleRad();
+    q[6] = armMotor[6].getAngleRad();
     // Pose pose = fkine(q);
     suctionPos.nowPos = fkine(q);
     // print_pose("Wrist Rotation (90 deg)", pose);
@@ -1023,10 +819,9 @@ void arm_task(void const *pvParameters)
             calc_motor_angle(armCtrl, suctionPos.wantedPos);
 #endif
         calc_give_volt();
-        update_mit_integral();
         CAN_cmd_all(0);
-        CAN_cmd_arm_lifting(hingeCtrl.zeroCurrentMark ? 0 : hingeCtrl.giveVolt);
-        if (!hingeCtrl.isInit)
+        djiMotorControl(&hcan2, &hingeMotor);
+        if (!isHingeInit)
             whether_hinge_stop();
         osDelay(ARM_TASK_CTRL_TIME); // 阻塞线程
     }

@@ -14,6 +14,7 @@ void Can1RxCallback(CAN_RxBuffer *can_rx)
 void Can2RxCallback(CAN_RxBuffer *can_rx)
 {
     switch (can_rx->header.StdId) {
+            speed_ctrl.update();
         default:
             break;
     }

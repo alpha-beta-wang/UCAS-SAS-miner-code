@@ -22,6 +22,7 @@
 #define CAN_RECEIVE_H
 
 #include "bsp_rng.h"
+#include "service_can.h"
 #include "cmsis_os.h"
 #include "OLED.h"
 #include "SerialEncoderCP.h"
@@ -98,44 +99,6 @@ typedef struct
     int16_t mouseX;
     int16_t mouseY;
 } betweenTwoSTM_t;
-
-typedef enum {
-    CAN_FROM_NUC = 0x005,
-    CAN_G_STM1_CAN_ID = 0x2FF,  // 双主板通信通道
-    CAN_G_STM2_CAN_ID = 0x2FE,
-    CAN_G_STM3_CAN_ID = 0x2FD,
-
-    // MINER_GIMBAL_CHASSIS
-    CAN_CHASSIS_ALL_ID = 0x200,  // can1
-    CAN_3508_M1_ID = 0x201,
-    CAN_3508_M2_ID = 0x202,
-    CAN_3508_M3_ID = 0x203,
-    CAN_3508_M4_ID = 0x204,
-
-    // MINER_ARM
-    // CAN_ARM_ALL_ID = 0x201,//can2
-    CAN_ARM_M1_MST_ID = 0x101,  // DM10010
-    CAN_ARM_M2_MST_ID = 0x102,  // DM8009
-    CAN_ARM_M3_MST_ID = 0x103,  // 后四个均为DM4310
-    CAN_ARM_M4_MST_ID = 0x104,
-    CAN_ARM_M5_MST_ID = 0x105,
-    CAN_ARM_M6_MST_ID = 0x106,
-
-    CAN_LIFTING_ALL_ID = 0x200,
-    CAN_ARM_LIFTING_ID = 0x201,
-
-    CAN_ARM_SERIAL_RX_ID_1 = 0x005,
-    CAN_ARM_SERIAL_RX_ID_4 = 0x006,
-    CAN_ARM_SERIAL_TX_ID = 0x521,    // NUC串口通讯，用于机械臂解算数据的交互
-    CAN_ARM_SERIAL_TX_ID_1 = 0x522,  // 电机1-3
-    CAN_ARM_SERIAL_TX_ID_2 = 0x523,  // 电机4-6
-                                     // MINER_GIMBAL_CHASSIS
-    CAN_CAMERA_LIFTING_ID = 0x202,
-    CAN_CAMERA_ALL_ID = 0x1FF,
-    CAN_CAMERA_PITCH_ID = 0x101,
-    CAN_CAMERA_YAW_ID = 0x102,
-
-} can_msg_id_e;
 
 typedef enum {
     CHASSIS_LF_M,  // M3508
