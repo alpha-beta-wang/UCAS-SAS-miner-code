@@ -7,6 +7,9 @@
 extern "C" {
 #endif
 
+extern CAN_HandleTypeDef hcan1;
+extern CAN_HandleTypeDef hcan2;
+
 // CAN消息ID枚举
 typedef enum {
 

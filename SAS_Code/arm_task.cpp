@@ -15,8 +15,8 @@ struct armPosition
     Pose deltaPos;
 } suctionPos;
 
-// 机械臂电机对象
-static DMMotor armMotor[8] = {
+// 机械臂电机对象（非静态，供 service_can.cpp 中的 CAN 接收回调使用）
+DMMotor armMotor[8] = {
     {0                , 0, &hcan2, MotorType::DM10010}, // 无用对象，只是为了能按id索引对象
     // 机械臂1-6号电机
     {CAN_ARM1_MST_ID, CAN_ARM1_SLV_ID, &hcan2, MotorType::DM10010},
@@ -29,8 +29,8 @@ static DMMotor armMotor[8] = {
     {CAN_ARM_GRIPPER_MST_ID, CAN_ARM_GRIPPER_SLV_ID, &hcan2, MotorType::DM4310},
 };
 
-// 机械臂铰链电机对象
-static DJIMotor hingeMotor(CAN_ARM_LIFTING_ID, &hcan2, MotorType::DJI_C620);
+// 机械臂铰链电机对象（非静态，供 service_can.cpp 中的 CAN 接收回调使用）
+DJIMotor hingeMotor(CAN_ARM_LIFTING_ID, &hcan2, MotorType::DJI_C620);
 static Control::Pid speed_pid(Control::PidMode::Position, 20.0f, 10.0f, 0.05f,
 10000.0f, 1000.0f);
 static Control::DJISpeedCtrl speed_ctrl(&hingeMotor, speed_pid);
