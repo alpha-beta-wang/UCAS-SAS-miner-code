@@ -1,37 +1,29 @@
 #include "gimbal_task.h"
 
-struct gimbalMotorCtrl_t
-{
-    // rads
-    const fp32 *anglePoint;    // 从姿态解算任务得到的角度位置
-    const fp32 *gyroPointer;   // 陀螺仪角速度指针
-    fp32 nowAbsoluteAngle;     // 当前姿态角
-    fp32 radSpeed;             // 角速度 rad/s
-    fp32 wantedAbsoluteAngle;  // 目标姿态角
+#ifdef MINER_GIMBAL_CHASSIS
 
-    // PIDs
-    pid_type_def spdPid;  // 用于控制速度的PID环。输入角速度 rad/s, 输出GM6020电压 int16
-    pid_type_def aglPid;  // 用于控制角度的PID环。输入角度 rad,输出角速度rad/s
+// 云台DM电机对象（非静态，供service_can.cpp中的CAN接收回调使用
+DMMotor gimbalYawMotor(CAN_CAMERA_YAW_ID, 0x02, &hcan2, MotorType::DM4310);
+DMMotor gimbalPitchMotor(CAN_CAMERA_PITCH_ID, 0x01, &hcan2, MotorType::DM4310);
 
-    // 控制量
-    int16_t giveVolt;  // GM6020发送电压
-    uint8_t zeroVoltMark;
-};
+// 云台铰链电机对象（非静态，供service_can.cpp中的CAN接收回调使用
+DJIMotor gimbalHingeMotor(CAN_CAMERA_LIFTING_ID, &hcan2, MotorType::DJI_C620);
+static Control::Pid hinge_speed_pid(Control::PidMode::Position, M3508_HINGE_MOTOR_SPEED_PID_KP,
+                                     M3508_HINGE_MOTOR_SPEED_PID_KI, M3508_HINGE_MOTOR_SPEED_PID_KD,
+                                     HINGE_VOLT_MAX_OUT, HINGE_VOLT_MAX_IOUT);
+static DJISpeedCtrl hinge_ctrl(&gimbalHingeMotor, hinge_speed_pid);
 
-static struct gimbalMotorCtrl_t gimbalPitchCtrl, gimbalYawCtrl;
-static struct gimbalMotorCtrl_t *gimbalCtrl[2] = {&gimbalPitchCtrl, &gimbalYawCtrl};
-static hingeMotorCtrl_t hingeCtrl;
-uint8_t init;  // 铰链初始化下降
+uint8_t init = 0;  // 铰链初始化下降
 
-#ifndef MINER_ARM
-static fp32 yawSpdPID[3] = {YAW_SPD_KP, YAW_SPD_KI, YAW_SPD_KD};
-static fp32 pitchSpdPID[3] = {PITCH_SPD_KP, PITCH_SPD_KI, PITCH_SPD_KD};
-static fp32 yawAglPID[3] = {YAW_AGL_KP, YAW_AGL_KI, YAW_AGL_KD};
-static fp32 pitchAglPID[3] = {PITCH_AGL_KP, PITCH_AGL_KI, PITCH_AGL_KD};
-
-static fp32 hingePID[3] = {
-    M3508_HINGE_MOTOR_SPEED_PID_KP, M3508_HINGE_MOTOR_SPEED_PID_KI, M3508_HINGE_MOTOR_SPEED_PID_KD};
-#endif
+// ========== 控制状态变量 ==========
+// struct GimbalState {
+//     float yaw_target_angle = 0.0f;
+//     float pitch_target_angle = 0.0f;
+//     bool zero_output = false;
+//     bool hinge_init = false;
+//     int16_t hinge_revolutions = 0;
+// };
+// static GimbalState gimbal_state;
 
 static betweenTwoSTM_t *betweenTwoSTMMessage_p;
 
@@ -41,91 +33,22 @@ static const uint8_t *robotMode;
 static const NUC_can_cmd_decoded_t *nuc_p;       // NUC数据解码指针
 static const remote_control_t *remoteControl_p;  // 图传链路控制
 
-typedef struct
-{
-    fp32 LastP;  // 上次估算协方差 初始化值为0.02
-    fp32 Now_P;  // 当前估算协方差 初始化值为0
-    fp32 out;    // 卡尔曼滤波器输出 初始化值为0
-    fp32 Kg;     // 卡尔曼增益 初始化值为0
-    fp32 Q;      // 过程噪声协方差 初始化值为0.00001
-    fp32 R;      // 观测噪声协方差 初始化值为0.00003
-} KFP_t;         // Kalman Filter parameter
-
-KFP_t KfpPitchWantAgl = {0.02, 0, 0, 0.9, 0.0001, 0.0003};
-KFP_t KfpYawWantAgl = {0.02, 0, 0, 0.9, 0.0001, 0.0003};
-
-static fp32 kalmanFilter(KFP_t *kfp, fp32 input)
-{
-    // 预测协方差方程：k时刻系统估算协方差 = k-1时刻的系统协方差 + 过程噪声协方差
-    kfp->Now_P = kfp->LastP + kfp->Q;
-    // 卡尔曼增益方程：卡尔曼增益 = k时刻系统估算协方差 / （k时刻系统估算协方差 + 观测噪声协方差）
-    kfp->Kg = kfp->Now_P / (kfp->Now_P + kfp->R);
-
-    // 更新最优值方程：k时刻状态变量的最优值 = 状态变量的预测值 + 卡尔曼增益 * （测量值 - 状态变量的预测值）
-    kfp->out = kfp->out + kfp->Kg * (input - kfp->out);  // 因为这一次的预测值就是上一次的输出值
-    // 更新协方差方程: 本次的系统协方差付给 kfp->LastP 威下一次运算准备。
-    kfp->LastP = (1 - kfp->Kg) * kfp->Now_P;
-    return kfp->out;
-}
-
 static void init_gimbal_ctrls(void)
 {
-    uint8_t i;
-// 初始化绝对角度位置
-#ifdef MINER_GIMBAL_CHASSIS
-    gimbalYawCtrl.anglePoint = (&(get_DM_motor_measure_point(14)->para.pos));
-    gimbalPitchCtrl.anglePoint = (&(get_DM_motor_measure_point(13)->para.pos));
-    for (uint8_t j = 0; j < 5; j++)
-        for (uint8_t k = 1; k <= 2; k++) {
-            CAN_cmd_camera_motor_enable(k);
-            osDelay(100);
-        }
-    hingeCtrl.wantedSpeed = 0;
-    hingeCtrl.zeroCurrentMark = 0;
-    hingeCtrl.isInit = 0;
-    init = 0;
-#else
-    gimbalYawCtrl.anglePoint = get_INS_angle_point();  // 第一个角度
-#    ifdef INFANTRY
-    gimbalPitchCtrl.anglePoint = (&(get_INS_angle_point()[2]));  // 第三个角度
-#    else
-    gimbalPitchCtrl.anglePoint = (&(get_INS_angle_point()[1]));
-#    endif
-
-    gimbalYawCtrl.gyroPointer = &(get_gyro_data_point()[2]);
-
-#    ifdef INFANTRY
-    gimbalPitchCtrl.gyroPointer = &(get_gyro_data_point()[0]);
-#    else
-    gimbalPitchCtrl.gyroPointer = &(get_gyro_data_point()[1]);
-#    endif
-#endif
-
-#ifndef MINER_ARM
-    // 初始化PID参数
-    // 两个双环PID不共用参数
-    PID_init(&(gimbalPitchCtrl.spdPid), PID_POSITION, pitchSpdPID, PITCH_VOLT_MAX_OUT, PITCH_VOLT_MAX_IOUT);
-    PID_init(&(gimbalYawCtrl.spdPid), PID_POSITION, yawSpdPID, YAW_VOLT_MAX_OUT, YAW_VOLT_MAX_IOUT);
-
-    PID_init(&(gimbalPitchCtrl.aglPid), PID_POSITION, pitchAglPID, PITCH_AGL_SPD_MAX_OUT, PITCH_AGL_SPD_MAX_IOUT);
-    PID_init(&(gimbalYawCtrl.aglPid), PID_POSITION, yawAglPID, YAW_AGL_SPD_MAX_OUT, YAW_AGL_SPD_MAX_IOUT);
-
-    PID_init(&(hingeCtrl.spdPID), PID_POSITION, hingePID, HINGE_VOLT_MAX_OUT, HINGE_VOLT_MAX_IOUT);
-#endif
-
-    // 初始化当前角度和目标角度、pid参数、里程碑栈法数据
-    for (i = 0; i < 2; i++) {
-        (gimbalCtrl[i])->zeroVoltMark = 0;
-        (gimbalCtrl[i])->nowAbsoluteAngle = *((gimbalCtrl[i])->anglePoint);
-        gimbalCtrl[i]->wantedAbsoluteAngle = 0;
+    // 使能DM电机
+    for (uint8_t j = 0; j < 5; j++) {
+        gimbalYawMotor.enable();
+        osDelay(50);
+        gimbalPitchMotor.enable();
+        osDelay(50);
     }
-    PID_clear(&gimbalYawCtrl.aglPid);
-    PID_clear(&gimbalYawCtrl.spdPid);
-    PID_clear(&gimbalPitchCtrl.aglPid);
-    PID_clear(&gimbalPitchCtrl.spdPid);
-    PID_clear(&(hingeCtrl.spdPID));
-    gimbalYawCtrl.radSpeed = 0;
-    gimbalPitchCtrl.radSpeed = 0;
+    
+    // 设置DM电机控制模式为位置速度模式
+    gimbalYawMotor.switchControlMode(DMControlMode::POS_VEL);
+    gimbalPitchMotor.switchControlMode(DMControlMode::POS_VEL);
+    
+    gimbalHingeMotor.setTargetVelocity(0.0f);
+    init = 0;
 }
 
 fp32 radFormat(fp32 rawAngle)
@@ -133,64 +56,6 @@ fp32 radFormat(fp32 rawAngle)
     while (rawAngle > PI) rawAngle -= (2 * PI);
     while (rawAngle < (-PI)) rawAngle += (2 * PI);
     return rawAngle;
-}
-
-fp32 gimbal_PID_calc(pid_type_def *pid, fp32 ref, fp32 set)
-{
-    if (pid == NULL) {
-        return 0.0f;
-    }
-
-    pid->error[2] = pid->error[1];
-    pid->error[1] = pid->error[0];
-    pid->set = set;
-    pid->fdb = ref;
-    pid->error[0] = radFormat(set - ref);
-    if (pid->mode == PID_POSITION) {
-        pid->Pout = pid->Kp * pid->error[0];
-        pid->Iout += pid->Ki * pid->error[0];
-        pid->Dbuf[2] = pid->Dbuf[1];
-        pid->Dbuf[1] = pid->Dbuf[0];
-        pid->Dbuf[0] = (pid->error[0] - pid->error[1]);
-        pid->Dout = pid->Kd * pid->Dbuf[0];
-        range_limit_inside(pid->Iout, pid->max_iout);
-        pid->out = pid->Pout + pid->Iout + pid->Dout;
-        range_limit_inside(pid->out, pid->max_out);
-    } else if (pid->mode == PID_DELTA) {
-        pid->Pout = pid->Kp * (pid->error[0] - pid->error[1]);
-        pid->Iout = pid->Ki * pid->error[0];
-        pid->Dbuf[2] = pid->Dbuf[1];
-        pid->Dbuf[1] = pid->Dbuf[0];
-        pid->Dbuf[0] = (pid->error[0] - 2.0f * pid->error[1] + pid->error[2]);
-        pid->Dout = pid->Kd * pid->Dbuf[0];
-        pid->out += pid->Pout + pid->Iout + pid->Dout;
-        range_limit_inside(pid->out, pid->max_out);
-    }
-    return pid->out;
-}
-
-void refresh_angle_states(void)
-{
-    // 当前姿态角和角速度
-    gimbalYawCtrl.nowAbsoluteAngle = *(gimbalYawCtrl.anglePoint);
-    gimbalYawCtrl.radSpeed = *(gimbalYawCtrl.gyroPointer);
-    gimbalPitchCtrl.nowAbsoluteAngle = *(gimbalPitchCtrl.anglePoint);
-    gimbalPitchCtrl.radSpeed = *(gimbalPitchCtrl.gyroPointer);
-
-#ifdef MINER_GIMBAL_CHASSIS
-    static int8_t rotate = 0;
-    hingeCtrl.ecd = get_motor_measure_point(GIMBAL_CAMERA_LIFTING_M)->ecd;
-    hingeCtrl.nowSpeed = get_motor_measure_point(GIMBAL_CAMERA_LIFTING_M)->speed_rpm;
-    if (rotate == 0 && hingeCtrl.ecd > HINGE_ECD_EDGE)
-        rotate = 1;
-    else if (rotate && hingeCtrl.ecd < HINGE_ECD_EDGE) {
-        rotate = 0;
-        if (hingeCtrl.nowSpeed < 0)
-            hingeCtrl.revolutions++;
-        else if (hingeCtrl.nowSpeed > 0)
-            hingeCtrl.revolutions--;
-    }
-#endif
 }
 
 #ifdef STM_STUDIO_PITCH_CHANNEL
@@ -201,175 +66,95 @@ void get_control_angles(void)
 {
     static fp32 Manual_selfTargetOffsetPitch = 0, Manual_selfTargetOffsetYaw = 0;
     static int16_t yaw_channel = 0, pitch_channel = 0;
-#ifdef MINER_GIMBAL_CHASSIS
-
     static uint8_t hingeCtrlKey[2] = {0};
-#endif
-    betweenTwoSTMMessage_deadband_limit(betweenTwoSTMMessage_p->rc_ch[RC_GIMBAL_YAW], yaw_channel, GIMBAL_RC_DEADLINE);
+
+    betweenTwoSTMMessage_deadband_limit(betweenTwoSTMMessage_p->rc_ch[RC_GIMBAL_YAW], yaw_channel, GIMBAL_RC_DEADLINE); // ？
     betweenTwoSTMMessage_deadband_limit(
-        betweenTwoSTMMessage_p->rc_ch[RC_GIMBAL_PITCH], pitch_channel, GIMBAL_RC_DEADLINE);
+        betweenTwoSTMMessage_p->rc_ch[RC_GIMBAL_PITCH], pitch_channel, GIMBAL_RC_DEADLINE); // ？
 #ifdef STM_STUDIO_PITCH_CHANNEL
     stm_pitch_channel = pitch_channel;
 #endif
-    static uint8_t lastMode = ROBOT_STATE_POWERLESS;  // 初始化为无力
-    if (lastMode != (*robotMode)) {
-        gimbalYawCtrl.wantedAbsoluteAngle = gimbalYawCtrl.nowAbsoluteAngle;
-    }
-    lastMode = *robotMode;
-    gimbalYawCtrl.zeroVoltMark = 0;
-    gimbalPitchCtrl.zeroVoltMark = 0;
-    hingeCtrl.zeroCurrentMark = 0;
-    if (*robotMode == ROBOT_STATE_POWERLESS) {
-        gimbalYawCtrl.zeroVoltMark = 1;
-        gimbalPitchCtrl.zeroVoltMark = 1;
-        Manual_selfTargetOffsetPitch = 0;
-        Manual_selfTargetOffsetYaw = 0;
-        gimbalPitchCtrl.wantedAbsoluteAngle = 0;
-        gimbalYawCtrl.wantedAbsoluteAngle = 0;
-        hingeCtrl.zeroCurrentMark = 1;
-    }
-#ifdef MINER_GIMBAL_CHASSIS
-    else {
-        gimbalYawCtrl.wantedAbsoluteAngle += betweenTwoSTMMessage_p->mouseX * YAW_MOUSE_SEN * 0.5;
-        gimbalPitchCtrl.wantedAbsoluteAngle += betweenTwoSTMMessage_p->mouseY * PITCH_MOUSE_SEN * 3;
+    // static uint8_t lastMode = ROBOT_STATE_POWERLESS;
+    
+    // 使用SASML中间件库的控制逻辑
+    // if (lastMode != (*robotMode)) {
+    //     gimbal_state.yaw_target_angle = gimbalYawMotor.getPosition();
+    //     gimbal_state.pitch_target_angle = gimbalPitchMotor.getPosition();
+    // }
+    // lastMode = *robotMode;
+    
+    // 云台yaw/pitch控制
+    fp32 yawTargetPos = 0.0f;
+    fp32 pitchTargetPos = 0.0f;
+    if (*robotMode != ROBOT_STATE_POWERLESS) {
+        yawTargetPos = gimbalYawMotor.getPosition() + betweenTwoSTMMessage_p->mouseX * YAW_MOUSE_SEN * 0.5f;
+        pitchTargetPos = gimbalPitchMotor.getPosition() + betweenTwoSTMMessage_p->mouseY * PITCH_MOUSE_SEN * 3.0f;
+        
         if (!switch_is_down(betweenTwoSTMMessage_p->switch_A) && switch_is_up(betweenTwoSTMMessage_p->switch_B)) {
-            gimbalYawCtrl.wantedAbsoluteAngle += (yaw_channel * YAW_RC_SEN) / 2;
-            gimbalPitchCtrl.wantedAbsoluteAngle += (pitch_channel * PITCH_RC_SEN) / 2;
+            yawTargetPos = gimbalYawMotor.getPosition() + (yaw_channel * YAW_RC_SEN) / 2.0f;
+            pitchTargetPos = gimbalPitchMotor.getPosition() + (pitch_channel * PITCH_RC_SEN) / 2.0f;
         }
-        gimbalYawCtrl.wantedAbsoluteAngle = kalmanFilter(&KfpYawWantAgl, gimbalYawCtrl.wantedAbsoluteAngle);
-        gimbalPitchCtrl.wantedAbsoluteAngle = kalmanFilter(&KfpPitchWantAgl, gimbalPitchCtrl.wantedAbsoluteAngle);
+
+        limit_angles(yawTargetPos, pitchTargetPos);
+        
+        gimbalYawMotor.setTargetPosition(yawTargetPos);
+        gimbalPitchMotor.setTargetPosition(pitchTargetPos);
     }
-#endif
-#ifdef MINER_GIMBAL_CHASSIS
-    if (betweenTwoSTMMessage_p->whetherKeyChange) {
-        if (!betweenTwoSTMMessage_p->chassisOrArm && (*robotMode != ROBOT_STATE_POWERLESS)) {
-            hingeCtrlKey[0] = remoteControl_p->keyboard_value & HINGE_UP;
-            hingeCtrlKey[1] = remoteControl_p->keyboard_value & HINGE_DOWN;
-            if (hingeCtrlKey[0] - hingeCtrlKey[1]) hingeCtrl.zeroCurrentMark = 0;
-            hingeCtrl.wantedSpeed = (hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_DELTA_MAX_KEY;
-        }
+    
+    // 铰链控制
+    fp32 hingeTargetVel = 0.0f;
+    if (*robotMode == ROBOT_STATE_POWERLESS) {
+        hingeTargetVel = 0.0f;
+    } else if (betweenTwoSTMMessage_p->whetherKeyChange && !betweenTwoSTMMessage_p->chassisOrArm) {
+        hingeCtrlKey[0] = remoteControl_p->keyboard_value & HINGE_UP;
+        hingeCtrlKey[1] = remoteControl_p->keyboard_value & HINGE_DOWN;
+        hingeTargetVel = (hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_DELTA_MAX_KEY;
     } else {
-        if (*robotMode != ROBOT_STATE_POWERLESS && (switch_is_up(betweenTwoSTMMessage_p->switch_A)) &&
-            (switch_is_mid(betweenTwoSTMMessage_p->switch_B))) {
-            hingeCtrl.zeroCurrentMark = 0;
-            hingeCtrl.wantedSpeed = pitch_channel * HINGE_RC_SEN;
-        } else {
-            hingeCtrl.wantedSpeed = 0;
+        if (switch_is_up(betweenTwoSTMMessage_p->switch_A) &&
+            switch_is_mid(betweenTwoSTMMessage_p->switch_B)) {
+            hingeTargetVel = pitch_channel * HINGE_RC_SEN;
         }
     }
-#endif
+    gimbalHingeMotor.setTargetVelocity(hingeTargetVel);
+    
 }
 
-void limit_angles()
+void limit_angles(fp32 &yawTargetPos, fp32 &pitchTargetPos)
 {
-    struct gimbalMotorCtrl_t *c;
-    int i;
-    for (i = 0; i < 2; i++) {
-        c = gimbalCtrl[i];
-        if (radFormat(c->wantedAbsoluteAngle - c->nowAbsoluteAngle) > (PI / 2))
-            c->wantedAbsoluteAngle = c->nowAbsoluteAngle + (PI / 2);
-        if (radFormat(c->wantedAbsoluteAngle - c->nowAbsoluteAngle) < (-PI / 2))
-            c->wantedAbsoluteAngle = c->nowAbsoluteAngle - (PI / 2);
-    }
-#ifdef MINER_GIMBAL_CHASSIS
-    if (radFormat(gimbalPitchCtrl.wantedAbsoluteAngle) > PITCH_LIMIT_RAD_MAX)
-        gimbalPitchCtrl.wantedAbsoluteAngle = PITCH_LIMIT_RAD_MAX;
-    if (radFormat(gimbalPitchCtrl.wantedAbsoluteAngle) < PITCH_LIMIT_RAD_MIN)
-        gimbalPitchCtrl.wantedAbsoluteAngle = PITCH_LIMIT_RAD_MIN;
-    if (radFormat(gimbalYawCtrl.wantedAbsoluteAngle) > YAW_LIMIT_RAD_MAX)
-        gimbalYawCtrl.wantedAbsoluteAngle = YAW_LIMIT_RAD_MAX;
-    if (radFormat(gimbalYawCtrl.wantedAbsoluteAngle) < YAW_LIMIT_RAD_MIN)
-        gimbalYawCtrl.wantedAbsoluteAngle = YAW_LIMIT_RAD_MIN;
-#endif
+    // 绝对位置限幅
+    limit_angle(radFormat(pitchTargetPos), pitchTargetPos, PITCH_LIMIT_RAD_MIN, PITCH_LIMIT_RAD_MAX);
+    limit_angle(radFormat(yawTargetPos), yawTargetPos, YAW_LIMIT_RAD_MIN, YAW_LIMIT_RAD_MAX);
 }
 
-#ifdef STM_STUDIO_PITCH_PID
-#    define LimitMax(input, max)       \
-        {                              \
-            if (input > max) {         \
-                input = max;           \
-            } else if (input < -max) { \
-                input = -max;          \
-            }                          \
-        }
-
-fp32 pidPout, pidIout, pidDout;
-fp32 PID_calc_STM_STUDIO_PITCH_PID(pid_type_def *pid, fp32 ref, fp32 set, uint8_t i)
+void CAN_cmd_all(void)
 {
-    if (pid == NULL) {
-        return 0.0f;
-    }
+    gimbalYawMotor.setTargetVelocity(DM4310_MOTOR_SPD_MAX);
+    gimbalPitchMotor.setTargetVelocity(DM4310_MOTOR_SPD_MAX);
+    
+    // 发送控制命令
+    gimbalYawMotor.controlPosVel();
+    osDelay(2);
+    gimbalPitchMotor.controlPosVel();
+    
+    // 铰链控制
+    djiMotorControl(&hcan2, &gimbalHingeMotor);
 
-    pid->error[2] = pid->error[1];
-    pid->error[1] = pid->error[0];
-    pid->set = set;
-    pid->fdb = ref;
-    pid->error[0] = set - ref;
-    if (pid->mode == PID_POSITION) {
-        pid->Pout = pid->Kp * pid->error[0];
-        pid->Iout += pid->Ki * pid->error[0];
-        pid->Dbuf[2] = pid->Dbuf[1];
-        pid->Dbuf[1] = pid->Dbuf[0];
-        pid->Dbuf[0] = (pid->error[0] - pid->error[1]);
-        pid->Dout = pid->Kd * pid->Dbuf[0];
-        LimitMax(pid->Iout, pid->max_iout);
-        pid->out = pid->Pout + pid->Iout + pid->Dout;
-        LimitMax(pid->out, pid->max_out);
-    } else if (pid->mode == PID_DELTA) {
-        pid->Pout = pid->Kp * (pid->error[0] - pid->error[1]);
-        pid->Iout = pid->Ki * pid->error[0];
-        pid->Dbuf[2] = pid->Dbuf[1];
-        pid->Dbuf[1] = pid->Dbuf[0];
-        pid->Dbuf[0] = (pid->error[0] - 2.0f * pid->error[1] + pid->error[2]);
-        pid->Dout = pid->Kd * pid->Dbuf[0];
-        pid->out += pid->Pout + pid->Iout + pid->Dout;
-        LimitMax(pid->out, pid->max_out);
-    }
-    if (i == 0) {
-        pidPout = pid->Pout;
-        pidIout = pid->Iout;
-        pidDout = pid->Dout;
-    }
-    return pid->out;
-}
-#endif
-
-void calc_PID(void)
-{
-    uint8_t i;
-    struct gimbalMotorCtrl_t *c;
-    for (i = 0; i < 2; i++) {
-        c = gimbalCtrl[i];
-        gimbal_PID_calc(&(c->aglPid), c->nowAbsoluteAngle, c->wantedAbsoluteAngle);  // 关乎旋转方向的PID控制器
-        PID_calc(&(c->spdPid), c->radSpeed, (c->aglPid).out);                        // 普通的速度控制环
-        c->giveVolt = c->spdPid.out;                                                 // 给电压
-        if (c->zeroVoltMark == 1) {
-            c->giveVolt = 0;
-        }
-    }
-#ifdef MINER_GIMBAL_CHASSIS
-    PID_calc(&(hingeCtrl.spdPID), hingeCtrl.nowSpeed, hingeCtrl.wantedSpeed);
-    hingeCtrl.giveVolt = hingeCtrl.spdPID.out;
-    if (hingeCtrl.zeroCurrentMark == 1) hingeCtrl.giveVolt = 0;
-#endif
 }
 
-#ifdef MINER_GIMBAL_CHASSIS
 static void whether_hinge_stop(void)
 {
     static uint8_t isSwitch = 0, stop = 0, wait = 0;
     fp32 nowHingeSpeed = 0.0f;
-    deadband_limit(hingeCtrl.nowSpeed, nowHingeSpeed, HINGE_MOTOR_SPEED_DEADLINE);
-    nowHingeSpeed = std::fabs(static_cast<double>(hingeCtrl.nowSpeed));
+    deadband_limit(gimbalHingeMotor.getVelocity(), nowHingeSpeed, HINGE_MOTOR_SPEED_DEADLINE);
+    nowHingeSpeed = std::fabs(static_cast<double>(nowHingeSpeed));
     wait++;
     if (wait > 20) {
         if (isSwitch == 0 && nowHingeSpeed > HINGE_MOTOR_SPEED_DEADLINE)
             isSwitch = 1;
         else if (isSwitch == 1 && nowHingeSpeed == 0.0f) {
             isSwitch = 0;
-            init = 1;
-            hingeCtrl.wantedSpeed = 0;
-            hingeCtrl.revolutions = 0;
+            init = true;
+            gimbalHingeMotor.setTargetVelocity(0.0f);
             wait = 0;
         }
         if (nowHingeSpeed < HINGE_MOTOR_SPEED_DEADLINE)
@@ -378,9 +163,8 @@ static void whether_hinge_stop(void)
             stop = 0;
         if (stop > 5) {
             isSwitch = 0;
-            init = 1;
-            hingeCtrl.wantedSpeed = 0;
-            hingeCtrl.revolutions = 0;
+            init = true;
+            gimbalHingeMotor.setTargetVelocity(0.0f);
             wait = 0;
         }
     }
@@ -389,60 +173,58 @@ static void whether_hinge_stop(void)
 static void hinge_init(void)
 {
     if (!init) {
-        hingeCtrl.wantedSpeed = HINGE_ARM_SPD_MAX_RC * 1.1;
+        gimbalHingeMotor.setTargetVelocity(HINGE_ARM_SPD_MAX_RC * 1.1f);
         whether_hinge_stop();
     } else {
-        if (std::abs(GIMBAL_HINGE_SET_POS - hingeCtrl.revolutions) < 2) {
-            hingeCtrl.wantedSpeed = 0;
-            hingeCtrl.isInit = 1;
-        } else
-            hingeCtrl.wantedSpeed = (GIMBAL_HINGE_SET_POS - hingeCtrl.revolutions) > 0 ? -HINGE_SPD_MAX_RC
-                                                                                       : HINGE_SPD_MAX_RC;
+        if (std::abs(GIMBAL_HINGE_SET_POS - gimbalHingeMotor.getPosition()) < 2) {
+            gimbalHingeMotor.setTargetVelocity(0.0f);
+            init = true;
+        } else {
+            gimbalHingeMotor.setTargetVelocity((GIMBAL_HINGE_SET_POS - gimbalHingeMotor.getPosition()) > 0 ? -HINGE_SPD_MAX_RC : HINGE_SPD_MAX_RC);
+        }
     }
 }
-#endif
 
 #ifdef GIMBAL_WITH_IMU
 
-void gimbal_with_IMU_task(void const *pvParameters)
+extern "C" void gimbal_with_IMU_task(void const *pvParameters)
 {
-#    ifdef MINER_GIMBAL_CHASSIS
     osDelay(ARM_TASK_INIT_TIME);
-#    endif
+
     init_gimbal_ctrls();
     osDelay(GIMBAL_TASK_INIT_TIME);
     betweenTwoSTMMessage_p = get_between_two_STM_message_point();
     robotMode = &(betweenTwoSTMMessage_p->robotMode);
+#ifdef USE_USART
     nuc_p = get_nuc_control_point();
-    // decode_serial((uint8_t*)nuc_p, &output);
+#endif
     remoteControl_p = get_usart_remote_control_p();
+    
     while (1) {
-        refresh_angle_states();  // 从传感器获得当前角度数据
-        get_control_angles();    // 从遥控器获得目标角度
-#    ifdef MINER_GIMBAL_CHASSIS
-        if (!hingeCtrl.isInit) hinge_init();
-#    endif
-        limit_angles();
+        get_control_angles();    // 获取目标角度
 
-        calc_PID();  // 总是控制角度，双环，但测试时需要
+        if (!init) hinge_init();
 
-// 摄像机pitch/yaw转+两根铰链
-#    ifdef MINER_GIMBAL_CHASSIS
-#        ifdef ZERO_CURRENT_SAFE_GIMBAL
-        CAN_cmd_camera_pitch(1, 0, 0);
-        CAN_cmd_camera_yaw(2, 0, 0);
-        CAN_cmd_camera_lifting(0);
-        CAN_cmd_arm_lifting(0);
-#        else
-        CAN_cmd_camera_pitch(1, (-gimbalPitchCtrl.wantedAbsoluteAngle), DM4310_MOTOR_SPD_MAX);
-        CAN_cmd_camera_yaw(2, gimbalYawCtrl.wantedAbsoluteAngle, DM4310_MOTOR_SPD_MAX);
-        CAN_cmd_camera_lifting(hingeCtrl.giveVolt);
-#        endif
-#    endif
+#ifdef ZERO_CURRENT_SAFE_GIMBAL
+        // 安全模式：发送零控制
+        gimbalYawMotor.setTargetPosition(gimbalYawMotor.getPosition());
+        gimbalYawMotor.setTargetVelocity(0.0f);
+        gimbalPitchMotor.setTargetPosition(gimbalPitchMotor.getPosition());
+        gimbalPitchMotor.setTargetVelocity(0.0f);
+        gimbalYawMotor.controlPosVel();
+        osDelay(2);
+        gimbalPitchMotor.controlPosVel();
+        gimbalHingeMotor.setTargetVelocity(0.0f);
+        hinge_ctrl.update();
+        djiMotorControl(&hcan2, &gimbalHingeMotor);
+#else
+        CAN_cmd_all();  // 发送控制命令
+#endif
+
+#endif
         osDelay(GIMBAL_TASK_CTRL_TIME);
     }
 }
-#endif
 
 #ifdef OLED_GIMBAL_WITH_IMU
 void oled_gimbal_with_imu(void)
@@ -485,4 +267,6 @@ void oled_nuc_decoded(void)
     //     uint8_t found; // 0 or 1
     // }NUC_can_cmd_decoded_t;
 }
+#endif
+
 #endif

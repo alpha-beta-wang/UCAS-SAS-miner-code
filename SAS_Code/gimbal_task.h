@@ -3,11 +3,14 @@
 
 #include <cstdlib>
 #include <cmath>
+#include "service_can.h"
+#include "motor_ctrl.h"
+#include "motor_damiao.h"
+#include "motor_dji.h"
 #include "arm_math.h"
 #include "arm_task.h"
 #include "bsp_led.h"
 #include "cmsis_os.h"
-#include "CAN_receive.h"
 #include "INS_task.h"
 #include "NUC_communicate.h"
 #include "OLED.h"
@@ -15,7 +18,7 @@
 #include "debug_config.h"
 #include "detect_task.h"
 #include "main.h"
-#include "pid.h"
+#include "../SASML/Algorithm/pid.h"
 #include "referee.h"
 #include "remote_control.h"
 #include "robot_config.h"
@@ -30,49 +33,18 @@ extern "C" {
 #define GIMBAL_TASK_INIT_TIME 2000
 #define GIMBAL_TASK_CTRL_TIME 2
 
-#define MAX_MOTOR_CAN_CURRENT 16000.0f
-
 // 自动模式时，当装甲板丢失时，使用手动控制，但不清空操作手鼠标偏移量。
 // 当重新从手动进入自动模式模式时，操作手可能因为来不及反应,导致偏移量破坏。
 // 因此设计安全时间，当重新进入时，有一段时间无视操作手新增偏移量。
 // 这段时间为SAFE_AUTO_SHIFT_TIME 单位ms
 #define SAFE_AUTO_SHIFT_TIME 1500
 
-#ifdef MINER_GIMBAL_CHASSIS
 #    define PITCH_LIMIT_RAD_MIN (-1.0f)
 #    define PITCH_LIMIT_RAD_MAX (0.8f)
 #    define YAW_LIMIT_RAD_MIN (-1.57f)
 #    define YAW_LIMIT_RAD_MAX (1.57f)
-#endif
 
-/**********************PID控制参数********************/
-#ifdef MINER_GIMBAL_CHASSIS  // 待测试
-#    define PITCH_AGL_KP 80.0f
-#    define PITCH_AGL_KI 0.0f
-#    define PITCH_AGL_KD 0.0f
-#    define PITCH_AGL_SPD_MAX_OUT (40.0f)
-#    define PITCH_AGL_SPD_MAX_IOUT (0.7f)
-
-#    define PITCH_SPD_KP 5000.0f
-#    define PITCH_SPD_KI 0.0f
-#    define PITCH_SPD_KD 0.0f
-#    define PITCH_VOLT_MAX_OUT 20000.0f
-#    define PITCH_VOLT_MAX_IOUT 40.0f
-
-#    define YAW_AGL_KP 40.0f
-#    define YAW_AGL_KI 0.0f
-#    define YAW_AGL_KD 0.0f
-#    define YAW_AGL_SPD_MAX_OUT (80.0f)
-#    define YAW_AGL_SPD_MAX_IOUT (0.7f)
-
-#    define YAW_SPD_KP 2000.0f
-#    define YAW_SPD_KI 0.0f
-#    define YAW_SPD_KD 0.0f
-#    define YAW_VOLT_MAX_OUT 20000.0f
-#    define YAW_VOLT_MAX_IOUT 5000.0f
-#endif
-
-#ifdef MINER_GIMBAL_CHASSIS
+/**********************控制参数********************/
 #    define GIMBAL_HINGE_SET_POS 50
 
 #    define DM4310_MOTOR_SPD_MAX 4.0f
@@ -85,13 +57,6 @@ extern "C" {
 #    define M3508_HINGE_MOTOR_SPEED_PID_KP 4.0f
 #    define M3508_HINGE_MOTOR_SPEED_PID_KI 0.0f
 #    define M3508_HINGE_MOTOR_SPEED_PID_KD 0.5f
-
-#else
-#    define M3508_HINGE_MOTOR_SPEED_PID_KP 20.0f
-#    define M3508_HINGE_MOTOR_SPEED_PID_KI 0.0f
-#    define M3508_HINGE_MOTOR_SPEED_PID_KD 0.5f
-
-#endif
 
 #define PID_DEATH_AREA 0.005  // 防止I不断累积
 
