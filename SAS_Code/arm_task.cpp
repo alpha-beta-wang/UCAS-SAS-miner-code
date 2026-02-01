@@ -31,8 +31,7 @@ DMMotor armMotor[8] = {
 
 // 机械臂铰链电机对象（非静态，供 service_can.cpp 中的 CAN 接收回调使用）
 DJIMotor hingeMotor(CAN_ARM_LIFTING_ID, &hcan2, MotorType::DJI_C620);
-static Control::Pid speed_pid(Control::PidMode::Position, 20.0f, 10.0f, 0.05f,
-10000.0f, 1000.0f);
+static Control::Pid speed_pid(Control::PidMode::Position, 20.0f, 10.0f, 0.05f, 10000.0f, 1000.0f);
 static Control::DJISpeedCtrl speed_ctrl(&hingeMotor, speed_pid);
 static uint8_t isHingeInit; // 铰链电机是否完成初始化
 
@@ -170,7 +169,7 @@ static void init_arm_ctrls(void)
 
             retryCnt++;
 
-        } while (armMotor[i].getErrorCode() != 1 && retryCnt < ARM_MOTOR_INIT_MAX_RETRY);  // 待改
+        } while (armMotor[i].getErrorCode() != DMErr::ENABLE && retryCnt < ARM_MOTOR_INIT_MAX_RETRY);
     }
 
     suctionPos.wantedPos = suctionPos.nowPos;     // 防止上电突然移动

@@ -10,7 +10,7 @@
 #include "arm_math.h"
 #include "detect_task.h"
 #include "main.h"
-#include "pid.h"
+#include "SASML/Algorithm/pid.h"
 #include "remote_control.h"
 #include "user_lib.h"
 #include "struct_typedef.h"
@@ -25,10 +25,6 @@
 #include "cmsis_os.h"
 #include "serial_arm.h"
 #include <stdio.h>
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 #define M_PI_2 1.57079632679489661923 // pi/2
 #define M_PI 3.14159265358979323846   // pi
@@ -250,6 +246,10 @@ typedef struct
             (output) = 0;                                \
         }                                                \
     }
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 void arm_task(void const *pvParameters);
 
