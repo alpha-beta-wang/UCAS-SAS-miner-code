@@ -7,12 +7,12 @@
 #define MINER
 
 #ifdef MINER
-#    define MINER_GIMBAL_CHASSIS
+// #    define MINER_GIMBAL_CHASSIS
 #    ifdef MINER_GIMBAL_CHASSIS
 #        define GIMBAL_WITH_IMU
 #        define MECANUM_WHEELS
 #    endif
-// #    define MINER_ARM
+#    define MINER_ARM
 #    ifdef MINER_ARM
 // #        define ARM_WITH_NUC
 #    endif
@@ -34,14 +34,14 @@
 #define ECD_TO_RAD (2.0f * PI / (fp32)ECD_FULL_ROUND)  // 电机ECD值转弧度
 #define RPM_TO_RAD (2.0f * PI / 60.0f)                 // 电机速度转弧度每秒
 /******************键位设置**************************/
-#define CHASSIS_FORTH KEY_PRESSED_OFFSET_W           // 前进
-#define CHASSIS_BACK KEY_PRESSED_OFFSET_S            // 后退
-#define CHASSIS_RIGHT_MOVE KEY_PRESSED_OFFSET_D      // 右平移
-#define CHASSIS_LEFT_MOVE KEY_PRESSED_OFFSET_A       // 左平移
-#define CHASSIS_RIGHT_ROTATE KEY_PRESSED_OFFSET_E    // 右旋转
-#define CHASSIS_LEFT_ROTATE KEY_PRESSED_OFFSET_Q     // 左旋转
-#define ROBOT_STATE_TO_COMMON KEY_PRESSED_OFFSET_C   // 切换至普通车模式
-#define USE_SUPPER_CAP KEY_PRESSED_OFFSET_CTRL       // 使用超级电容
+#define CHASSIS_FORTH KEY_PRESSED_OFFSET_W          // 前进
+#define CHASSIS_BACK KEY_PRESSED_OFFSET_S           // 后退
+#define CHASSIS_RIGHT_MOVE KEY_PRESSED_OFFSET_D     // 右平移
+#define CHASSIS_LEFT_MOVE KEY_PRESSED_OFFSET_A      // 左平移
+#define CHASSIS_RIGHT_ROTATE KEY_PRESSED_OFFSET_E   // 右旋转
+#define CHASSIS_LEFT_ROTATE KEY_PRESSED_OFFSET_Q    // 左旋转
+#define ROBOT_STATE_TO_COMMON KEY_PRESSED_OFFSET_C  // 切换至普通车模式
+#define USE_SUPPER_CAP KEY_PRESSED_OFFSET_CTRL      // 使用超级电容
 // #define MINER_GIMBAL_CHASSIS_HINGE_MODE     KEY_PRESSED_OFFSET_B // 底盘机械臂铰链模式
 
 #define HINGE_UP KEY_PRESSED_OFFSET_R    // 铰链上升
@@ -81,39 +81,38 @@
 /******************控制量设置*********************/
 // 底盘控制量设置
 #ifdef MINER_GIMBAL_CHASSIS
-    # define CHASSIS_RX_ADD_RY 343.0f  // 横纵距离之和
-    # define WHEEL_PERIMETER ((154.0f * PI) / 60)
+#    define CHASSIS_RX_ADD_RY 343.0f  // 横纵距离之和
+#    define WHEEL_PERIMETER ((154.0f * PI) / 60)
 
-    # define CHASSIS_MAX_SPEED 2000.0f        // 单位为mm/s
-    # define CHASSIS_MAX_OMEGA 0.5f * PI      // 单位为rad/s
-    # define CHASSIS_MAX_NUC_SPEED 2000.0f    // 单位为mm/s
-    # define CHASSIS_MAX_NUC_OMEGA 0.5f * PI  // 单位为rad/s
-    # define CHASSIS_WITH_SUPPER_CAP 2        // 使用超级电容时的增益倍数
+#    define CHASSIS_MAX_SPEED 2000.0f        // 单位为mm/s
+#    define CHASSIS_MAX_OMEGA 0.5f * PI      // 单位为rad/s
+#    define CHASSIS_MAX_NUC_SPEED 2000.0f    // 单位为mm/s
+#    define CHASSIS_MAX_NUC_OMEGA 0.5f * PI  // 单位为rad/s
+#    define CHASSIS_WITH_SUPPER_CAP 2        // 使用超级电容时的增益倍数
 
-    # define CHASSIS_KEYBOARD_SPEED 1500.0f    // 使用键盘时的速度
-    # define CHASSIS_KEYBOARD_OMEGA 1.5f * PI  // 使用键盘时的速度
+#    define CHASSIS_KEYBOARD_SPEED 1500.0f    // 使用键盘时的速度
+#    define CHASSIS_KEYBOARD_OMEGA 1.5f * PI  // 使用键盘时的速度
 
-    #define CHASSIS_SPEED_RC -(CHASSIS_MAX_SPEED / RC_CH_MAX)
-    #define CHASSIS_OMEGA_RC -(CHASSIS_MAX_OMEGA / RC_CH_MAX)
-    #define CHASSIS_RC_DEADLINE 10  // 低于这个值的摇杆读数一律为0
-
+#    define CHASSIS_SPEED_RC -(CHASSIS_MAX_SPEED / RC_CH_MAX)
+#    define CHASSIS_OMEGA_RC -(CHASSIS_MAX_OMEGA / RC_CH_MAX)
+#    define CHASSIS_RC_DEADLINE 10  // 低于这个值的摇杆读数一律为0
 
 #endif
 
 // 鼠标控制云台灵敏度设置
-# ifdef MINER_GIMBAL_CHASSIS
+#ifdef MINER_GIMBAL_CHASSIS
 
-    # define YAW_DELTA_MAX_RC 0.01f  // 在5ms内最大角度改变量(遥控器控制)
-    # define PITCH_DELTA_MAX_RC 0.005f
+#    define YAW_DELTA_MAX_RC 0.01f  // 在5ms内最大角度改变量(遥控器控制)
+#    define PITCH_DELTA_MAX_RC 0.005f
 
-    # define PITCH_DELTA_MAX_MOUSE 0.00001f
-    # define YAW_DELTA_MAX_MOUSE 0.00035f
-    # define YAW_RC_SEN (-YAW_DELTA_MAX_RC / RC_CH_MAX)
-    # define PITCH_RC_SEN (-PITCH_DELTA_MAX_RC / RC_CH_MAX)
-    # define YAW_MOUSE_SEN -YAW_DELTA_MAX_MOUSE
-    # define PITCH_MOUSE_SEN -PITCH_DELTA_MAX_MOUSE
+#    define PITCH_DELTA_MAX_MOUSE 0.00001f
+#    define YAW_DELTA_MAX_MOUSE 0.00035f
+#    define YAW_RC_SEN (-YAW_DELTA_MAX_RC / RC_CH_MAX)
+#    define PITCH_RC_SEN (-PITCH_DELTA_MAX_RC / RC_CH_MAX)
+#    define YAW_MOUSE_SEN -YAW_DELTA_MAX_MOUSE
+#    define PITCH_MOUSE_SEN -PITCH_DELTA_MAX_MOUSE
 
-    # define YAW_MAX_SPEED 15.0f * PI
+#    define YAW_MAX_SPEED 15.0f * PI
 #endif
 
 #define GIMBAL_RC_DEADLINE 1  // 低于这个值的摇杆读数一律为0
