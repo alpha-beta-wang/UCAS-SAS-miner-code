@@ -62,6 +62,10 @@ osThreadId armTaskHandle;
 osThreadId shootTaskHandle;
 osThreadId shootTriggerHandle;
 
+// c++ 任务函数声明
+extern void arm_task(void const *pvParameters);
+extern void gimbal_task(void const *pvParameters);
+extern void chassis_task(void const *pvParameters);
 
 /* USER CODE END PTD */
 
