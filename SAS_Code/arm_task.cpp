@@ -640,7 +640,6 @@ void get_arm_control_sig(void)
         }
         else if ((switch_is_up(rc_p->rc.ch[RC_CHASSIS_OR_ARM])) && (switch_is_down(rc_p->rc.ch[RC_ARM_MODE])) && hingeCtrl.isInit)
         {
-            hingeCtrl.zeroCurrentMark = 0;
             rc_deadband_limit(rc_p->rc.ch[HANDLE_RIGHT_BF], right_BF_channel, GIMBAL_RC_DEADLINE);
             hingeCtrl.wantedSpeed = -right_BF_channel * HINGE_ARM_RC_SEN;
         }
@@ -791,7 +790,7 @@ Matrix4x4 joint_transform(float theta, float d, float a, float alpha)
 
 /// @brief  机械臂任务函数
 /// @param pvParameters
-void arm_task(void const *pvParameters)
+extern "C" void arm_task(void const *pvParameters)
 {
     osDelay(ARM_TASK_INIT_TIME); // 等待初始化
     init_arm_ctrls();
