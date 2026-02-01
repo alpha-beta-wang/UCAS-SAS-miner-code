@@ -51,16 +51,24 @@ static void init_gimbal_ctrls(void)
     init = 0;
 }
 
+void motor_reenable(void)
+{
+    static uint8_t count = 0;
+    count++;
+    if (count % 100 == 0) { // 每100次调用使能一次电机
+        if (gimbalYawMotor.getTemperature() < 80) // 电机温度正常
+            gimbalYawMotor.enable();
+        if (gimbalPitchMotor.getTemperature() < 80)
+            gimbalPitchMotor.enable();
+    }
+}
+
 fp32 radFormat(fp32 rawAngle)
 {
     while (rawAngle > PI) rawAngle -= (2 * PI);
     while (rawAngle < (-PI)) rawAngle += (2 * PI);
     return rawAngle;
 }
-
-#ifdef STM_STUDIO_PITCH_CHANNEL
-int16_t stm_pitch_channel;
-#endif
 
 void get_control_angles(void)
 {
@@ -71,9 +79,7 @@ void get_control_angles(void)
     betweenTwoSTMMessage_deadband_limit(betweenTwoSTMMessage_p->rc_ch[RC_GIMBAL_YAW], yaw_channel, GIMBAL_RC_DEADLINE); // ？
     betweenTwoSTMMessage_deadband_limit(
         betweenTwoSTMMessage_p->rc_ch[RC_GIMBAL_PITCH], pitch_channel, GIMBAL_RC_DEADLINE); // ？
-#ifdef STM_STUDIO_PITCH_CHANNEL
-    stm_pitch_channel = pitch_channel;
-#endif
+
     // static uint8_t lastMode = ROBOT_STATE_POWERLESS;
     
     // 使用SASML中间件库的控制逻辑
@@ -201,6 +207,7 @@ extern "C" void gimbal_with_IMU_task(void const *pvParameters)
     remoteControl_p = get_usart_remote_control_p();
     
     while (1) {
+        motor_reenable();
         get_control_angles();    // 获取目标角度
 
         if (!init) hinge_init();
