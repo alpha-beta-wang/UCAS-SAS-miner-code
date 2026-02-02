@@ -11,12 +11,12 @@
 #include <string.h>
 
 CanLink::CanLink()
-    : hcan(nullptr),
+    : hcan(NULL),
       frame_count(0),
-      tx_buffer(nullptr),
-      rx_buffer(nullptr),
-      pack_func(nullptr),
-      unpack_func(nullptr),
+      tx_buffer(NULL),
+      rx_buffer(NULL),
+      pack_func(NULL),
+      unpack_func(NULL),
       initialized(false)
 {
     memset(my_tx_ids, 0, sizeof(my_tx_ids));
@@ -25,7 +25,7 @@ CanLink::CanLink()
 bool CanLink::init(CAN_HandleTypeDef* _hcan, uint16_t* tx_ids, uint8_t count)
 {
     // 参数检查
-    if (_hcan == nullptr || tx_ids == nullptr || count == 0 || count > MAX_FRAMES_PER_LINK) {
+    if (_hcan == NULL || tx_ids == NULL || count == 0 || count > MAX_FRAMES_PER_LINK) {
         return false;
     }
     
@@ -71,7 +71,7 @@ void CanLink::setRxBuffer(void* buffer)
 bool CanLink::transmit(void* data)
 {
     // 检查初始化状态和回调函数
-    if (!initialized || pack_func == nullptr || data == nullptr) {
+    if (!initialized || pack_func == NULL || data == NULL) {
         return false;
     }
     
@@ -105,12 +105,12 @@ bool CanLink::transmit(void* data)
 void CanLink::onRx(CanFrame* frame)
 {
     // 检查回调函数
-    if (unpack_func == nullptr || frame == nullptr) {
+    if (unpack_func == NULL || frame == NULL) {
         return;
     }
     
     // 如果设置了接收缓冲区，解包到缓冲区
-    if (rx_buffer != nullptr) {
+    if (rx_buffer != NULL) {
         unpack_func(frame, rx_buffer);
     }
 }
