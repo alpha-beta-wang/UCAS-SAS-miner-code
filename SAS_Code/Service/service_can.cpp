@@ -14,10 +14,20 @@ extern SerialArm_down_t serialArmDownMessage4;
 extern DMMotor gimbalYawMotor;
 extern DMMotor gimbalPitchMotor;
 extern DJIMotor gimbalHingeMotor;
+
+// 双板通讯链路
+extern CanLink* init_gimbal_board_link(void);
+static CanLink* gimbal_link = NULL;
 #endif
 
 void Can1RxCallback(CAN_RxBuffer *can_rx)
 {
+    CanFrame frame;
+    frame.id = can_rx->header.StdId;
+    frame.len = can_rx->header.DLC;
+    for (uint8_t i = 0; i < 8; i++)
+        frame.data[i] = can_rx->data[i];
+
 #ifdef MINER_ARM
     switch (can_rx->header.StdId) {
         // NUC串口通信 - 机械臂解算数据
@@ -32,8 +42,25 @@ void Can1RxCallback(CAN_RxBuffer *can_rx)
         default:
             break;
     }
-#else
+#elif defined(MINER_GIMBAL_CHASSIS)
     switch (can_rx->header.StdId) {
+        // 双板通讯数据接收
+        case CAN_G_STM1_CAN_ID:
+        case CAN_G_STM2_CAN_ID:
+        case CAN_G_STM3_CAN_ID:
+        {
+            // 获取双板通讯链路（懒加载
+            if (gimbal_link == NULL) {
+                gimbal_link = init_gimbal_board_link();
+            }
+            
+            // 调用接收回调处理
+            if (gimbal_link != NULL) {
+                gimbal_link->onRx(&frame);
+                detect_hook(GIMBALSTM32_TOE);
+            }
+            break;
+        }
         default:
             break;
     }

@@ -2,6 +2,7 @@
 #define SERVICE_CAN_H
 
 #include "drv_can.h"
+#include "board_communication.h"
 #include "detect_task.h"
 #include "motor_damiao.h"
 #include "motor_dji.h"

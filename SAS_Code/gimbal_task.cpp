@@ -35,6 +35,9 @@ static const remote_control_t *remoteControl_p;  // 图传链路控制
 
 static void init_gimbal_ctrls(void)
 {
+    // 初始化双板通讯链路
+    init_gimbal_board_link();
+
     // 使能DM电机
     for (uint8_t j = 0; j < 5; j++) {
         gimbalYawMotor.enable();
@@ -199,7 +202,9 @@ extern "C" void gimbal_with_IMU_task(void const *pvParameters)
 
     init_gimbal_ctrls();
     osDelay(GIMBAL_TASK_INIT_TIME);
-    betweenTwoSTMMessage_p = get_between_two_STM_message_point();
+    
+    // 获取接收缓冲区指针
+    betweenTwoSTMMessage_p = get_board_comm_rx_data();
     robotMode = &(betweenTwoSTMMessage_p->robotMode);
 #ifdef USE_USART
     nuc_p = get_nuc_control_point();

@@ -1,0 +1,72 @@
+#ifndef BOARD_COMMUNICATION_H
+#define BOARD_COMMUNICATION_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include "can_link.h"
+#include "service_can.h"
+#include <string.h>
+
+typedef struct
+{
+    uint8_t robotMode;
+    uint8_t switch_A;
+    uint8_t switch_B;
+    int16_t rc_ch[4];
+    int16_t keyboard_value;
+    uint8_t chassisOrArm;      // 用于键鼠信号的底盘与机械臂隔离
+    uint8_t whetherKeyChange;  // 双板通讯的键鼠信号是否改变
+    int16_t mouseX;
+    int16_t mouseY;
+} betweenTwoSTM_t;
+
+#ifdef __cplusplus
+}
+#endif
+
+#ifdef __cplusplus
+
+/**
+ * @brief 打包双板通讯数据（机械臂板发送）
+ * 
+ * 将 betweenTwoSTM_t 结构体打包成3个CAN帧：
+ */
+void pack_board_comm_data(void* data, CanFrame* frames, uint8_t* count);
+
+/**
+ * @brief 接收端解包双板通讯数据
+ * 
+ * 根据CAN帧ID解析数据到 betweenTwoSTM_t 结构体
+ */
+void unpack_board_comm_data(CanFrame* frame, void* data);
+
+/**
+ * @brief 初始化发送端双板通讯链
+ * @return CanLink对象指针
+ */
+CanLink* init_arm_board_link(void);
+
+/**
+ * @brief 初始化云台底盘板的双板通讯链路（接收端）
+ * @return CanLink对象指针
+ */
+CanLink* init_gimbal_board_link(void);
+
+/**
+ * @brief 发送双板通讯数据
+ * @param data: betweenTwoSTM_t* 类型的发送数据
+ * @return true: 发送成功, false: 发送失败
+ */
+bool send_board_comm_data(betweenTwoSTM_t* data);
+
+/**
+ * @brief 获取收到的双板通讯数据指针
+ * @return betweenTwoSTM_t* 类型的接收数据指针
+ */
+betweenTwoSTM_t* get_board_comm_rx_data(void);
+
+#endif  // __cplusplus
+
+#endif  // BOARD_COMMUNICATION_H

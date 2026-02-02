@@ -45,6 +45,9 @@ static uint8_t controller; // 是1否0使用自定义控制器
 uint8_t chassisOrArm; // 用于键鼠信号的底盘与机械臂隔离，1表示键鼠控制机械臂
 // uint8_t whetherKeyChange;//双板通讯的键鼠信号是否改变
 
+// 双板通讯数据缓冲
+static betweenTwoSTM_t board_tx_data;
+
 fp32 deltaAngle[7] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f}; // 暂存机械臂各电机角度变化量
 
 // 控制指针
@@ -106,13 +109,36 @@ void calc_give_volt(void)
 
 /// @brief  发送所有机械臂电机控制命令
 /// @param interval can发送间隔
-static void CAN_cmd_all(uint32_t interval)
+static void CAN_cmd_arm_all(uint32_t interval)
 {
     for (uint8_t i = 1; i <= 7; i++)
     {
         armMotor[i].controlMit();
         osDelay(interval);
     }
+}
+
+/// @brief  发送双板通讯数据
+static void CAN_board_send(void)
+{
+
+    // 准备双板通讯数据
+    board_tx_data.robotMode = *robotMode;
+    board_tx_data.switch_A = rc_p->rc.ch[RC_CHASSIS_OR_ARM];
+    board_tx_data.switch_B = rc_p->rc.ch[RC_ARM_MODE];
+    board_tx_data.keyboard_value = remoteControl_p->keyboard_value;
+    board_tx_data.chassisOrArm = chassisOrArm;
+    board_tx_data.whetherKeyChange = key_has_changed();
+    board_tx_data.rc_ch[0] = rc_p->rc.ch[0];
+    board_tx_data.rc_ch[1] = rc_p->rc.ch[1];
+    board_tx_data.rc_ch[2] = rc_p->rc.ch[2];
+    board_tx_data.rc_ch[3] = rc_p->rc.ch[3];
+    board_tx_data.mouseX = remoteControl_p->mouse_x;
+    board_tx_data.mouseY = remoteControl_p->mouse_y;
+        
+    // 发送双板通讯数据（一次调用发送3帧）
+    send_board_comm_data(&board_tx_data);
+
 }
 
 /**
@@ -134,6 +160,9 @@ static void init_arm_ctrls(void)
     isPumpOn = 0;
     chassisOrArm = 1; // 初始化为机械臂
     // whetherKeyChange = 0;
+
+    // 初始化双板通讯链路
+    init_arm_board_link();
 
     // 机械臂控制参量初始化
     for (uint8_t i = 1; i <= 7; i++)
@@ -175,7 +204,7 @@ static void init_arm_ctrls(void)
     suctionPos.wantedPos = suctionPos.nowPos;     // 防止上电突然移动
     hingeMotor.setTargetVelocity(HINGE_ARM_SPD_MAX_RC); // 铰链电机初始速度
     isHingeInit = 0;
-    CAN_cmd_all(100);
+    CAN_cmd_arm_all(100);
 }
 
 /// @brief 机械臂电机重新使能
@@ -802,10 +831,7 @@ extern "C" void arm_task(void const *pvParameters)
     custom_robot_p = get_custom_robot_P();
     while (1)
     {
-        CAN_cmd_betweentwoSTM1(*robotMode, rc_p->rc.ch[RC_CHASSIS_OR_ARM], rc_p->rc.ch[RC_ARM_MODE], remoteControl_p->keyboard_value, chassisOrArm, key_has_changed());
-        CAN_cmd_betweentwoSTM2(rc_p->rc.ch[0], rc_p->rc.ch[1], rc_p->rc.ch[2], rc_p->rc.ch[3]);
-        CAN_cmd_betweentwoSTM3(remoteControl_p->mouse_x, remoteControl_p->mouse_y);
-
+        CAN_board_send();      // 发送双板通讯数据
         motor_reenable();          // 执行电机使能逻辑
 
 #ifdef ARM_WITH_NUC
@@ -817,7 +843,7 @@ extern "C" void arm_task(void const *pvParameters)
             calc_motor_angle(armCtrl, suctionPos.wantedPos);
 #endif
         calc_give_volt();
-        CAN_cmd_all(0);
+        CAN_cmd_arm_all(0);
         djiMotorControl(&hcan2, &hingeMotor);
         if (!isHingeInit)
             whether_hinge_stop();

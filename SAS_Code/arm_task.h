@@ -2,6 +2,7 @@
 #define SAS_ARM_H
 
 #include "service_can.h"
+#include "board_communication.h"
 #include "motor_ctrl.h"
 #include "motor_damiao.h"
 #include "motor_dji.h"
