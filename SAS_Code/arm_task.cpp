@@ -480,11 +480,12 @@ void get_arm_control_sig(void)
     {
         for (uint8_t i = 1; i <= 6; i++)
         {
-            armCtrl[i].wantedAngle = armCtrl[i].angle;
-            armCtrl[i].zeroVoltMark = 1;
+            armMotor[i].setTargetPosition(armMotor[i].getPosition());
+            // armCtrl[i].wantedAngle = armCtrl[i].angle;
+            // armCtrl[i].zeroVoltMark = 1;
         }
         suctionPos.wantedPos = suctionPos.nowPos;
-        hingeCtrl.zeroCurrentMark = 1;
+        // hingeCtrl.zeroCurrentMark = 1;
         // isPumpOn = 0;
     }
     if (key_has_changed())
@@ -529,31 +530,31 @@ void get_arm_control_sig(void)
             if (remoteControl_p->keyboard_value & MINER_STO_MODE_2)
                 minePOS = 1;
         }
-        if (remoteControl_p->keyboard_value & MINER_ARM_LASER)
-        {
-            if (shiftPressTime < PRESS_LONG_TIME)
-            {
-                shiftPressTime += LASER_CTRL_TIME;
-                pumpPress = 0;
-            }
-            else // 已经按了足够长的时间了，可以不用再增加了，
-            {
-                if (!pumpPress)
-                {
-                    if (isPumpOn)
-                    {
-                        isPumpOn = 0;
-                    }
-                    else
-                    {
-                        isPumpOn = 1;
-                    }
-                }
-                pumpPress = 1;
-            }
-        }
-        else
-            shiftPressTime = 0;
+        // if (remoteControl_p->keyboard_value & MINER_ARM_LASER)
+        // {
+        //     if (shiftPressTime < PRESS_LONG_TIME)
+        //     {
+        //         shiftPressTime += LASER_CTRL_TIME;
+        //         pumpPress = 0;
+        //     }
+        //     else // 已经按了足够长的时间了，可以不用再增加了，
+        //     {
+        //         if (!pumpPress)
+        //         {
+        //             if (isPumpOn)
+        //             {
+        //                 isPumpOn = 0;
+        //             }
+        //             else
+        //             {
+        //                 isPumpOn = 1;
+        //             }
+        //         }
+        //         pumpPress = 1;
+        //     }
+        // }
+        // else
+        //     shiftPressTime = 0;
         // if (armMode != FETCH && remoteControl_p->keyboard_value & MINER_ARM_FET_MODE) {
         //     armMode = FETCH;
         //     for (uint8_t i = 1; i <= 6; i++)
@@ -581,13 +582,13 @@ void get_arm_control_sig(void)
             armCtrlKeyOri[5] = remoteControl_p->keyboard_value & MINER_ARM_ROLL_NEG;
             get_orientation_control((armCtrlKeyOri[0] - armCtrlKeyOri[1]) * ORIENTATION_DELTA_MAX_KEY, (armCtrlKeyOri[2] - armCtrlKeyOri[3]) * ORIENTATION_DELTA_MAX_KEY, (armCtrlKeyOri[4] - armCtrlKeyOri[5]) * ORIENTATION_DELTA_MAX_KEY);
         }
-        if (chassisOrArm && hingeCtrl.isInit)
-        {
+        if (chassisOrArm && isHingeInit) {
             hingeCtrlKey[0] = remoteControl_p->keyboard_value & HINGE_UP;
             hingeCtrlKey[1] = remoteControl_p->keyboard_value & HINGE_DOWN;
-            if (hingeCtrlKey[0] - hingeCtrlKey[1])
-                hingeCtrl.zeroCurrentMark = 0;
-            hingeCtrl.wantedSpeed = (hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_ARM_DELTA_MAX_KEY;
+            // if (hingeCtrlKey[0] - hingeCtrlKey[1])
+            //     hingeCtrl.zeroCurrentMark = 0;
+            hingeMotor.setTargetVelocity((hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_ARM_DELTA_MAX_KEY);
+            // hingeCtrl.wantedSpeed = (hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_ARM_DELTA_MAX_KEY;
         }
         if (armMode == STORE_TEM)
         {
@@ -611,12 +612,15 @@ void get_arm_control_sig(void)
 #ifndef ARM_WITH_NUC
         if (armMode != STORE && armMode != FETCH)
         {
-            limit_angle(armCtrl[1].angle + armCtrl[1].delta_angle, armCtrl[1].wantedAngle, MOTOR_1_MIN_LIMIT_ANGLE, MOTOR_1_MAX_LIMIT_ANGLE);
-            limit_angle(armCtrl[2].angle + armCtrl[2].delta_angle, armCtrl[2].wantedAngle, MOTOR_2_MIN_LIMIT_ANGLE, MOTOR_2_MAX_LIMIT_ANGLE);
-            limit_angle(armCtrl[3].angle + armCtrl[3].delta_angle, armCtrl[3].wantedAngle, MOTOR_3_MIN_LIMIT_ANGLE, MOTOR_3_MAX_LIMIT_ANGLE);
-            limit_angle(armCtrl[4].angle + armCtrl[4].delta_angle, armCtrl[4].wantedAngle, MOTOR_4_MIN_LIMIT_ANGLE, MOTOR_4_MAX_LIMIT_ANGLE);
-            limit_angle(armCtrl[5].angle + armCtrl[5].delta_angle, armCtrl[5].wantedAngle, MOTOR_5_MIN_LIMIT_ANGLE, MOTOR_5_MAX_LIMIT_ANGLE);
-            limit_angle(armCtrl[6].angle + armCtrl[6].delta_angle, armCtrl[6].wantedAngle, MOTOR_6_MIN_LIMIT_ANGLE, MOTOR_6_MAX_LIMIT_ANGLE);
+            float TempArmPos[7];
+            limit_angle(armMotor[1].getPosition() + delta_angle[1], TempArmPos[1], MOTOR_1_MIN_LIMIT_ANGLE, MOTOR_1_MAX_LIMIT_ANGLE);
+            limit_angle(armMotor[2].getPosition() + delta_angle[2], TempArmPos[2], MOTOR_2_MIN_LIMIT_ANGLE, MOTOR_2_MAX_LIMIT_ANGLE);
+            limit_angle(armMotor[3].getPosition() + delta_angle[3], TempArmPos[3], MOTOR_3_MIN_LIMIT_ANGLE, MOTOR_3_MAX_LIMIT_ANGLE);
+            limit_angle(armMotor[4].getPosition() + delta_angle[4], TempArmPos[4], MOTOR_4_MIN_LIMIT_ANGLE, MOTOR_4_MAX_LIMIT_ANGLE);
+            limit_angle(armMotor[5].getPosition() + delta_angle[5], TempArmPos[5], MOTOR_5_MIN_LIMIT_ANGLE, MOTOR_5_MAX_LIMIT_ANGLE);
+            limit_angle(armMotor[6].getPosition() + delta_angle[6], TempArmPos[6], MOTOR_6_MIN_LIMIT_ANGLE, MOTOR_6_MAX_LIMIT_ANGLE);
+            for (uint8_t i = 1; i <= 6; i++)
+                armMotor[i].setPosition(TempArmPos[i]);
             // armCtrl[i].wantedAngle = armCtrl[i].angle + armCtrl[i].delta_angle;
             // armCtrl[i].wantedAngle = kalmanFilter(&kfpArmWantAgl[i], armCtrl[i].wantedAngle);
         }
@@ -630,8 +634,8 @@ void get_arm_control_sig(void)
             rc_deadband_limit(rc_p->rc.ch[HANDLE_LEFT_BF], left_BF_channel, GIMBAL_RC_DEADLINE);
             rc_deadband_limit(rc_p->rc.ch[HANDLE_RIGHT_BF], right_BF_channel, GIMBAL_RC_DEADLINE);
             rc_deadband_limit(rc_p->rc.ch[HANDLE_RIGHT_LR], right_LR_channel, GIMBAL_RC_DEADLINE);
-            for (uint8_t i = 1; i <= 6; i++)
-                armCtrl[i].zeroVoltMark = 0;
+            // for (uint8_t i = 1; i <= 6; i++)
+            //     armCtrl[i].zeroVoltMark = 0;
             if (switch_is_up(rc_p->rc.ch[RC_ARM_MODE]))
             {
                 armMode = DIRECTION;
@@ -641,8 +645,7 @@ void get_arm_control_sig(void)
             {
                 armMode = ORIENTATION;
                 get_orientation_control(left_LR_channel * ORIENTATION_RC_SEN, left_BF_channel * ORIENTATION_RC_SEN, right_LR_channel * ORIENTATION_RC_SEN);
-                if (hingeCtrl.isInit)
-                {
+                if (isHingeInit) {
                     hingeCtrl.zeroCurrentMark = 0;
                     hingeCtrl.wantedSpeed = -right_BF_channel * HINGE_ARM_RC_SEN;
                 }
@@ -666,10 +669,11 @@ void get_arm_control_sig(void)
             }
 #endif
         }
-        else if ((switch_is_up(rc_p->rc.ch[RC_CHASSIS_OR_ARM])) && (switch_is_down(rc_p->rc.ch[RC_ARM_MODE])) && hingeCtrl.isInit)
+        else if ((switch_is_up(rc_p->rc.ch[RC_CHASSIS_OR_ARM])) && (switch_is_down(rc_p->rc.ch[RC_ARM_MODE])) && isHingeInit)
         {
             rc_deadband_limit(rc_p->rc.ch[HANDLE_RIGHT_BF], right_BF_channel, GIMBAL_RC_DEADLINE);
-            hingeCtrl.wantedSpeed = -right_BF_channel * HINGE_ARM_RC_SEN;
+            hingeMotor.setTargetVelocity(-right_BF_channel * HINGE_ARM_RC_SE);
+            // hingeCtrl.wantedSpeed = -right_BF_channel * HINGE_ARM_RC_SEN;
         }
         if (*robotMode != ROBOT_STATE_POWERLESS)
         {
