@@ -1,17 +1,19 @@
 #include "service_can.h"
-#include "detect_task.h"
 
 #ifdef MINER_ARM
-#include "motor_damiao.h"
-#include "motor_dji.h"
-#include "serial_arm.h"
-
-// 机械臂电机对象声明（在arm_task.cpp中定义）
+// 机械臂电机对象声明（在arm_task.cpp中定义
 extern DMMotor armMotor[8];
 extern DJIMotor hingeMotor;
-// NUC串口通信消息（在CAN_receive.c中定义）
+// NUC串口通信消息（在CAN_receive.c中定义
 extern SerialArm_down_t serialArmDownMessage1;
 extern SerialArm_down_t serialArmDownMessage4;
+#endif
+
+#ifdef MINER_GIMBAL_CHASSIS
+// 云台电机对象声明（在gimbal_task.cpp中定义
+extern DMMotor gimbalYawMotor;
+extern DMMotor gimbalPitchMotor;
+extern DJIMotor gimbalHingeMotor;
 #endif
 
 void Can1RxCallback(CAN_RxBuffer *can_rx)
@@ -40,13 +42,13 @@ void Can1RxCallback(CAN_RxBuffer *can_rx)
 
 void Can2RxCallback(CAN_RxBuffer *can_rx)
 {
-#ifdef MINER_ARM
-    
     CanFrame frame;
     frame.id = can_rx->header.StdId;
     frame.len = can_rx->header.DLC;
     for (uint8_t i = 0; i < 8; i++)
         frame.data[i] = can_rx->data[i];
+
+#ifdef MINER_ARM  
     
     switch (can_rx->header.StdId) {
         // DM机械臂电机 1-6号 (主ID)
@@ -95,8 +97,27 @@ void Can2RxCallback(CAN_RxBuffer *can_rx)
         default:
             break;
     }
-#else
+#elif defined(MINER_GIMBAL_CHASSIS)
+
     switch (can_rx->header.StdId) {
+        // 云台YAW轴电机 (DM4310
+        case CAN_CAMERA_YAW_ID:
+            if (gimbalYawMotor.update(frame))
+                detect_hook(GIMBALS_CAMERA_YAW_TOE);
+            break;
+        
+        // 云台PITCH轴电机 (DM4310
+        case CAN_CAMERA_PITCH_ID:
+            if (gimbalPitchMotor.update(frame))
+                detect_hook(GIMBALS_CAMERA_PITCH_TOE);
+            break;
+        
+        // 云台铰链电机 (DJI M3508
+        case CAN_CAMERA_LIFTING_ID:
+            if (gimbalHingeMotor.update(frame))
+                detect_hook(GIMBALS_CAMERA_LIFTING_TOE);
+            break;
+            
         default:
             break;
     }

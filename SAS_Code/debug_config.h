@@ -16,15 +16,11 @@
 // #define TEST_USART //串口回显
 
 // #define STM_STUDIO_RC_BUF   //遥控器缓冲数据
-// #define STM_STUDIO_PITCH_CHANNEL      //解算中的局部变量
+// #define STM_STUDIO_PITCH_CHANNEL      //解算中的局部变量，debug 用变量放在该条件宏中
 // #define STM_STUDIO_CHASSIS_V
 // #define STM_STUDIO_PITCH_CHANNEL_DOWN
-// #define STM_STUDIO_SHOOT_CONTROL //射击任务中的局部变量
 // #define STM_STUDIO_POWER_CONTROL //功率控制
-// #define STM_STUDIO_UP_GIMBAL //哨兵上云台
 // #define STM_STUDIO_CAN_SEND //  发送值
-// #define STM_STUDIO_PITCH_PID//哨兵下云台pitchPID
-#    define STM_STUDIO_SHOOT_SPEED  // 摩擦轮速度
 
 // #define OLED_DETECT_OFFLINE //OLED屏幕显示掉线信息
 // #define OLED_SENTRY_GIMBAL_WITHOUT_IMU

@@ -17,16 +17,16 @@ struct armPosition
 
 // 机械臂电机对象（非静态，供 service_can.cpp 中的 CAN 接收回调使用）
 DMMotor armMotor[8] = {
-    {0                , 0, &hcan2, MotorType::DM10010}, // 无用对象，只是为了能按id索引对象
+    DMMotor(0                , 0, &hcan2, MotorType::DM10010), // 无用对象，只是为了能按id索引对象
     // 机械臂1-6号电机
-    {CAN_ARM1_MST_ID, CAN_ARM1_SLV_ID, &hcan2, MotorType::DM10010},
-    {CAN_ARM2_MST_ID, CAN_ARM2_SLV_ID, &hcan2, MotorType::DM8009},
-    {CAN_ARM3_MST_ID, CAN_ARM3_SLV_ID, &hcan2, MotorType::DM4310},
-    {CAN_ARM4_MST_ID, CAN_ARM4_SLV_ID, &hcan2, MotorType::DM4310},
-    {CAN_ARM5_MST_ID, CAN_ARM5_SLV_ID, &hcan2, MotorType::DM4310},
-    {CAN_ARM6_MST_ID, CAN_ARM6_SLV_ID, &hcan2, MotorType::DM4310},
+    DMMotor(CAN_ARM1_MST_ID, CAN_ARM1_SLV_ID, &hcan2, MotorType::DM10010),
+    DMMotor(CAN_ARM2_MST_ID, CAN_ARM2_SLV_ID, &hcan2, MotorType::DM8009),
+    DMMotor(CAN_ARM3_MST_ID, CAN_ARM3_SLV_ID, &hcan2, MotorType::DM4310),
+    DMMotor(CAN_ARM4_MST_ID, CAN_ARM4_SLV_ID, &hcan2, MotorType::DM4310),
+    DMMotor(CAN_ARM5_MST_ID, CAN_ARM5_SLV_ID, &hcan2, MotorType::DM4310),
+    DMMotor(CAN_ARM6_MST_ID, CAN_ARM6_SLV_ID, &hcan2, MotorType::DM4310),
     // 夹爪电机
-    {CAN_ARM_GRIPPER_MST_ID, CAN_ARM_GRIPPER_SLV_ID, &hcan2, MotorType::DM4310},
+    DMMotor(CAN_ARM_GRIPPER_MST_ID, CAN_ARM_GRIPPER_SLV_ID, &hcan2, MotorType::DM4310),
 };
 
 // 机械臂铰链电机对象（非静态，供 service_can.cpp 中的 CAN 接收回调使用）
@@ -154,7 +154,7 @@ static void init_arm_ctrls(void)
     for (uint8_t j = 0; j < 2; j++)
         for (uint8_t i = 1; i <= 7; i++)
         {
-            armMotor[i].switchControlMode(DMControlMode::MIT);
+            armMotor[i].switchControlMode(DMControlMode::DMControlMode_MIT);
             osDelay(10);
         }
 
@@ -169,7 +169,7 @@ static void init_arm_ctrls(void)
 
             retryCnt++;
 
-        } while (armMotor[i].getErrorCode() != DMErr::ENABLE && retryCnt < ARM_MOTOR_INIT_MAX_RETRY);
+        } while (armMotor[i].getErrorCode() != DMErr::DMErr_ENABLE && retryCnt < ARM_MOTOR_INIT_MAX_RETRY);
     }
 
     suctionPos.wantedPos = suctionPos.nowPos;     // 防止上电突然移动
@@ -190,21 +190,21 @@ void motor_reenable(void)
         }
 }
 
-void cmd_to_nuc_DMangle(struct armMotorCtrl_t motor[])
-{
-    SerialArm_down_formated_t data1;
-    to_nuc_1.joint14 = motor[1].angle;
-    to_nuc_1.joint25 = motor[2].angle;
-    to_nuc_1.joint36 = motor[3].angle;
-    SerialArm_down_encode(to_nuc_1, data1);
-    SerialArm_down_formated_t data2;
-    to_nuc_4.joint14 = motor[4].angle;
-    to_nuc_4.joint25 = motor[5].angle;
-    to_nuc_4.joint36 = motor[6].angle;
-    SerialArm_down_encode(to_nuc_4, data2);
-    CAN_cmd_serialArmUp_1(&data1);
-    CAN_cmd_serialArmUp_2(&data2);
-}
+// void cmd_to_nuc_DMangle(struct armMotorCtrl_t motor[])
+// {
+//     SerialArm_down_formated_t data1;
+//     to_nuc_1.joint14 = motor[1].angle;
+//     to_nuc_1.joint25 = motor[2].angle;
+//     to_nuc_1.joint36 = motor[3].angle;
+//     SerialArm_down_encode(to_nuc_1, data1);
+//     SerialArm_down_formated_t data2;
+//     to_nuc_4.joint14 = motor[4].angle;
+//     to_nuc_4.joint25 = motor[5].angle;
+//     to_nuc_4.joint36 = motor[6].angle;
+//     SerialArm_down_encode(to_nuc_4, data2);
+//     CAN_cmd_serialArmUp_1(&data1);
+//     CAN_cmd_serialArmUp_2(&data2);
+// }
 
 // void calc_motor_angle(struct armMotorCtrl_t motor[], Pose deltaPos)
 // {
@@ -667,20 +667,20 @@ void get_arm_control_sig(void)
 }
 
 // 末端关节旋转测试
-void cal_suction_pos(struct armMotorCtrl_t armctrl[])
-{
-    float q[7] = {0, 0, 0, 0, 0, 0, 0};
-    q[0] = 0;
-    q[1] = armMotor[1].getAngleRad();
-    q[2] = armMotor[2].getAngleRad();
-    q[3] = armMotor[3].getAngleRad();
-    q[4] = armMotor[4].getAngleRad();
-    q[5] = armMotor[5].getAngleRad();
-    q[6] = armMotor[6].getAngleRad();
-    // Pose pose = fkine(q);
-    suctionPos.nowPos = fkine(q);
-    // print_pose("Wrist Rotation (90 deg)", pose);
-}
+// void cal_suction_pos(struct armMotorCtrl_t armctrl[])
+// {
+//     float q[7] = {0, 0, 0, 0, 0, 0, 0};
+//     q[0] = 0;
+//     q[1] = armMotor[1].getAngleRad();
+//     q[2] = armMotor[2].getAngleRad();
+//     q[3] = armMotor[3].getAngleRad();
+//     q[4] = armMotor[4].getAngleRad();
+//     q[5] = armMotor[5].getAngleRad();
+//     q[6] = armMotor[6].getAngleRad();
+//     // Pose pose = fkine(q);
+//     suctionPos.nowPos = fkine(q);
+//     // print_pose("Wrist Rotation (90 deg)", pose);
+// }
 
 Pose fkine(float value[7])
 {
@@ -809,11 +809,11 @@ extern "C" void arm_task(void const *pvParameters)
         CAN_cmd_betweentwoSTM1(*robotMode, rc_p->rc.ch[RC_CHASSIS_OR_ARM], rc_p->rc.ch[RC_ARM_MODE], remoteControl_p->keyboard_value, chassisOrArm, key_has_changed());
         CAN_cmd_betweentwoSTM2(rc_p->rc.ch[0], rc_p->rc.ch[1], rc_p->rc.ch[2], rc_p->rc.ch[3]);
         CAN_cmd_betweentwoSTM3(remoteControl_p->mouse_x, remoteControl_p->mouse_y);
-        refresh_motor_angle();
+
         motor_reenable();          // 执行电机使能逻辑
 
 #ifdef ARM_WITH_NUC
-        cal_suction_pos(armCtrl);
+        // cal_suction_pos(armCtrl);
 #endif
         get_arm_control_sig();
 #ifdef ARM_WITH_NUC

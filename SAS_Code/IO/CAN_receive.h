@@ -22,7 +22,7 @@
 #define CAN_RECEIVE_H
 
 #include "bsp_rng.h"
-#include "service_can.h"
+// #include "service_can.h"
 #include "cmsis_os.h"
 #include "OLED.h"
 #include "SerialEncoderCP.h"
