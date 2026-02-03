@@ -36,7 +36,7 @@ static const remote_control_t *remoteControl_p;  // 图传链路控制
 static void init_gimbal_ctrls(void)
 {
     // 初始化双板通讯链路
-    init_gimbal_board_link();
+    init_gimbal_chassis_board_link();
 
     // 使能DM电机
     for (uint8_t j = 0; j < 5; j++) {

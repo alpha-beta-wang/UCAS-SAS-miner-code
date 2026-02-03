@@ -330,9 +330,6 @@ extern "C" void chassis_task(void const *pvParameters)
 {
     osDelay(CHASSIS_TASK_INIT_TIME);  // 等待系统初始化
     
-    // 初始化双板通讯接收端
-    init_gimbal_board_link();
-    
     chassis = new MecanumChassis(&hcan1, 
                                  CAN_3508_M1_ID - CAN_CHASSIS_ALL_ID, 
                                  CAN_3508_M2_ID - CAN_CHASSIS_ALL_ID, 

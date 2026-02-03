@@ -49,10 +49,10 @@ void unpack_board_comm_data(CanFrame* frame, void* data);
 CanLink* init_arm_board_link(void);
 
 /**
- * @brief 初始化云台底盘板的双板通讯链路（接收端）
+ * @brief 初始化接收板的双板通讯链路（数据同时用于云台和底盘）
  * @return CanLink对象指针
  */
-CanLink* init_gimbal_board_link(void);
+CanLink* init_gimbal_chassis_board_link(void);
 
 /**
  * @brief 发送双板通讯数据

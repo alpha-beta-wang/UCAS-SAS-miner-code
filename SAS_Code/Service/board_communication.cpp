@@ -2,7 +2,7 @@
 
 // 全局双板通讯链路对象
 static CanLink arm_board_link;
-static CanLink gimbal_board_link;
+static CanLink gimbal_chassis_board_link;
 
 // 数据缓冲
 static betweenTwoSTM_t arm_tx_data;
@@ -126,28 +126,28 @@ CanLink* init_arm_board_link(void)
 }
 
 /**
- * @brief 初始化接收端双板通讯链路
+ * @brief 初始化接收端双板通讯链路（数据同时用于云台和底盘）
  */
-CanLink* init_gimbal_board_link(void)
+CanLink* init_gimbal_chassis_board_link(void)
 {
     // 配置发送ID列表（虽然主要是接收，但为了兼容也配置相同的ID）
     uint16_t tx_ids[] = {CAN_G_STM1_CAN_ID, CAN_G_STM2_CAN_ID, CAN_G_STM3_CAN_ID};
     
     // 初始化链路
-    if (!gimbal_board_link.init(&BETWEEN_TWO_STM_CAN, tx_ids, 3)) {
+    if (!gimbal_chassis_board_link.init(&BETWEEN_TWO_STM_CAN, tx_ids, 3)) {
         return NULL;
     }
     
     // 设置解包函数（接收时使用）
-    gimbal_board_link.setUnpackCallback(unpack_board_comm_data);
+    gimbal_chassis_board_link.setUnpackCallback(unpack_board_comm_data);
     
     // 设置接收缓冲区
-    gimbal_board_link.setRxBuffer(&gimbal_rx_data);
+    gimbal_chassis_board_link.setRxBuffer(&gimbal_rx_data);
     
     // 清空接收缓冲
     memset(&gimbal_rx_data, 0, sizeof(gimbal_rx_data));
     
-    return &gimbal_board_link;
+    return &gimbal_chassis_board_link;
 }
 
 /**

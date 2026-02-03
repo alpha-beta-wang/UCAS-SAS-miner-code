@@ -16,7 +16,7 @@ extern DMMotor gimbalPitchMotor;
 extern DJIMotor gimbalHingeMotor;
 
 // 双板通讯链路
-extern CanLink* init_gimbal_board_link(void);
+extern CanLink* init_gimbal_chassis_board_link(void);
 static CanLink* gimbal_link = NULL;
 #endif
 
@@ -51,7 +51,7 @@ void Can1RxCallback(CAN_RxBuffer *can_rx)
         {
             // 获取双板通讯链路（懒加载
             if (gimbal_link == NULL) {
-                gimbal_link = init_gimbal_board_link();
+                gimbal_link = init_gimbal_chassis_board_link();
             }
             
             // 调用接收回调处理
