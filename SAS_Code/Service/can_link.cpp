@@ -68,7 +68,7 @@ void CanLink::setRxBuffer(void* buffer)
 /**
  * @brief 发送数据
  */
-bool CanLink::transmit(void* data)
+bool CanLink::send(void* data)
 {
     // 检查初始化状态和回调函数
     if (!initialized || pack_func == NULL || data == NULL) {

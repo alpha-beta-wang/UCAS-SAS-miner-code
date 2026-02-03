@@ -161,7 +161,7 @@ bool send_board_comm_data(betweenTwoSTM_t* data)
         return false;
     }
     
-    return arm_board_link.transmit(data);
+    return arm_board_link.send(data);
 }
 
 /**

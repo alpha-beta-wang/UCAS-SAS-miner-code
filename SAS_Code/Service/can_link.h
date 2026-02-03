@@ -15,7 +15,7 @@
   *   1. 实例化 CanLink 对象
   *   2. 调用 init() 初始化CAN总线和发送ID列表
   *   3. 使用 setPackCallback() 和 setUnpackCallback() 设置数据处理函数
-  *   4. 调用 transmit() 发送数据
+ *   4. 调用 send() 发送数据
   *   5. 在CAN接收回调中调用 onRx() 处理接收数据
   ******************************************************************************
   */
@@ -47,7 +47,7 @@ extern "C" {
  * 
  * 提供一个通用的CAN设备通讯框架，通过回调函数机制实现：
  * - 数据格式与传输层解耦
- * - 支持多帧发送（一次transmit可发送多个CAN帧）
+ * - 支持多帧发送（一次send可发送多个CAN帧
  * - 灵活的打包/解包逻辑
  * - 适用于电机、传感器、双板通讯等各种CAN设备
  */
@@ -112,7 +112,7 @@ public:
      * @return true: 发送成功, false: 未初始化或发送失败
      * @note 会调用pack_func将数据打包成多帧，然后依次发送
      */
-    bool transmit(void* data);
+    bool send(void* data);
     
     /**
      * @brief CAN接收回调（在CAN中断或接收任务中调用）
