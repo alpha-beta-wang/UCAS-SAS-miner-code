@@ -7,7 +7,7 @@ DMMotor gimbalYawMotor(CAN_CAMERA_YAW_ID, 0x02, &hcan2, MotorType::DM4310);
 DMMotor gimbalPitchMotor(CAN_CAMERA_PITCH_ID, 0x01, &hcan2, MotorType::DM4310);
 
 // 云台铰链电机对象（非静态，供service_can.cpp中的CAN接收回调使用
-DJIMotor gimbalHingeMotor(CAN_CAMERA_LIFTING_ID, &hcan2, MotorType::DJI_C620);
+DJIMotor gimbalHingeMotor(CAN_CAMERA_LIFTING_ID - 0x200, &hcan2, MotorType::DJI_C620);
 static Control::Pid hinge_speed_pid(Control::PidMode::Position, M3508_HINGE_MOTOR_SPEED_PID_KP,
                                      M3508_HINGE_MOTOR_SPEED_PID_KI, M3508_HINGE_MOTOR_SPEED_PID_KD,
                                      HINGE_VOLT_MAX_OUT, HINGE_VOLT_MAX_IOUT);
