@@ -2,9 +2,13 @@
 #define SAS_CHASSIS_TASK_H
 
 #include "arm_math.h"
+#include "gimbal_task.h"  // 为了访问gimbalYawMotor
+#include "motor_dji.h"
+#include "motor_ctrl.h"
+#include "board_communication.h"
+#include "service_can.h"
 #include "bsp_laser.h"
 #include "cmsis_os.h"
-#include "CAN_receive.h"
 #include "INS_task.h"
 #include "NUC_communicate.h"
 #include "OLED.h"

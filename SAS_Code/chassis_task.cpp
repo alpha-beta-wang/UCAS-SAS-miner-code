@@ -1,279 +1,380 @@
 #include "chassis_task.h"
 
-/**************************控制量结构体*******************/
-// 机器人控制量
-struct robotControl_t
+#ifdef MINER_GIMBAL_CHASSIS
+
+extern DMMotor gimbalYawMotor; // 获取云台控制角度需访问云台电机对象
+
+extern CAN_HandleTypeDef hcan1;
+
+/**
+ * @brief 麦克纳姆轮底盘控制类
+ * 
+ * 封装4个3508电机的麦克纳姆轮底盘控制，包括：
+ * - 运动学解算（云台坐标系运动速度到各轮子速度转换），支持 3 种构型
+ * - 一阶低通滤波
+ * - 速度闭环控制
+ * - CAN通信发送控制命令
+ * @note 需要在控制周期内调用 update_control() 方法以保证滤波和PID控制的正确运行
+ */
+class MecanumChassis
 {
+public:
+    // 麦克纳姆轮安装方式
+    typedef enum
+    {
+        MECANUM_X_TYPE,          // X型：左前A型 （辊子方向 \）  右前B型 /  左后B型 /  右后A型 \ //
+        MECANUM_X_MIRROR_TYPE,   // 镜像X型：左前B/  右前A\  左后A\  右后B/
+        MECANUM_O_TYPE           // O型：左前A  右前A  左后B  右后B
+    } MecanumWheelType_e;
+
+    /**
+     * @brief 构造函数
+     * @param hcan CAN总线句柄指针
+     * @param id_lf 左前轮电机ID
+     * @param id_rf 右前轮电机ID
+     * @param id_lb 左后轮电机ID
+     * @param id_rb 右后轮电机ID
+     * @param wheelType 麦轮安装方式
+     */
+    MecanumChassis(CAN_HandleTypeDef* hcan, 
+                   uint8_t id_lf, uint8_t id_rf, 
+                   uint8_t id_lb, uint8_t id_rb,
+                   MecanumWheelType_e wheelType);
+    
+    /**
+     * @brief 设置云台角度获取回调函数（支持根据云台电机的不同类型，自定义角度 get 函数
+     * @param callback 返回云台相对底盘角度(弧度制)的函数指针
+     */
+    void setGimbalAngleCallback(fp32 (*callback)());
+    
+    /**
+     * @brief 设置目标速度（云台坐标系）
+     * @param vx_cmd X方向速度 (m/s)
+     * @param vy_cmd Y方向速度 (m/s)
+     * @param w_cmd 旋转角速度 (rad/s)
+     */
+    void setVelocity(fp32 vx_cmd, fp32 vy_cmd, fp32 w_cmd);
+    
+    /**
+     * @brief 更新控制（内部自动进行滤波、运动学解算、PID控制）
+     * 应在控制周期内调用
+     */
+    void update_control();
+    
+    /**
+     * @brief 发送零电流命令（停止
+     */
+    void stop();
+    
+private:
+    // 底盘电机对象
+    DJIMotor motorLF, motorRF, motorLB, motorRB;
+    
+    // can
+    CAN_HandleTypeDef* hcan;
+    
+    // 麦轮安装方式
+    MecanumWheelType_e wheelType;
+    
+    // PID控制器和速度控制器
+    Control::Pid speedPidLF;
+    Control::Pid speedPidRF;
+    Control::Pid speedPidLB;
+    Control::Pid speedPidRB;
+    Control::DJISpeedCtrl ctrlLF;
+    Control::DJISpeedCtrl ctrlRF;
+    Control::DJISpeedCtrl ctrlLB;
+    Control::DJISpeedCtrl ctrlRB;
+    
+    // 一阶低通滤波
+    first_order_filter_type_t vxFilter, vyFilter, wFilter;
+    
+    // 当前控制量（滤波前
+    fp32 vxCmd, vyCmd, wCmd;
+    
+    // 当前控制量（滤波后
     fp32 vx, vy, w;
-    first_order_filter_type_t vx_filter, vy_filter, w_filter;
-    fp32 gimbalAngleFromChassis;  // 云台相对于最初的角度，逆时针为正方向。单位弧度。
-    int16_t nowYawECD;            // 目前的ECD
+    
+    // 云台角度获取函数指针
+    fp32 (*getGimbalAngle)();
+    
+    /**
+     * @brief 一阶低通滤波
+     */
+    void applyFilter();
+    
+    /**
+     * @brief 运动学解算：云台坐标系速度 -> 各轮子速度
+     */
+    void calcWheelSpeeds();
 };
 
-// 底盘电机控制
-struct MotorControl_t
-{
-    pid_type_def vpid;
-    fp32 presentMotorSpeed;
-    fp32 wantedMotorSpeed;
-    int16_t giveCurrent;
-};
-/*************************用于控制的全局变量****************/
-int test_chassis = 0;
-int test_mode = 0;
-uint8_t data_key = 0;
-static int8_t zeroCurrentMark;  // 当离线时，直接发送零电流的时候
-static struct MotorControl_t driveMotor[4];
-static const RC_ctrl_t *rc_p;                       // 遥控器位置指针，需要初始化
-static const NUC_can_cmd_decoded_t *nuc_p;          // NUC数据位置
-static const remote_control_t *remoteControl_p;     // 图传链路控制
-static const ext_game_robot_state_t *robot_status;  // 机器人ID
-static const custom_robot_data_t *custom_robot_p;
-static const uint8_t *robotMode;  // 机器人模式
-static struct robotControl_t robotTotalSpeedControl;
-static int16_t vx_channel, vy_channel, w_channel;  // 遥控器deadband limit后输出的值
-#ifndef MINER_ARM
-static fp32 motor_speed_pid[3] = {
-    M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, M3508_MOTOR_SPEED_PID_KD};  // PID 初始化参数
-#endif
-static betweenTwoSTM_t *betweenTwoSTMMessage_p;
+// 默认云台角度回调（返回0
+static fp32 defaultGimbalAngle() { return 0.0f; }
 
-#ifdef WITH_REFEREE
-fp32 powerNow;                  // 上一次裁判系统读到的底盘总功率
-fp32 bufferNow = 60.0f;         // 当前剩余的缓冲能量
-fp32 totalCurrentLimit = 0.0f;  // 底盘电流上限
-#endif
-
-static void PIDs_init(void)
+MecanumChassis::MecanumChassis(CAN_HandleTypeDef* hcan, 
+                               uint8_t id_lf, uint8_t id_rf, 
+                               uint8_t id_lb, uint8_t id_rb,
+                               MecanumChassis::MecanumWheelType_e wheelType)
+    : motorLF(id_lf, hcan, MotorType::DJI_C620)
+    , motorRF(id_rf, hcan, MotorType::DJI_C620)
+    , motorLB(id_lb, hcan, MotorType::DJI_C620)
+    , motorRB(id_rb, hcan, MotorType::DJI_C620)
+    , hcan(hcan)
+    , wheelType(wheelType)
+    , speedPidLF(Control::PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
+                 M3508_MOTOR_SPEED_PID_KD, M3508_MOTOR_SPEED_PID_MAX_OUT, M3508_MOTOR_SPEED_PID_MAX_IOUT)
+    , speedPidRF(Control::PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
+                 M3508_MOTOR_SPEED_PID_KD, M3508_MOTOR_SPEED_PID_MAX_OUT, M3508_MOTOR_SPEED_PID_MAX_IOUT)
+    , speedPidLB(Control::PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
+                 M3508_MOTOR_SPEED_PID_KD, M3508_MOTOR_SPEED_PID_MAX_OUT, M3508_MOTOR_SPEED_PID_MAX_IOUT)
+    , speedPidRB(Control::PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
+                 M3508_MOTOR_SPEED_PID_KD, M3508_MOTOR_SPEED_PID_MAX_OUT, M3508_MOTOR_SPEED_PID_MAX_IOUT)
+    , ctrlLF(&motorLF, speedPidLF)
+    , ctrlRF(&motorRF, speedPidRF)
+    , ctrlLB(&motorLB, speedPidLB)
+    , ctrlRB(&motorRB, speedPidRB)
+    , vxCmd(0), vyCmd(0), wCmd(0)
+    , vx(0), vy(0), w(0)
+    , getGimbalAngle(defaultGimbalAngle)
 {
-    int i;
-    for (i = 0; i < 4; i++) {
-#ifndef MINER_ARM
-        PID_init(&(driveMotor[i].vpid),
-                 PID_POSITION,
-                 motor_speed_pid,
-                 M3508_MOTOR_SPEED_PID_MAX_OUT,
-                 M3508_MOTOR_SPEED_PID_MAX_IOUT);
-#endif
-    }
-}
-
-static void Filters_init(void)
-{
+    // 初始化滤波
     const static fp32 chassis_v_order_filter[1] = {CHASSIS_ACCEL_SPEED_NUM};
     const static fp32 chassis_w_order_filter[1] = {CHASSIS_ACCEL_W_NUM};
-    /*#ifdef MINER_GIMBAL_CHASSIS
-    const static fp32 chassisM3508SpeedFilter[1] = {M3508_MOTOR_SPEED_FILTER};
-    #endif*/
-    first_order_filter_init(&(robotTotalSpeedControl.vx_filter), CHASSIS_CONTROL_TIME_MS, chassis_v_order_filter);
-    first_order_filter_init(&(robotTotalSpeedControl.vy_filter), CHASSIS_CONTROL_TIME_MS, chassis_v_order_filter);
-    first_order_filter_init(&(robotTotalSpeedControl.w_filter), CHASSIS_CONTROL_TIME_MS, chassis_w_order_filter);
+    first_order_filter_init(&vxFilter, CHASSIS_CONTROL_TIME_MS, chassis_v_order_filter);
+    first_order_filter_init(&vyFilter, CHASSIS_CONTROL_TIME_MS, chassis_v_order_filter);
+    first_order_filter_init(&wFilter, CHASSIS_CONTROL_TIME_MS, chassis_w_order_filter);
 }
 
-static void first_order_filt()
+void MecanumChassis::setGimbalAngleCallback(fp32 (*callback)())
 {
-    first_order_filter_cali(&robotTotalSpeedControl.vx_filter, robotTotalSpeedControl.vx);
-    first_order_filter_cali(&robotTotalSpeedControl.vy_filter, robotTotalSpeedControl.vy);
-    first_order_filter_cali(&robotTotalSpeedControl.w_filter, robotTotalSpeedControl.w);
-    robotTotalSpeedControl.vx = robotTotalSpeedControl.vx_filter.out;
-    robotTotalSpeedControl.vy = robotTotalSpeedControl.vy_filter.out;
-    robotTotalSpeedControl.w = robotTotalSpeedControl.w_filter.out;
+    if (callback) {
+        getGimbalAngle = callback;
+    }
 }
 
-static void analyse_total_control(void)  // 通过遥控器和键盘参数设置速度。当键盘输出量为0时，通过遥控器摇杆确定速度。
+void MecanumChassis::setVelocity(fp32 vx_cmd, fp32 vy_cmd, fp32 w_cmd)
 {
-    zeroCurrentMark = 0;
-    robotTotalSpeedControl.vx = 0;
-    robotTotalSpeedControl.vy = 0;
-    robotTotalSpeedControl.w = 0;
-    if (*robotMode == ROBOT_STATE_POWERLESS) zeroCurrentMark = 1;
-    if (*robotMode == ROBOT_STATE_POWERLESS) {
-        robotTotalSpeedControl.vx = 0;
-        robotTotalSpeedControl.vy = 0;
-        robotTotalSpeedControl.w = 0;
+    vxCmd = vx_cmd;
+    vyCmd = vy_cmd;
+    wCmd = w_cmd;
+}
+
+void MecanumChassis::applyFilter()
+{
+    // 一阶低通滤波
+    first_order_filter_cali(&vxFilter, vxCmd);
+    first_order_filter_cali(&vyFilter, vyCmd);
+    first_order_filter_cali(&wFilter, wCmd);
+    
+    vx = vxFilter.out;
+    vy = vyFilter.out;
+    w = wFilter.out;
+}
+
+void MecanumChassis::calcWheelSpeeds()
+{
+    // 获取云台相对底盘的角度
+    fp32 gimbalAngle = getGimbalAngle();
+    
+    // 坐标系变换
+    fp32 sin_yaw = arm_sin_f32(gimbalAngle);
+    fp32 cos_yaw = arm_cos_f32(gimbalAngle);
+    
+    fp32 vx_chassis = cos_yaw * vx - sin_yaw * vy;
+    fp32 vy_chassis = sin_yaw * vx + cos_yaw * vy;
+    fp32 w_chassis = w;
+    
+    fp32 wheelSpeedLF, wheelSpeedRF, wheelSpeedLB, wheelSpeedRB;
+    
+    // 根据不同安装方式进行运动学解算
+    switch (wheelType)
+    {
+        case MECANUM_X_TYPE:
+            // X型：左前A\  右前B/  左后B/  右后A\ 
+            wheelSpeedLF = (vx_chassis - vy_chassis - w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            wheelSpeedRF = (-vx_chassis - vy_chassis - w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            wheelSpeedLB = (-vx_chassis + vy_chassis - w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            wheelSpeedRB = (vx_chassis + vy_chassis - w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            break;
+            
+        case MECANUM_X_MIRROR_TYPE:
+            // 镜像X型：左前B  右前A  左后A\  右后B/
+            wheelSpeedLF = (-vx_chassis - vy_chassis - w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            wheelSpeedRF = (vx_chassis - vy_chassis - w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            wheelSpeedLB = (vx_chassis + vy_chassis - w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            wheelSpeedRB = (-vx_chassis + vy_chassis - w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            break;
+            
+        case MECANUM_O_TYPE:
+            // O型：左前A  右前A  左后B  右后B
+            wheelSpeedLF = (vx_chassis - w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            wheelSpeedRF = (vx_chassis - w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            wheelSpeedLB = (vx_chassis + w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            wheelSpeedRB = (vx_chassis + w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            break;
+            
+        default:
+            // 默认使用X型
+            wheelSpeedLF = (vx_chassis - vy_chassis - w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            wheelSpeedRF = (-vx_chassis - vy_chassis - w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            wheelSpeedLB = (-vx_chassis + vy_chassis - w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            wheelSpeedRB = (vx_chassis + vy_chassis - w_chassis * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
+            break;
+    }
+    
+    // 设置目标速度
+    motorLF.setTargetVelocity(wheelSpeedLF);
+    motorRF.setTargetVelocity(wheelSpeedRF);
+    motorLB.setTargetVelocity(wheelSpeedLB);
+    motorRB.setTargetVelocity(wheelSpeedRB);
+}
+
+void MecanumChassis::update_control()
+{
+    // 滤波
+    applyFilter();
+    
+    // 运动学解算
+    calcWheelSpeeds();
+    
+    // 速度闭环控制和指令发送
+    djiMotorControl(hcan, &motorLF);
+    djiMotorControl(hcan, &motorRF);
+    djiMotorControl(hcan, &motorLB);
+    djiMotorControl(hcan, &motorRB);
+}
+
+void MecanumChassis::stop()
+{
+    motorLF.setTargetVelocity(0.0f);
+    motorRF.setTargetVelocity(0.0f);
+    motorLB.setTargetVelocity(0.0f);
+    motorRB.setTargetVelocity(0.0f);
+
+    djiMotorControl(hcan, &motorLF);
+    djiMotorControl(hcan, &motorRF);
+    djiMotorControl(hcan, &motorLB);
+    djiMotorControl(hcan, &motorRB);
+}
+
+static MecanumChassis* chassis = NULL; // 使用指针，创建对象时使用 new 在堆上分配空间，避免占用过多栈空间导致可能的爆栈
+
+/**
+ * @brief 从双板通讯数据解析底盘控制量
+ * @param msg 双板通讯接收到的数据
+ * @param robotMode 机器人模式
+ * @param vx 输出：X方向速度
+ * @param vy 输出：Y方向速度
+ * @param w 输出：旋转角速度
+ */
+static void parseChassisControl(const betweenTwoSTM_t* msg, uint8_t robotMode,
+                                fp32& vx, fp32& vy, fp32& w)
+{
+    vx = 0;
+    vy = 0;
+    w = 0;
+    
+    if (robotMode == ROBOT_STATE_POWERLESS) {
         return;
     }
-#ifdef MINER_GIMBAL_CHASSIS
-    else {
-        if (betweenTwoSTMMessage_p->whetherKeyChange) {
-            if (!betweenTwoSTMMessage_p->chassisOrArm) {
-                if (betweenTwoSTMMessage_p->keyboard_value & CHASSIS_FORTH)  // 前
-                    robotTotalSpeedControl.vx = CHASSIS_KEYBOARD_SPEED;
-                if (betweenTwoSTMMessage_p->keyboard_value & CHASSIS_BACK)  // 后
-                    robotTotalSpeedControl.vx = -CHASSIS_KEYBOARD_SPEED;
-                if (betweenTwoSTMMessage_p->keyboard_value & CHASSIS_LEFT_MOVE)  // 左
-                    robotTotalSpeedControl.vy = CHASSIS_KEYBOARD_SPEED;
-                if (betweenTwoSTMMessage_p->keyboard_value & CHASSIS_RIGHT_MOVE)  // 右
-                    robotTotalSpeedControl.vy = -CHASSIS_KEYBOARD_SPEED;
-                if (betweenTwoSTMMessage_p->keyboard_value & CHASSIS_RIGHT_ROTATE)  // 右旋
-                    robotTotalSpeedControl.w = -CHASSIS_KEYBOARD_OMEGA;
-                if (betweenTwoSTMMessage_p->keyboard_value & CHASSIS_LEFT_ROTATE)  // 左旋
-                    robotTotalSpeedControl.w = CHASSIS_KEYBOARD_OMEGA;
-            }
-        } else {
-            betweenTwoSTMMessage_deadband_limit(
-                betweenTwoSTMMessage_p->rc_ch[RC_CHASSIS_X], vx_channel, CHASSIS_RC_DEADLINE);
-            if (switch_is_mid(betweenTwoSTMMessage_p->switch_A)) {
-                rc_deadband_limit(betweenTwoSTMMessage_p->rc_ch[RC_CHASSIS_Y_OR_W], w_channel, CHASSIS_RC_DEADLINE);
+    else{
+        // 键盘
+        if (msg->whetherKeyChange && !msg->chassisOrArm) {
+            if (msg->keyboard_value & CHASSIS_FORTH)
+                vx = CHASSIS_KEYBOARD_SPEED;
+            if (msg->keyboard_value & CHASSIS_BACK)
+                vx = -CHASSIS_KEYBOARD_SPEED;
+            if (msg->keyboard_value & CHASSIS_LEFT_MOVE)
+                vy = CHASSIS_KEYBOARD_SPEED;
+            if (msg->keyboard_value & CHASSIS_RIGHT_MOVE)
+                vy = -CHASSIS_KEYBOARD_SPEED;
+            if (msg->keyboard_value & CHASSIS_RIGHT_ROTATE)
+                w = -CHASSIS_KEYBOARD_OMEGA;
+            if (msg->keyboard_value & CHASSIS_LEFT_ROTATE)
+                w = CHASSIS_KEYBOARD_OMEGA;
+        }
+        // 遥控器
+        else {
+            int16_t vx_channel = 0, vy_channel = 0, w_channel = 0;
+            
+            // X通道死区处理
+            betweenTwoSTMMessage_deadband_limit(msg->rc_ch[RC_CHASSIS_X], vx_channel, CHASSIS_RC_DEADLINE);
+            
+            // Y通道或旋转通道（根据拨杆位置）
+            if (switch_is_mid(msg->switch_A)) {
+                // 中档：旋转控制
+                rc_deadband_limit(msg->rc_ch[RC_CHASSIS_Y_OR_W], w_channel, CHASSIS_RC_DEADLINE);
                 vy_channel = 0;
-            } else if (switch_is_up(betweenTwoSTMMessage_p->switch_A)) {
-                betweenTwoSTMMessage_deadband_limit(
-                    betweenTwoSTMMessage_p->rc_ch[RC_CHASSIS_Y_OR_W], vy_channel, CHASSIS_RC_DEADLINE);
+            } else if (switch_is_up(msg->switch_A)) {
+                // 上档：平移控制
+                betweenTwoSTMMessage_deadband_limit(msg->rc_ch[RC_CHASSIS_Y_OR_W], vy_channel, CHASSIS_RC_DEADLINE);
                 w_channel = 0;
             }
-            if (!switch_is_down(betweenTwoSTMMessage_p->switch_A)) {
-                robotTotalSpeedControl.vx = vx_channel * CHASSIS_SPEED_RC;
-                robotTotalSpeedControl.vy = -vy_channel * CHASSIS_SPEED_RC;
-                robotTotalSpeedControl.w = -w_channel * CHASSIS_OMEGA_RC;
+            
+            if (!switch_is_down(msg->switch_A)) {
+                vx = vx_channel * CHASSIS_SPEED_RC;
+                vy = -vy_channel * CHASSIS_SPEED_RC;
+                w = -w_channel * CHASSIS_OMEGA_RC;
             }
         }
     }
-#endif
 }
 
-#ifndef MINER_ARM
-static void refresh_ECD(void)  // 更新当前云台yawECD值和弧度制的值，实现云台坐标系控制以及小陀螺
+static fp32 getGimbalYawAngle()
 {
-/*#ifdef MINER
-robotTotalSpeedControl.gimbalAngleFromChassis=(fp32)betweenTwoSTMMessage_p->yawAngle*PI/(fp32)INT16_MAX-*yawAngle_p-initYawMid;
-#else*/
-    robotTotalSpeedControl.gimbalAngleFromChassis = get_DM_motor_measure_point(14)->para.pos;
-    /*#endif*/
-}
-#endif
-
-static void calc_wheel_rpm(void)  // 计算轮子转动速度(rpm)
-{
-    fp32 sin_yaw, cos_yaw;
-    fp32 vx, vy, w;
-    sin_yaw = arm_sin_f32(robotTotalSpeedControl.gimbalAngleFromChassis);
-    cos_yaw = arm_cos_f32(robotTotalSpeedControl.gimbalAngleFromChassis);
-    // 将云台坐标系速度转化为底盘坐标系速度。坐标系变换
-    // #ifndef MINER_GIMBAL_CHASSIS
-    vx = cos_yaw * robotTotalSpeedControl.vx - sin_yaw * robotTotalSpeedControl.vy;
-    vy = sin_yaw * robotTotalSpeedControl.vx + cos_yaw * robotTotalSpeedControl.vy;
-    // #else
-    // vx = robotTotalSpeedControl.vx;
-    // vy = robotTotalSpeedControl.vy;
-    // #endif
-    w = robotTotalSpeedControl.w;
-#ifdef OMNIDIRECTIONAL_WHEELS
-    fp32 vw = CHASSIS_R * w;
-    driveMotor[0].wantedMotorSpeed = ((vx - vw) * CHASSIS_THETA - (vy + vw) * CHASSIS_THETA) / WHEEL_PERIMETER;
-    driveMotor[1].wantedMotorSpeed = -((vx + vw) * CHASSIS_THETA + (vy + vw) * CHASSIS_THETA) / WHEEL_PERIMETER;
-    driveMotor[2].wantedMotorSpeed = -((vx + vw) * CHASSIS_THETA - (vy - vw) * CHASSIS_THETA) / WHEEL_PERIMETER;
-    driveMotor[3].wantedMotorSpeed = ((vx - vw) * CHASSIS_THETA + (vy - vw) * CHASSIS_THETA) / WHEEL_PERIMETER;
-#endif
-#ifdef MECANUM_WHEELS
-    driveMotor[0].wantedMotorSpeed = (vx - vy - w * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
-    driveMotor[1].wantedMotorSpeed = (-vx - vy - w * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
-    driveMotor[2].wantedMotorSpeed = (-vx + vy - w * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
-    driveMotor[3].wantedMotorSpeed = (vx + vy - w * CHASSIS_RX_ADD_RY) / WHEEL_PERIMETER;
-#endif
+    return gimbalYawMotor.getPosition();
 }
 
-static void calc_give_current(void)  // pid 计算电流
+extern "C" void chassis_task(void const *pvParameters)
 {
-    uint8_t i;
-    for (i = 0; i < 4; i++) {
-        driveMotor[i].presentMotorSpeed = get_motor_measure_point(i + CHASSIS_LF_M)->speed_rpm /
-                                          M3508_K;  // 获取电机转速
-        PID_calc(&(driveMotor[i].vpid), driveMotor[i].presentMotorSpeed, driveMotor[i].wantedMotorSpeed);  // pid计算
-        driveMotor[i].giveCurrent = driveMotor[i].vpid.out;  // pid的输出就是驱动电流
-    }
-}
-
-#ifdef STM_STUDIO_POWER_CONTROL
-fp32 scale;
-uint16_t powerLimit;
-#endif
-
-#ifdef WITH_REFEREE
-
-static void power_control(void)  // 2.3，对计算得到的发送电流进行进一步的功率控制
-{
-    get_chassis_power_and_buffer(&powerNow, &bufferNow);  // 从裁判系统获取当前功率和缓冲能量
-
-#    ifndef STM_STUDIO_POWER_CONTROL
-    uint16_t powerLimit;
-#    endif
-    get_power_limit(&powerLimit);  // 从裁判系统读取当前功率上限
-    powerLimit -= 4;
-    fp32 halfPowerLimit;  // 功率转折点，
-    halfPowerLimit = (fp32)powerLimit / 3;
-    fp32 totalCurrentAfterPID = 0.0f;  // 经过上一步PID计算之后得到的想要发送的底盘总电流
-    uint8_t i;
-    for (i = 0; i < 4; i++) {
-        int16_t absCurrent;
-        abss(driveMotor[i].giveCurrent, absCurrent);
-        totalCurrentAfterPID += absCurrent;
-    }
-    if (bufferNow > DANGEROUS_BUFFER)  // 如果还没有碰到危险线
-        totalCurrentLimit = ((fp32)powerLimit + (bufferNow - DANGEROUS_BUFFER) / COMMUNICATING_PERIOD_S) / VOLTAGE *
-                            CURRENT_TO_DATA;
-    else  // 如果已经碰到危险线，那就老老实实用最大功率
-        totalCurrentLimit = (fp32)powerLimit / VOLTAGE * CURRENT_TO_DATA;
-    // 下面根据上限提出的要求按需缩放发送电流
-
-    if (totalCurrentAfterPID > totalCurrentLimit) {
-#    ifndef STM_STUDIO_POWER_CONTROL
-        fp32 scale = totalCurrentLimit / totalCurrentAfterPID;
-#    else
-        scale = totalCurrentLimit / totalCurrentAfterPID;
-#    endif
-        uint8_t i;
-        for (i = 0; i < 4; i++) driveMotor[i].giveCurrent *= scale;
-    }
-}
-#endif
-
-void chassis_task(void const *pvParameters)
-{
-    osDelay(CHASSIS_TASK_INIT_TIME);  // 等待电机初始化
-    PIDs_init();                      // 初始化PID
-    Filters_init();
-    nuc_p = get_nuc_control_point();
-    remoteControl_p = get_usart_remote_control_p();
-    custom_robot_p = get_custom_robot_P();
-
-#ifdef MINER_GIMBAL_CHASSIS
-    betweenTwoSTMMessage_p = get_between_two_STM_message_point();
-    data_key = betweenTwoSTMMessage_p->whetherKeyChange;
-    robotMode = &(betweenTwoSTMMessage_p->robotMode);
-    test_mode = betweenTwoSTMMessage_p->robotMode;
-/*yawAngle_p=get_INS_angle_point();
-initYawMid=(fp32)betweenTwoSTMMessage_p->yawAngle*PI/(fp32)INT16_MAX-*yawAngle_p;*/
-#endif
-
+    osDelay(CHASSIS_TASK_INIT_TIME);  // 等待系统初始化
+    
+    // 初始化双板通讯接收端
+    init_gimbal_board_link();
+    
+    chassis = new MecanumChassis(&hcan1, 
+                                 CAN_3508_M1_ID - CAN_CHASSIS_ALL_ID, 
+                                 CAN_3508_M2_ID - CAN_CHASSIS_ALL_ID, 
+                                 CAN_3508_M3_ID - CAN_CHASSIS_ALL_ID, 
+                                 CAN_3508_M4_ID - CAN_CHASSIS_ALL_ID,
+                                 MecanumChassis::MECANUM_X_TYPE);
+    
+    // 设置云台角度获取回调（使用gimbal_task中的Yaw轴电机）
+    chassis->setGimbalAngleCallback(getGimbalYawAngle);
+    
     while (1) {
-        analyse_total_control();
-#ifndef MINER_ARM
-        refresh_ECD();
-#else
-#endif
-        // robot_id_for_test=RobotStatus.robot_id;
-
-        first_order_filt();
-        calc_wheel_rpm();
-        calc_give_current();
-
+        // 获取双板通讯数据
+        betweenTwoSTM_t* boardMsg = get_board_comm_rx_data();
+        
+        // 解析控制量
+        fp32 vx_cmd = 0, vy_cmd = 0, w_cmd = 0;
+        parseChassisControl(boardMsg, boardMsg->robotMode, vx_cmd, vy_cmd, w_cmd);
+        
+        // 设置目标速度
+        chassis->setVelocity(vx_cmd, vy_cmd, w_cmd);
+        
+        // 更新控制
+        if (boardMsg->robotMode == ROBOT_STATE_POWERLESS) {
+            chassis->stop();
+        } else {
+            chassis->update_control();
+        }
+        
+        
 #ifdef WITH_REFEREE
-        power_control();
+        // TODO: 功率控制
+        // chassis->applyPowerLimit(powerLimit, buffer);
 #endif
+
 #ifdef ZERO_CURRENT_SAFE_CHASSIS
-        zeroCurrentMark = 1;
+        chassis->stop();
+#else
+        
 #endif
-
-#ifndef MINER_ARM
-        if (zeroCurrentMark)
-            CAN_cmd_chassis(0, 0, 0, 0);  // 发送零电流
-        else
-            CAN_cmd_chassis(driveMotor[0].giveCurrent,
-                            driveMotor[1].giveCurrent,
-                            driveMotor[2].giveCurrent,
-                            driveMotor[3].giveCurrent);  // 正常控制电机
-#endif
-
+        
         osDelay(CHASSIS_CONTROL_TIME_MS);
     }
 }
+
+#endif  // MINER_GIMBAL_CHASSIS

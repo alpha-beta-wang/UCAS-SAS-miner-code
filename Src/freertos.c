@@ -64,7 +64,7 @@ osThreadId shootTriggerHandle;
 
 // c++ 任务函数声明
 extern void arm_task(void const *pvParameters);
-extern void gimbal_task(void const *pvParameters);
+extern void gimbal_with_IMU_task(void const *pvParameters);
 extern void chassis_task(void const *pvParameters);
 
 /* USER CODE END PTD */
@@ -187,19 +187,20 @@ void MX_FREERTOS_Init(void) {
     osThreadDef(BATTERY_VOLTAGE, battery_voltage_task, osPriorityNormal, 0, 128);
     battery_voltage_handle = osThreadCreate(osThread(BATTERY_VOLTAGE), NULL);
 
+    #ifdef MINER_GIMBAL_CHASSIS
     osThreadDef(ChassisTask, chassis_task, osPriorityAboveNormal, 0, 1024);
     chassisTaskHandle = osThreadCreate(osThread(ChassisTask), NULL);
+
+    osThreadDef(gimbalTask, gimbal_with_IMU_task, osPriorityHigh, 0, 1536);
+    gimbalTaskHandle = osThreadCreate(osThread(gimbalTask), NULL);
+    #endif
 
     #ifndef MINER_GIMBAL_CHASSIS
     osThreadDef(totalModeTask, robot_total_mode_task, osPriorityHigh, 0, 256);
     totalModeTaskHandle = osThreadCreate(osThread(totalModeTask), NULL);
     #endif
-
-    #ifndef MINER_ARM
-    osThreadDef(gimbalTask, gimbal_with_IMU_task, osPriorityHigh, 0, 1536);
-    gimbalTaskHandle = osThreadCreate(osThread(gimbalTask), NULL);
-    #else
-
+    
+    #ifdef MINER_ARM
     osThreadDef(armTask, arm_task, osPriorityHigh, 0, 1056);
     armTaskHandle = osThreadCreate(osThread(armTask), NULL);
     #endif

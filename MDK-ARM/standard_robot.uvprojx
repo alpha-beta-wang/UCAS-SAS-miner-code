@@ -839,6 +839,11 @@
                 </FileArmAds>
               </FileOption>
             </File>
+            <File>
+              <FileName>board_communication.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>..\SAS_Code\Service\board_communication.cpp</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
