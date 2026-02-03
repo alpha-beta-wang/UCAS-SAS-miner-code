@@ -6,6 +6,12 @@ extern DMMotor gimbalYawMotor; // 获取云台控制角度需访问云台电机�
 
 extern CAN_HandleTypeDef hcan1;
 
+// 底盘电机对象（全局，供CAN接收回调使用
+DJIMotor chassisMotorLF(1, &hcan1, MotorType::DJI_C620);  // 左前
+DJIMotor chassisMotorRF(2, &hcan1, MotorType::DJI_C620);  // 右前
+DJIMotor chassisMotorLB(3, &hcan1, MotorType::DJI_C620);  // 左后
+DJIMotor chassisMotorRB(4, &hcan1, MotorType::DJI_C620);  // 右后
+
 /**
  * @brief 麦克纳姆轮底盘控制类
  * 
@@ -67,8 +73,11 @@ public:
     void stop();
     
 private:
-    // 底盘电机对象
-    DJIMotor motorLF, motorRF, motorLB, motorRB;
+    // 底盘电机对象指针（指向全局对象）
+    DJIMotor* motorLF;
+    DJIMotor* motorRF;
+    DJIMotor* motorLB;
+    DJIMotor* motorRB;
     
     // can
     CAN_HandleTypeDef* hcan;
@@ -116,10 +125,10 @@ MecanumChassis::MecanumChassis(CAN_HandleTypeDef* hcan,
                                uint8_t id_lf, uint8_t id_rf, 
                                uint8_t id_lb, uint8_t id_rb,
                                MecanumChassis::MecanumWheelType_e wheelType)
-    : motorLF(id_lf, hcan, MotorType::DJI_C620)
-    , motorRF(id_rf, hcan, MotorType::DJI_C620)
-    , motorLB(id_lb, hcan, MotorType::DJI_C620)
-    , motorRB(id_rb, hcan, MotorType::DJI_C620)
+    : motorLF(&chassisMotorLF)
+    , motorRF(&chassisMotorRF)
+    , motorLB(&chassisMotorLB)
+    , motorRB(&chassisMotorRB)
     , hcan(hcan)
     , wheelType(wheelType)
     , speedPidLF(Control::PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
@@ -130,10 +139,10 @@ MecanumChassis::MecanumChassis(CAN_HandleTypeDef* hcan,
                  M3508_MOTOR_SPEED_PID_KD, M3508_MOTOR_SPEED_PID_MAX_OUT, M3508_MOTOR_SPEED_PID_MAX_IOUT)
     , speedPidRB(Control::PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
                  M3508_MOTOR_SPEED_PID_KD, M3508_MOTOR_SPEED_PID_MAX_OUT, M3508_MOTOR_SPEED_PID_MAX_IOUT)
-    , ctrlLF(&motorLF, speedPidLF)
-    , ctrlRF(&motorRF, speedPidRF)
-    , ctrlLB(&motorLB, speedPidLB)
-    , ctrlRB(&motorRB, speedPidRB)
+    , ctrlLF(motorLF, speedPidLF)
+    , ctrlRF(motorRF, speedPidRF)
+    , ctrlLB(motorLB, speedPidLB)
+    , ctrlRB(motorRB, speedPidRB)
     , vxCmd(0), vyCmd(0), wCmd(0)
     , vx(0), vy(0), w(0)
     , getGimbalAngle(defaultGimbalAngle)
@@ -224,10 +233,10 @@ void MecanumChassis::calcWheelSpeeds()
     }
     
     // 设置目标速度
-    motorLF.setTargetVelocity(wheelSpeedLF);
-    motorRF.setTargetVelocity(wheelSpeedRF);
-    motorLB.setTargetVelocity(wheelSpeedLB);
-    motorRB.setTargetVelocity(wheelSpeedRB);
+    motorLF->setTargetVelocity(wheelSpeedLF);
+    motorRF->setTargetVelocity(wheelSpeedRF);
+    motorLB->setTargetVelocity(wheelSpeedLB);
+    motorRB->setTargetVelocity(wheelSpeedRB);
 }
 
 void MecanumChassis::update_control()
@@ -239,23 +248,23 @@ void MecanumChassis::update_control()
     calcWheelSpeeds();
     
     // 速度闭环控制和指令发送
-    djiMotorControl(hcan, &motorLF);
-    djiMotorControl(hcan, &motorRF);
-    djiMotorControl(hcan, &motorLB);
-    djiMotorControl(hcan, &motorRB);
+    djiMotorControl(hcan, motorLF);
+    djiMotorControl(hcan, motorRF);
+    djiMotorControl(hcan, motorLB);
+    djiMotorControl(hcan, motorRB);
 }
 
 void MecanumChassis::stop()
 {
-    motorLF.setTargetVelocity(0.0f);
-    motorRF.setTargetVelocity(0.0f);
-    motorLB.setTargetVelocity(0.0f);
-    motorRB.setTargetVelocity(0.0f);
+    motorLF->setTargetVelocity(0.0f);
+    motorRF->setTargetVelocity(0.0f);
+    motorLB->setTargetVelocity(0.0f);
+    motorRB->setTargetVelocity(0.0f);
 
-    djiMotorControl(hcan, &motorLF);
-    djiMotorControl(hcan, &motorRF);
-    djiMotorControl(hcan, &motorLB);
-    djiMotorControl(hcan, &motorRB);
+    djiMotorControl(hcan, motorLF);
+    djiMotorControl(hcan, motorRF);
+    djiMotorControl(hcan, motorLB);
+    djiMotorControl(hcan, motorRB);
 }
 
 static MecanumChassis* chassis = NULL; // 使用指针，创建对象时使用 new 在堆上分配空间，避免占用过多栈空间导致可能的爆栈

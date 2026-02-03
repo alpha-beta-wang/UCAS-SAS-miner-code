@@ -15,6 +15,12 @@ extern DMMotor gimbalYawMotor;
 extern DMMotor gimbalPitchMotor;
 extern DJIMotor gimbalHingeMotor;
 
+// 底盘电机对象声明（在chassis_task.cpp中定义
+extern DJIMotor chassisMotorLF;
+extern DJIMotor chassisMotorRF;
+extern DJIMotor chassisMotorLB;
+extern DJIMotor chassisMotorRB;
+
 // 双板通讯链路
 extern CanLink* init_gimbal_chassis_board_link(void);
 static CanLink* gimbal_link = NULL;
@@ -61,6 +67,28 @@ void Can1RxCallback(CAN_RxBuffer *can_rx)
             }
             break;
         }
+        
+        // 底盘电机反馈数据 (CAN1: 0x201-0x204)
+        case CAN_3508_M1_ID:  // 左前
+            if (chassisMotorLF.update(frame))
+                detect_hook(CHASSIS_LF_M_TOE);
+            break;
+        
+        case CAN_3508_M2_ID:  // 右前
+            if (chassisMotorRF.update(frame))
+                detect_hook(CHASSIS_RF_M_TOE);
+            break;
+        
+        case CAN_3508_M3_ID:  // 左后
+            if (chassisMotorLB.update(frame))
+                detect_hook(CHASSIS_LB_M_TOE);
+            break;
+        
+        case CAN_3508_M4_ID:  // 右后
+            if (chassisMotorRB.update(frame))
+                detect_hook(CHASSIS_RB_M_TOE);
+            break;
+            
         default:
             break;
     }
