@@ -1,12 +1,17 @@
 #ifndef SAS_CHASSIS_TASK_H
 #define SAS_CHASSIS_TASK_H
 
+// C++ headers (须在 extern "C" 之前，用#ifdef __cplusplus保护
+#ifdef __cplusplus
 #include "arm_math.h"
 #include "gimbal_task.h"  // 为了访问gimbalYawMotor
-#include "motor_dji.h"
-#include "motor_ctrl.h"
+#include "motor_dji.h"     // 只声明电机类，控制器在.cpp中包含
+#endif
+
 #include "board_communication.h"
 #include "service_can.h"
+
+// C headers
 #include "bsp_laser.h"
 #include "cmsis_os.h"
 #include "INS_task.h"
@@ -14,7 +19,6 @@
 #include "OLED.h"
 #include "SerialEncoderCP.h"
 #include "detect_task.h"
-#include "pid.h"
 #include "referee.h"
 #include "remote_control.h"
 #include "robot_config.h"

@@ -715,66 +715,66 @@ void get_arm_control_sig(void)
 //     // print_pose("Wrist Rotation (90 deg)", pose);
 // }
 
-Pose fkine(float value[7])
-{
-    // 关节参数计算
-    Matrix4x4 T[7];
+// Pose fkine(float value[7])
+// {
+//     // 关节参数计算
+//     Matrix4x4 T[7];
 
-    // 关节0: Prismatic (d = value[0])
-    T[0] = joint_transform(0, value[0], 0, -M_PI_2);
+//     // 关节0: Prismatic (d = value[0])
+//     T[0] = joint_transform(0, value[0], 0, -M_PI_2);
 
-    // 关节1: Revolute (theta = value[1])
-    T[1] = joint_transform(value[1], 0, 0, -M_PI_2);
+//     // 关节1: Revolute (theta = value[1])
+//     T[1] = joint_transform(value[1], 0, 0, -M_PI_2);
 
-    // 关节2: Revolute (theta = value[2])
-    T[2] = joint_transform(value[2], 0, 325.9, M_PI);
+//     // 关节2: Revolute (theta = value[2])
+//     T[2] = joint_transform(value[2], 0, 325.9, M_PI);
 
-    // 关节3: Revolute (theta = value[3])
-    T[3] = joint_transform(value[3], 59.6, 239.78, M_PI);
+//     // 关节3: Revolute (theta = value[3])
+//     T[3] = joint_transform(value[3], 59.6, 239.78, M_PI);
 
-    // 关节4: Revolute (theta = value[4] + pi/2)
-    T[4] = joint_transform(value[4] + M_PI_2, 59.53, 0, M_PI_2);
+//     // 关节4: Revolute (theta = value[4] + pi/2)
+//     T[4] = joint_transform(value[4] + M_PI_2, 59.53, 0, M_PI_2);
 
-    // 关节5: Revolute (theta = value[5] + pi/2)
-    T[5] = joint_transform(value[5] - M_PI_2, 66.14, 0, M_PI_2);
+//     // 关节5: Revolute (theta = value[5] + pi/2)
+//     T[5] = joint_transform(value[5] - M_PI_2, 66.14, 0, M_PI_2);
 
-    // 关节6: Revolute (theta = value[6])
-    T[6] = joint_transform(value[6], 104.5, 0, 0);
+//     // 关节6: Revolute (theta = value[6])
+//     T[6] = joint_transform(value[6], 104.5, 0, 0);
 
-    // 计算总变换矩阵
-    Matrix4x4 T_total = T[0];
-    for (int i = 1; i < 7; i++) {
-        T_total = matrix_mult(T_total, T[i]);
-    }
+//     // 计算总变换矩阵
+//     Matrix4x4 T_total = T[0];
+//     for (int i = 1; i < 7; i++) {
+//         T_total = matrix_mult(T_total, T[i]);
+//     }
 
-    // 提取位置
-    Pose pose;
-    pose.x = T_total.data[0][3];
-    pose.y = T_total.data[1][3];
-    pose.z = T_total.data[2][3];
+//     // 提取位置
+//     Pose pose;
+//     pose.x = T_total.data[0][3];
+//     pose.y = T_total.data[1][3];
+//     pose.z = T_total.data[2][3];
 
-    // 提取欧拉角 (Z-Y-X顺序，yaw-pitch-roll)
-    float r31 = T_total.data[2][0];
-    float r11 = T_total.data[0][0];
-    float r21 = T_total.data[1][0];
-    float r32 = T_total.data[2][1];
-    float r33 = T_total.data[2][2];
+//     // 提取欧拉角 (Z-Y-X顺序，yaw-pitch-roll)
+//     float r31 = T_total.data[2][0];
+//     float r11 = T_total.data[0][0];
+//     float r21 = T_total.data[1][0];
+//     float r32 = T_total.data[2][1];
+//     float r33 = T_total.data[2][2];
 
-    pose.pitch = asinf(-r31);
-    float cp = cosf(pose.pitch);
+//     pose.pitch = asinf(-r31);
+//     float cp = cosf(pose.pitch);
 
-    if (fabsf(cp) > 1e-6) {
-        pose.roll = atan2f(r32 / cp, r33 / cp);
-        pose.yaw = atan2f(r21 / cp, r11 / cp);
-    }
-    else {
-        // 万向锁处理
-        pose.roll = 0;
-        pose.yaw = atan2f(-T_total.data[0][1], T_total.data[1][1]);
-    }
+//     if (fabsf(cp) > 1e-6) {
+//         pose.roll = atan2f(r32 / cp, r33 / cp);
+//         pose.yaw = atan2f(r21 / cp, r11 / cp);
+//     }
+//     else {
+//         // 万向锁处理
+//         pose.roll = 0;
+//         pose.yaw = atan2f(-T_total.data[0][1], T_total.data[1][1]);
+//     }
 
-    return pose;
-}
+//     return pose;
+// }
 
 Matrix4x4 matrix_mult(Matrix4x4 a, Matrix4x4 b)
 {

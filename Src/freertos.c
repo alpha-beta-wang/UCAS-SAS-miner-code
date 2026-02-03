@@ -39,7 +39,6 @@
 #include "NUC_communicate.h"
 #include "robot_config.h"
 #include "debug_config.h"
-#include "CAN_receive.h"
 #include "servo_task.h"
 /* USER CODE END Includes */
 

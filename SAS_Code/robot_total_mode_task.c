@@ -8,7 +8,6 @@
 #include "remote_control.h"
 #include "robot_config.h"
 #include "referee.h"
-#include "CAN_receive.h"
 #include "graphic_task.h"
 #include "NUC_communicate.h"
 

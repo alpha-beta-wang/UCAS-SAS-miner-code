@@ -1,13 +1,17 @@
 #ifndef BOARD_COMMUNICATION_H
 #define BOARD_COMMUNICATION_H
 
+#include <string.h>
+
+// C++头文件必须在 extern "C" 之前包含
+#ifdef __cplusplus
+#include "can_link.h"
+#include "service_can.h"
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-#include "can_link.h"
-#include "service_can.h"
-#include <string.h>
 
 typedef struct
 {

@@ -11,7 +11,7 @@ DJIMotor gimbalHingeMotor(CAN_CAMERA_LIFTING_ID - 0x200, &hcan2, MotorType::DJI_
 static Control::Pid hinge_speed_pid(Control::PidMode::Position, M3508_HINGE_MOTOR_SPEED_PID_KP,
                                      M3508_HINGE_MOTOR_SPEED_PID_KI, M3508_HINGE_MOTOR_SPEED_PID_KD,
                                      HINGE_VOLT_MAX_OUT, HINGE_VOLT_MAX_IOUT);
-static DJISpeedCtrl hinge_ctrl(&gimbalHingeMotor, hinge_speed_pid);
+static Control::DJISpeedCtrl hinge_ctrl(&gimbalHingeMotor, hinge_speed_pid);
 
 uint8_t init = 0;  // 铰链初始化下降
 
@@ -47,8 +47,8 @@ static void init_gimbal_ctrls(void)
     }
     
     // 设置DM电机控制模式为位置速度模式
-    gimbalYawMotor.switchControlMode(DMControlMode::POS_VEL);
-    gimbalPitchMotor.switchControlMode(DMControlMode::POS_VEL);
+    gimbalYawMotor.switchControlMode(DMControlMode::DMControlMode_POS_VEL);
+    gimbalPitchMotor.switchControlMode(DMControlMode::DMControlMode_POS_VEL);
     
     gimbalHingeMotor.setTargetVelocity(0.0f);
     init = 0;
@@ -71,6 +71,13 @@ fp32 radFormat(fp32 rawAngle)
     while (rawAngle > PI) rawAngle -= (2 * PI);
     while (rawAngle < (-PI)) rawAngle += (2 * PI);
     return rawAngle;
+}
+
+void limit_angles(fp32 &yawTargetPos, fp32 &pitchTargetPos)
+{
+    // 绝对位置限幅
+    limit_angle(radFormat(pitchTargetPos), pitchTargetPos, PITCH_LIMIT_RAD_MIN, PITCH_LIMIT_RAD_MAX);
+    limit_angle(radFormat(yawTargetPos), yawTargetPos, YAW_LIMIT_RAD_MIN, YAW_LIMIT_RAD_MAX);
 }
 
 void get_control_angles(void)
@@ -126,13 +133,6 @@ void get_control_angles(void)
     }
     gimbalHingeMotor.setTargetVelocity(hingeTargetVel);
     
-}
-
-void limit_angles(fp32 &yawTargetPos, fp32 &pitchTargetPos)
-{
-    // 绝对位置限幅
-    limit_angle(radFormat(pitchTargetPos), pitchTargetPos, PITCH_LIMIT_RAD_MIN, PITCH_LIMIT_RAD_MAX);
-    limit_angle(radFormat(yawTargetPos), yawTargetPos, YAW_LIMIT_RAD_MIN, YAW_LIMIT_RAD_MAX);
 }
 
 void CAN_cmd_all(void)

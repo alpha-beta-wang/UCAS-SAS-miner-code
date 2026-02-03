@@ -1,5 +1,7 @@
 #include "board_communication.h"
 
+extern CAN_HandleTypeDef hcan1;
+
 // 全局双板通讯链路对象
 static CanLink arm_board_link;
 static CanLink gimbal_chassis_board_link;
@@ -134,7 +136,7 @@ CanLink* init_gimbal_chassis_board_link(void)
     uint16_t tx_ids[] = {CAN_G_STM1_CAN_ID, CAN_G_STM2_CAN_ID, CAN_G_STM3_CAN_ID};
     
     // 初始化链路
-    if (!gimbal_chassis_board_link.init(&BETWEEN_TWO_STM_CAN, tx_ids, 3)) {
+    if (!gimbal_chassis_board_link.init(&hcan1, tx_ids, 3)) {
         return NULL;
     }
     

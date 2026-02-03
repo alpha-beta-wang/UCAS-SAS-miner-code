@@ -1,12 +1,18 @@
 #ifndef SERVICE_CAN_H
 #define SERVICE_CAN_H
 
+// C++头文件必须在 extern "C" 之前包含
+#ifdef __cplusplus
+#include "motor_def.h"     // 包含MotorType枚举和template函数
+#include "motor_damiao.h"
+#include "motor_dji.h"
+#endif
+
+// C兼容头文件
 #include "drv_can.h"
 #include "board_communication.h"
 #include "detect_task.h"
-#include "motor_damiao.h"
-#include "motor_dji.h"
-#include "serial_arm.h"
+// #include "serial_arm.h"
 
 #ifdef __cplusplus
 extern "C" {

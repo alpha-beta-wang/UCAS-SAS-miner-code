@@ -1,31 +1,35 @@
 #ifndef SAS_ARM_H
 #define SAS_ARM_H
 
-#include "service_can.h"
-#include "board_communication.h"
-#include "motor_ctrl.h"
+// C++ headers (须用#ifdef __cplusplus保护，避免C文件包含导致编译报错
+#ifdef __cplusplus
+#include "sasml_bridge.h"  // 使用桥接头文件包含SASML库，避免与components/controller/pid.h冲突
 #include "motor_damiao.h"
 #include "motor_dji.h"
+#include "arm_math.h"
+#include <math.h>
+#include <stdio.h>
+#endif
+
+// C兼容头文件
+#include "service_can.h"
+#include "board_communication.h"
 #include "robot_config.h"
 #include "robot_total_mode_task.h"
-#include "arm_math.h"
 #include "detect_task.h"
 #include "main.h"
-#include "../SASML/Algorithm/pid.h"
 #include "remote_control.h"
 #include "user_lib.h"
 #include "struct_typedef.h"
 #include "referee.h"
 #include "debug_config.h"
 #include "INS_task.h"
-#include <math.h>
 #include "NUC_communicate.h"
 #include "OLED.h"
 #include "bsp_led.h"
 #include "bsp_laser.h"
 #include "cmsis_os.h"
-#include "serial_arm.h"
-#include <stdio.h>
+// #include "serial_arm.h"
 
 #define M_PI_2 1.57079632679489661923 // pi/2
 #define M_PI 3.14159265358979323846   // pi
@@ -258,7 +262,7 @@ Matrix4x4 joint_transform(float theta, float d, float a, float alpha);
 
 Matrix4x4 matrix_mult(Matrix4x4 a, Matrix4x4 b);
 
-Pose fkine(float value[7]);
+// Pose fkine(float value[7]);
 
 #ifdef __cplusplus
 }

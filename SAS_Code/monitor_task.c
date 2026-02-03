@@ -1,4 +1,3 @@
-#include "CAN_receive.h"
 #include "chassis_task.h"
 #include "gimbal_task.h"
 #include "robot_config.h"

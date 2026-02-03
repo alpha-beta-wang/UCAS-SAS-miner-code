@@ -1,14 +1,18 @@
 #ifndef SAS_GIMBAL_H
 #define SAS_GIMBAL_H
 
+// C++ headers (须用#ifdef __cplusplus保护，避免C文件包含导致编译报错
+#ifdef __cplusplus
 #include <cstdlib>
 #include <cmath>
-#include "service_can.h"
-#include "board_communication.h"
-#include "motor_ctrl.h"
+#include "sasml_bridge.h"  // 使用桥接头文件包含SASML库，避免与components/controller/pid.h冲突
 #include "motor_damiao.h"
 #include "motor_dji.h"
 #include "arm_math.h"
+#endif
+
+#include "service_can.h"
+#include "board_communication.h"
 #include "arm_task.h"
 #include "bsp_led.h"
 #include "cmsis_os.h"
@@ -19,7 +23,6 @@
 #include "debug_config.h"
 #include "detect_task.h"
 #include "main.h"
-#include "../SASML/Algorithm/pid.h"
 #include "referee.h"
 #include "remote_control.h"
 #include "robot_config.h"

@@ -5,7 +5,6 @@
 #include "protocol.h"
 #include "NUC_communicate.h"
 #include "debug_config.h"
-#include "can_receive.h"
 
 frame_header_struct_t referee_receive_header;
 frame_header_struct_t referee_send_header;

@@ -26,30 +26,24 @@ extern CanLink* init_gimbal_chassis_board_link(void);
 static CanLink* gimbal_link = NULL;
 #endif
 
-void Can1RxCallback(CAN_RxBuffer *can_rx)
+void Can1RxCallback(CanFrame *frame)
 {
-    CanFrame frame;
-    frame.id = can_rx->header.StdId;
-    frame.len = can_rx->header.DLC;
-    for (uint8_t i = 0; i < 8; i++)
-        frame.data[i] = can_rx->data[i];
-
 #ifdef MINER_ARM
-    switch (can_rx->header.StdId) {
-        // NUC串口通信 - 机械臂解算数据
-        case CAN_ARM_SERIAL_RX_ID_1:
-            SerialArm_down_decode(can_rx->data, &serialArmDownMessage1);
-            detect_hook(ARM_SERIAL_TOE);
-            break;
-        case CAN_ARM_SERIAL_RX_ID_4:
-            SerialArm_down_decode(can_rx->data, &serialArmDownMessage4);
-            detect_hook(ARM_SERIAL_TOE);
-            break;
-        default:
-            break;
+    switch (frame->id) {
+        // // NUC串口通信 - 机械臂解算数据
+        // case CAN_ARM_SERIAL_RX_ID_1:
+        //     SerialArm_down_decode(can_rx->data, &serialArmDownMessage1);
+        //     detect_hook(ARM_SERIAL_TOE);
+        //     break;
+        // case CAN_ARM_SERIAL_RX_ID_4:
+        //     SerialArm_down_decode(can_rx->data, &serialArmDownMessage4);
+        //     detect_hook(ARM_SERIAL_TOE);
+        //     break;
+        // default:
+        //     break;
     }
 #elif defined(MINER_GIMBAL_CHASSIS)
-    switch (can_rx->header.StdId) {
+    switch (frame->id) {
         // 双板通讯数据接收
         case CAN_G_STM1_CAN_ID:
         case CAN_G_STM2_CAN_ID:
@@ -62,7 +56,7 @@ void Can1RxCallback(CAN_RxBuffer *can_rx)
             
             // 调用接收回调处理
             if (gimbal_link != NULL) {
-                gimbal_link->onRx(&frame);
+                gimbal_link->onRx(frame);
                 detect_hook(GIMBALSTM32_TOE);
             }
             break;
@@ -70,22 +64,22 @@ void Can1RxCallback(CAN_RxBuffer *can_rx)
         
         // 底盘电机反馈数据 (CAN1: 0x201-0x204)
         case CAN_3508_M1_ID:  // 左前
-            if (chassisMotorLF.update(frame))
+            if (chassisMotorLF.update(*frame))
                 detect_hook(CHASSIS_LF_M_TOE);
             break;
         
         case CAN_3508_M2_ID:  // 右前
-            if (chassisMotorRF.update(frame))
+            if (chassisMotorRF.update(*frame))
                 detect_hook(CHASSIS_RF_M_TOE);
             break;
         
         case CAN_3508_M3_ID:  // 左后
-            if (chassisMotorLB.update(frame))
+            if (chassisMotorLB.update(*frame))
                 detect_hook(CHASSIS_LB_M_TOE);
             break;
         
         case CAN_3508_M4_ID:  // 右后
-            if (chassisMotorRB.update(frame))
+            if (chassisMotorRB.update(*frame))
                 detect_hook(CHASSIS_RB_M_TOE);
             break;
             
@@ -95,57 +89,51 @@ void Can1RxCallback(CAN_RxBuffer *can_rx)
 #endif
 }
 
-void Can2RxCallback(CAN_RxBuffer *can_rx)
+void Can2RxCallback(CanFrame *frame)
 {
-    CanFrame frame;
-    frame.id = can_rx->header.StdId;
-    frame.len = can_rx->header.DLC;
-    for (uint8_t i = 0; i < 8; i++)
-        frame.data[i] = can_rx->data[i];
-
 #ifdef MINER_ARM  
     
-    switch (can_rx->header.StdId) {
+    switch (frame->id) {
         // DM机械臂电机 1-6号 (主ID)
         case CAN_ARM1_MST_ID:
-            if (armMotor[1].update(frame))
+            if (armMotor[1].update(*frame))
                 detect_hook(ARM_M1_TOE);
             break;
 
         case CAN_ARM2_MST_ID:
-            if (armMotor[2].update(frame))
+            if (armMotor[2].update(*frame))
                 detect_hook(ARM_M2_TOE);
             break;
 
         case CAN_ARM3_MST_ID:
-            if (armMotor[3].update(frame))
+            if (armMotor[3].update(*frame))
                 detect_hook(ARM_M3_TOE);
             break;
 
         case CAN_ARM4_MST_ID:
-            if (armMotor[4].update(frame))
+            if (armMotor[4].update(*frame))
                 detect_hook(ARM_M4_TOE);
             break;
 
         case CAN_ARM5_MST_ID:
-            if (armMotor[5].update(frame))
+            if (armMotor[5].update(*frame))
                 detect_hook(ARM_M5_TOE);
             break;
 
         case CAN_ARM6_MST_ID:
-            if (armMotor[6].update(frame))
+            if (armMotor[6].update(*frame))
                 detect_hook(ARM_M6_TOE);
             break;
             
         case CAN_ARM_GRIPPER_MST_ID:
-            if (armMotor[7].update(frame)) {
+            if (armMotor[7].update(*frame)) {
                 // 夹爪电机，暂时不添加detect_hook（如需要可在detect_task.h中添加ARM_M7_TOE定义）
             }
             break;
             
         // 机械臂铰链电机 (DJI M3508
         case CAN_ARM_LIFTING_ID:
-            if (hingeMotor.update(frame))
+            if (hingeMotor.update(*frame))
                 detect_hook(ARM_LIFTING_TOE);
             break;
             
@@ -154,22 +142,22 @@ void Can2RxCallback(CAN_RxBuffer *can_rx)
     }
 #elif defined(MINER_GIMBAL_CHASSIS)
 
-    switch (can_rx->header.StdId) {
+    switch (frame->id) {
         // 云台YAW轴电机 (DM4310
         case CAN_CAMERA_YAW_ID:
-            if (gimbalYawMotor.update(frame))
+            if (gimbalYawMotor.update(*frame))
                 detect_hook(GIMBALS_CAMERA_YAW_TOE);
             break;
         
         // 云台PITCH轴电机 (DM4310
         case CAN_CAMERA_PITCH_ID:
-            if (gimbalPitchMotor.update(frame))
+            if (gimbalPitchMotor.update(*frame))
                 detect_hook(GIMBALS_CAMERA_PITCH_TOE);
             break;
         
         // 云台铰链电机 (DJI M3508
         case CAN_CAMERA_LIFTING_ID:
-            if (gimbalHingeMotor.update(frame))
+            if (gimbalHingeMotor.update(*frame))
                 detect_hook(GIMBALS_CAMERA_LIFTING_TOE);
             break;
             

@@ -2,6 +2,9 @@
 
 #ifdef MINER_GIMBAL_CHASSIS
 
+// 使用桥接头文件包含SASML库，避免与components/controller/pid.h冲突
+#include "sasml_bridge.h"
+
 extern DMMotor gimbalYawMotor; // 获取云台控制角度需访问云台电机对象
 
 extern CAN_HandleTypeDef hcan1;
