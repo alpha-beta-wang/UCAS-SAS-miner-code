@@ -4,9 +4,9 @@
 // 机械臂电机对象声明（在arm_task.cpp中定义
 extern DMMotor armMotor[8];
 extern DJIMotor hingeMotor;
-// NUC串口通信消息（在CAN_receive.c中定义
-extern SerialArm_down_t serialArmDownMessage1;
-extern SerialArm_down_t serialArmDownMessage4;
+// NUC串口通信消息
+// extern SerialArm_down_t serialArmDownMessage1;
+// extern SerialArm_down_t serialArmDownMessage4;
 #endif
 
 #ifdef MINER_GIMBAL_CHASSIS

@@ -1,5 +1,7 @@
 #include "gimbal_task.h"
 
+static const NUC_can_cmd_decoded_t *nuc_p;       // NUC数据解码指针
+
 #ifdef MINER_GIMBAL_CHASSIS
 
 // 云台DM电机对象（非静态，供service_can.cpp中的CAN接收回调使用
@@ -30,7 +32,6 @@ static betweenTwoSTM_t *betweenTwoSTMMessage_p;
 static const uint8_t *robotMode;
 // 控制指针
 // static const fromNUC_t *nuc_p; // NUC数据位置。未来制造全自动机器人时需要
-static const NUC_can_cmd_decoded_t *nuc_p;       // NUC数据解码指针
 static const remote_control_t *remoteControl_p;  // 图传链路控制
 
 static void init_gimbal_ctrls(void)
@@ -253,8 +254,10 @@ void oled_gimbal_with_imu(void)
 }
 #endif
 
+#endif
+
 #ifdef OLED_NUC_DECODED
-void oled_nuc_decoded(void)
+extern "C" void oled_nuc_decoded(void)
 {
     OLED_printf(0,
                 0,
@@ -279,6 +282,4 @@ void oled_nuc_decoded(void)
     //     uint8_t found; // 0 or 1
     // }NUC_can_cmd_decoded_t;
 }
-#endif
-
 #endif

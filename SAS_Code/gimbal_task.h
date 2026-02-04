@@ -117,7 +117,13 @@ void oled_gimbal_with_imu(void);
 #endif
 
 #ifdef OLED_NUC_DECODED
+#ifdef __cplusplus
+extern "C" {
+#endif
 void oled_nuc_decoded(void);
+#ifdef __cplusplus
+}
+#endif
 #endif
 
 #ifdef __cplusplus
