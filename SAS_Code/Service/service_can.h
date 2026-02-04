@@ -61,6 +61,9 @@ typedef enum {
     CAN_ARM_SERIAL_TX_ID = 0x521,    // NUC串口通讯，用于机械臂解算数据的交互
     CAN_ARM_SERIAL_TX_ID_1 = 0x522,  // 电机1-3
     CAN_ARM_SERIAL_TX_ID_2 = 0x523,  // 电机4-6
+    // TAU_G 通信
+    CAN_ARM_TAUG_POS_ID = 0x210,     // 电控 -> 上位机: 关节角 (两帧, state=0/1)
+    CAN_ARM_TAUG_TOR_ID = 0x301,     // 上位机 -> 电控: 力矩 (两帧, state=0/1)
                                      // MINER_GIMBAL_CHASSIS
     
     // gimbal — 下c板 can2         

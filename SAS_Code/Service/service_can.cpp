@@ -1,4 +1,5 @@
 #include "service_can.h"
+#include "tau_g.h"
 
 #ifdef MINER_ARM
 // 机械臂电机对象声明（在arm_task.cpp中定义
@@ -30,6 +31,11 @@ void Can1RxCallback(CanFrame *frame)
 {
 #ifdef MINER_ARM
     switch (frame->id) {
+        // NUC -> 电控：tau_g 力矩（两帧）
+        case CAN_ARM_TAUG_TOR_ID:
+            tau_g_on_rx_frame(frame->data);
+            detect_hook(ARM_SERIAL_TOE);
+            break;
         // // NUC串口通信 - 机械臂解算数据
         // case CAN_ARM_SERIAL_RX_ID_1:
         //     SerialArm_down_decode(can_rx->data, &serialArmDownMessage1);

@@ -1,4 +1,5 @@
 #include "arm_task.h"
+#include "tau_g.h"
 
 #ifdef MINER_ARM
 
@@ -51,13 +52,52 @@ static betweenTwoSTM_t board_tx_data;
 fp32 deltaAngle[7] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};  // 暂存机械臂各电机角度变化量
 
 // 控制指针
-static const RC_ctrl_t *rc_p;            // 遥控器位置指针，需要初始化
+static const RC_ctrl_t *rc_p;  // 遥控器位置指针，需要初始化
 // static const SerialArm_down_t *nuc_p_1;  // NUC数据位置。机械臂解算
 // static const SerialArm_down_t *nuc_p_4;  // NUC数据位置。机械臂解算
 // static SerialArm_down_t to_nuc_1;
 // static SerialArm_down_t to_nuc_4;
 static const remote_control_t *remoteControl_p;  // 图传链路控制
 static const custom_robot_data_t *custom_robot_p;
+
+typedef struct
+{
+    int8_t state;
+    int8_t joint0_or_reserved;
+    int16_t joint14;
+    int16_t joint25;
+    int16_t joint36;
+} ArmJointAngleFrame;
+
+static inline int16_t map_angle_to_i16(float rad)
+{
+    return (int16_t)CLIP_AND_MAP_TO_RANGE(rad, PI, INT16_MAX);
+}
+
+static void send_arm_angles_to_nuc(void)
+{
+    CanFrame frame;
+    ArmJointAngleFrame payload;
+
+    frame.id = CAN_ARM_TAUG_POS_ID;
+    frame.len = 8;
+
+    payload.state = 0;
+    payload.joint0_or_reserved = 0;
+    payload.joint14 = map_angle_to_i16(armMotor[1].getPosition());
+    payload.joint25 = map_angle_to_i16(armMotor[2].getPosition());
+    payload.joint36 = map_angle_to_i16(armMotor[3].getPosition());
+    memcpy(frame.data, &payload, sizeof(payload));
+    CANx_SendData(&hcan1, frame);
+
+    payload.state = 1;
+    payload.joint0_or_reserved = 0;
+    payload.joint14 = map_angle_to_i16(armMotor[4].getPosition());
+    payload.joint25 = map_angle_to_i16(armMotor[5].getPosition());
+    payload.joint36 = map_angle_to_i16(armMotor[6].getPosition());
+    memcpy(frame.data, &payload, sizeof(payload));
+    CANx_SendData(&hcan1, frame);
+}
 
 /**
  * @brief  判断铰链电机要停止，用于铰链电机初始化
@@ -610,8 +650,7 @@ void get_arm_control_sig(void)
                         TempArmPos[6],
                         MOTOR_6_MIN_LIMIT_ANGLE,
                         MOTOR_6_MAX_LIMIT_ANGLE);
-            for (uint8_t i = 1; i <= 6; i++) 
-                armMotor[i].setTargetPosition(TempArmPos[i]);
+            for (uint8_t i = 1; i <= 6; i++) armMotor[i].setTargetPosition(TempArmPos[i]);
             // armCtrl[i].wantedAngle = armCtrl[i].angle + armCtrl[i].delta_angle;
             // armCtrl[i].wantedAngle = kalmanFilter(&kfpArmWantAgl[i], armCtrl[i].wantedAngle);
         }
@@ -671,8 +710,7 @@ void get_arm_control_sig(void)
                             MOTOR_6_MIN_LIMIT_ANGLE,
                             MOTOR_6_MAX_LIMIT_ANGLE);
 
-                for (uint8_t i = 1; i <= 6; i++) 
-                    armMotor[i].setTargetPosition(TempArmPos[i]);
+                for (uint8_t i = 1; i <= 6; i++) armMotor[i].setTargetPosition(TempArmPos[i]);
                 // armCtrl[i].wantedAngle = armCtrl[i].angle + armCtrl[i].delta_angle;
                 // armCtrl[i].wantedAngle = kalmanFilter(&kfpArmWantAgl[i], armCtrl[i].wantedAngle);
             }
@@ -688,10 +726,10 @@ void get_arm_control_sig(void)
             if (switch_is_up(rc_p->rc.ch[AIR_PUMP]) && lastPumpMode == 0) {
                 lastPumpMode = 1;
                 // if (isPumpOn == 0) {
-                    // isPumpOn = 1;
+                // isPumpOn = 1;
                 // }
                 // else {
-                    // isPumpOn = 0;
+                // isPumpOn = 0;
                 // }
             }
             else if (!switch_is_up(rc_p->rc.ch[AIR_PUMP]))
@@ -840,6 +878,28 @@ extern "C" void arm_task(void const *pvParameters)
         // cal_suction_pos(armCtrl);
 #    endif
         get_arm_control_sig();
+#    ifdef ARM_WITH_NUC
+        {
+            static uint8_t tau_g_send_div = 0;
+            if (++tau_g_send_div >= 5) {
+                tau_g_send_div = 0;
+                send_arm_angles_to_nuc();
+            }
+
+            float tau_g[7];
+            if (tau_g_is_available() && tau_g_is_fresh(50)) {
+                tau_g_get(tau_g);
+                for (uint8_t i = 1; i <= 6; i++) {
+                    armMotor[i].setTargetTorque(tau_g[i]);
+                }
+            }
+            else {
+                for (uint8_t i = 1; i <= 6; i++) {
+                    armMotor[i].setTargetTorque(0.0f);
+                }
+            }
+        }
+#    endif
 #    ifdef ARM_WITH_NUC
         if (armMode != STORE_TEM) calc_motor_angle(armCtrl, suctionPos.wantedPos);
 #    endif
