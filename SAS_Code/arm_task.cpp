@@ -8,6 +8,18 @@ uint8_t err[7] = {0};  // 电机错误码
 uint8_t enableArm_NOT_HAL_OK[7] = {2, 2, 2, 2, 2, 2, 2};
 uint8_t can_cmd_HAL_OK[7] = {2, 2, 2, 2, 2, 2, 2};
 
+// MIT积分控制状态
+typedef struct {
+    fp32 mit_int;           // 积分值
+    fp32 mit_int_tor;       // 积分力矩输出
+    fp32 mit_ki;            // 积分增益
+    fp32 mit_int_limit;     // 积分限幅
+    uint8_t enabled;        // 是否启用积分控制
+} MitIntegralState;
+
+// 每个电机的MIT积分状态（索引0未使用，1-6对应6个机械臂电机）
+static MitIntegralState mit_integral_state[7] = {0};
+
 // 吸盘位置
 struct armPosition
 {
@@ -156,6 +168,90 @@ void gripper_close(void)
     arm_motor[7].setTargetTorque(-GRIPPER_CLOSE_TORQUE);
 }
 
+/// @brief 计算MIT积分前馈补偿力矩
+static void update_mit_integral(void)
+{
+    const fp32 dt = ARM_TASK_CTRL_PERIOD_S;
+    const fp32 deadband = ARM_MIT_INT_DEADBAND_RAD;
+    const fp32 leak_rate = ARM_MIT_INT_LEAK_RATE;
+    
+    // 获取各电机的最大力矩限制
+    static const fp32 TMAX[7] = {
+        0.0f,
+        DM10010_MOTOR_TMAX,  // 电机1
+        DM8009_MOTOR_TMAX,   // 电机2
+        DM4310_MOTOR_TMAX,   // 电机3
+        DM4310_MOTOR_TMAX,   // 电机4
+        DM4310_MOTOR_TMAX,   // 电机5
+        DM4310_MOTOR_TMAX    // 电机6
+    };
+    
+    for (uint8_t i = 1; i <= 6; i++)
+    {
+        mit_integral_state[i].mit_int_tor = 0.0f;
+
+        // 检查积分控制是否启用，以及控制模式是否为MIT
+        if (mit_integral_state[i].mit_ki <= 0.0f || !mit_integral_state[i].enabled ||
+            arm_motor[i].getControlMode() != DMControlMode::DMControlMode_MIT)
+        {
+            mit_integral_state[i].mit_int = 0.0f;
+            continue;
+        }
+
+        // 计算位置误差
+        fp32 error = arm_motor[i].getTargetPosition() - arm_motor[i].getPosition();
+
+        fp32 decay = 1.0f;
+        if (leak_rate > 0.0f)
+        {
+            decay = 1.0f - leak_rate * dt;
+            if (decay < 0.0f)
+                decay = 0.0f;
+        }
+
+        // 死区：误差很小不积分，避免抖动导致积分乱飘
+        if (deadband > 0.0f && fabsf(error) < deadband)
+        {
+            if (leak_rate > 0.0f)
+                mit_integral_state[i].mit_int *= decay;
+        }
+        else
+        {
+            // 抗饱和：若总力矩已饱和且误差会继续把输出推向饱和方向，则暂停积分（可选泄放）
+            fp32 torque_i = mit_integral_state[i].mit_int * mit_integral_state[i].mit_ki;
+            fp32 torque_total = arm_motor[i].getTargetTorque() + torque_i;
+            uint8_t saturated = (fabsf(torque_total) >= TMAX[i]);
+            if (!saturated || (error * torque_total) <= 0.0f)
+            {
+                mit_integral_state[i].mit_int += error * dt;
+            }
+            else if (leak_rate > 0.0f)
+            {
+                mit_integral_state[i].mit_int *= decay;
+            }
+        }
+
+        // 积分输出限幅（并考虑前馈力矩占用的余量，保证总输出不会因为积分项而撞TMAX）
+        fp32 torque_limit = (mit_integral_state[i].mit_int_limit > 0.0f) ? mit_integral_state[i].mit_int_limit : TMAX[i];
+        if (torque_limit > TMAX[i])
+            torque_limit = TMAX[i];
+        fp32 headroom = TMAX[i] - fabsf(arm_motor[i].getTargetTorque());
+        if (headroom < 0.0f)
+            headroom = 0.0f;
+        if (torque_limit > headroom)
+            torque_limit = headroom;
+        if (torque_limit <= 0.0f)
+        {
+            mit_integral_state[i].mit_int = 0.0f;
+            continue;
+        }
+
+        fp32 max_int = torque_limit / mit_integral_state[i].mit_ki;
+        limit_angle(mit_integral_state[i].mit_int, mit_integral_state[i].mit_int, -max_int, max_int);
+        mit_integral_state[i].mit_int_tor = mit_integral_state[i].mit_int * mit_integral_state[i].mit_ki;
+    }
+}
+
 /// @brief  发送所有机械臂电机控制命令
 /// @param interval can发送间隔
 static void CAN_cmd_arm_all(uint32_t interval)
@@ -222,6 +318,24 @@ static void init_arm_ctrls(void)
             arm_motor[i].setMitGains(DM8009_MOTOR_MIT_KP, DM8009_MOTOR_MIT_KD);
         else
             arm_motor[i].setMitGains(DM4310_MOTOR_MIT_KP, DM4310_MOTOR_MIT_KD);
+    }
+    
+    // 初始化MIT积分控制状态
+    for (uint8_t i = 1; i <= 6; i++) {
+        mit_integral_state[i].mit_int = 0.0f;
+        mit_integral_state[i].mit_int_tor = 0.0f;
+        mit_integral_state[i].enabled = 1;  // 默认启用
+        
+        if (i == 1) {
+            mit_integral_state[i].mit_ki = DM10010_MOTOR_MIT_KI;
+            mit_integral_state[i].mit_int_limit = DM10010_MOTOR_MIT_INT_LIMIT;
+        } else if (i == 2) {
+            mit_integral_state[i].mit_ki = DM8009_MOTOR_MIT_KI;
+            mit_integral_state[i].mit_int_limit = DM8009_MOTOR_MIT_INT_LIMIT;
+        } else {
+            mit_integral_state[i].mit_ki = DM4310_MOTOR_MIT_KI;
+            mit_integral_state[i].mit_int_limit = DM4310_MOTOR_MIT_INT_LIMIT;
+        }
     }
 
     // 向电机写入寄存器参数，设置模式
@@ -884,6 +998,10 @@ extern "C" void arm_task(void const *pvParameters)
         // cal_suction_pos(armCtrl);
 #    endif
         get_arm_control_sig();
+        
+        // 更新MIT积分控制
+        update_mit_integral();
+        
 #    ifdef ARM_WITH_NUC
 
     static uint8_t tau_g_send_div = 0;
@@ -896,10 +1014,24 @@ extern "C" void arm_task(void const *pvParameters)
     if (tau_g_is_available() && tau_g_is_fresh(50)) {
         tau_g_get(tau_g);
         for (uint8_t i = 1; i <= 6; i++) {
-            arm_motor[i].setTargetTorque(tau_g[i]);
+            // 叠加MIT积分补偿力矩
+            arm_motor[i].setTargetTorque(tau_g[i] + mit_integral_state[i].mit_int_tor);
+        }
+    }
+    else {
+        // 没有tau_g时，仅使用MIT积分力矩
+        for (uint8_t i = 1; i <= 6; i++) {
+            fp32 current_torque = arm_motor[i].getTargetTorque();
+            arm_motor[i].setTargetTorque(current_torque + mit_integral_state[i].mit_int_tor);
         }
     }
 
+#    else
+        // 非ARM_WITH_NUC模式下，直接应用MIT积分力矩
+        for (uint8_t i = 1; i <= 6; i++) {
+            fp32 current_torque = arm_motor[i].getTargetTorque();
+            arm_motor[i].setTargetTorque(current_torque + mit_integral_state[i].mit_int_tor);
+        }
 #    endif
 #    ifdef ARM_WITH_NUC
         if (armMode != STORE_TEM) calc_motor_angle(armCtrl, suctionPos.wantedPos);
