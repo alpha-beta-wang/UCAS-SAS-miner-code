@@ -47,16 +47,9 @@
 #define ARM_MIT_INT_DEADBAND_RAD 0.0f
 #define ARM_MIT_INT_LEAK_RATE 0.0f
 
-// 机械臂电机控制模式
-#define MIT_MODE_ID_WRITE_REG 1 // 用于寄存器写的模式id号
-#define POS_VEL_MODE_ID_WRITE_REG 2
-#define VEL_MODE_ID_WRITE_REG 3
-#define TOR_POS_MIX_MODE_ID_WRITE_REG 4
-
-#define MIT_MODE_CAN_BAIS 0x000 // 用于can控制帧的模式偏移量
-#define POS_VEL_MODE_CAN_BAIS 0x100
-#define VEL_MODE_CAN_BAIS 0x200
-#define TOR_POS_MIX_MODE_CAN_BAIS 0x300
+// 夹爪力控参数
+#define GRIPPER_OPEN_TORQUE 0.1f
+#define GRIPPER_CLOSE_TORQUE 90.0f
 
 // 机械臂电机限速
 #define DM4310_MOTOR_SPD_MAX 2.0f

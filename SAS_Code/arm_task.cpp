@@ -144,6 +144,18 @@ void calc_give_volt(void)
     djiMotorControl(&hcan2, &hingeMotor);
 }
 
+/// @brief 夹爪打开
+void gripper_open(void)
+{
+    armMotor[7].setTargetTorque(GRIPPER_OPEN_TORQUE);
+}
+
+/// @brief 夹爪关闭
+void gripper_close(void)
+{
+    armMotor[7].setTargetTorque(-GRIPPER_CLOSE_TORQUE);
+}
+
 /// @brief  发送所有机械臂电机控制命令
 /// @param interval can发送间隔
 static void CAN_cmd_arm_all(uint32_t interval)
@@ -723,19 +735,13 @@ void get_arm_control_sig(void)
             // hingeCtrl.wantedSpeed = -right_BF_channel * HINGE_ARM_RC_SEN;
         }
         if (*robotMode != ROBOT_STATE_POWERLESS) {
-            if (switch_is_up(rc_p->rc.ch[AIR_PUMP]) && lastPumpMode == 0) {
-                lastPumpMode = 1;
-                // if (isPumpOn == 0) {
-                // isPumpOn = 1;
-                // }
-                // else {
-                // isPumpOn = 0;
-                // }
+            if (switch_is_up(rc_p->rc.ch[RC_GRIPPER]) ) {
+                gripper_open();
             }
-            else if (!switch_is_up(rc_p->rc.ch[AIR_PUMP]))
-                lastPumpMode = 0;
+            else if (switch_is_down(rc_p->rc.ch[RC_GRIPPER]) ) {
+                gripper_close();
+            }
         }
-    }
 }
 
 // 末端关节旋转测试

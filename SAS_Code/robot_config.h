@@ -140,6 +140,6 @@
 // MINER
 #define RC_CHASSIS_OR_ARM SWITCH_SA  // 选择移动机器人或机械臂
 #define RC_ARM_MODE SWITCH_SB        // 机械臂模式
-#define AIR_PUMP SWITCH_SC           // 气泵开闭 小陀螺开气泵 无力关气泵
+#define RC_GRIPPER SWITCH_SC           // 气泵开闭 小陀螺开气泵 无力关气泵
 
 #endif
