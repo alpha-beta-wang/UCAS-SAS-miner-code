@@ -3,8 +3,8 @@
 
 #ifdef MINER_ARM
 // 机械臂电机对象声明（在arm_task.cpp中定义
-extern DMMotor armMotor[8];
-extern DJIMotor hingeMotor;
+extern DMMotor arm_motor[8];
+extern DJIMotor hinge_motor;
 // NUC串口通信消息
 // extern SerialArm_down_t serialArmDownMessage1;
 // extern SerialArm_down_t serialArmDownMessage4;
@@ -12,15 +12,15 @@ extern DJIMotor hingeMotor;
 
 #ifdef MINER_GIMBAL_CHASSIS
 // 云台电机对象声明（在gimbal_task.cpp中定义
-extern DMMotor gimbalYawMotor;
-extern DMMotor gimbalPitchMotor;
-extern DJIMotor gimbalHingeMotor;
+extern DMMotor gimbal_yaw_motor;
+extern DMMotor gimbal_pitch_motor;
+extern DJIMotor gimbal_hinge_motor;
 
 // 底盘电机对象声明（在chassis_task.cpp中定义
-extern DJIMotor chassisMotorLF;
-extern DJIMotor chassisMotorRF;
-extern DJIMotor chassisMotorLB;
-extern DJIMotor chassisMotorRB;
+extern DJIMotor chassis_motor_lf;
+extern DJIMotor chassis_motor_rf;
+extern DJIMotor chassis_motor_lb;
+extern DJIMotor chassis_motor_rb;
 
 // 双板通讯链路
 extern CanLink* init_gimbal_chassis_board_link(void);
@@ -47,13 +47,13 @@ void Can1RxCallback(CanFrame *frame)
     }
 
     // 底盘电机反馈数据 (CAN1: 0x201-0x204)
-    if (chassisMotorLF.update(*frame))
+    if (chassis_motor_lf.update(*frame))
         detect_hook(CHASSIS_LF_M_TOE);
-    if (chassisMotorRF.update(*frame))
+    if (chassis_motor_rf.update(*frame))
         detect_hook(CHASSIS_RF_M_TOE);
-    if (chassisMotorLB.update(*frame))
+    if (chassis_motor_lb.update(*frame))
         detect_hook(CHASSIS_LB_M_TOE);
-    if (chassisMotorRB.update(*frame))
+    if (chassis_motor_rb.update(*frame))
         detect_hook(CHASSIS_RB_M_TOE);
 
 #endif
@@ -63,34 +63,34 @@ void Can2RxCallback(CanFrame *frame)
 {
 #ifdef MINER_ARM  
 
-    if (armMotor[1].update(*frame))
+    if (arm_motor[1].update(*frame))
         detect_hook(ARM_M1_TOE);
-    if (armMotor[2].update(*frame))
+    if (arm_motor[2].update(*frame))
         detect_hook(ARM_M2_TOE);
-    if (armMotor[3].update(*frame))
+    if (arm_motor[3].update(*frame))
         detect_hook(ARM_M3_TOE);    
-    if (armMotor[4].update(*frame))
+    if (arm_motor[4].update(*frame))
         detect_hook(ARM_M4_TOE);
-    if (armMotor[5].update(*frame))
+    if (arm_motor[5].update(*frame))
         detect_hook(ARM_M5_TOE);
-    if (armMotor[6].update(*frame))
+    if (arm_motor[6].update(*frame))
         detect_hook(ARM_M6_TOE);
-    if (armMotor[7].update(*frame)) {
+    if (arm_motor[7].update(*frame)) {
         // 夹爪电机，暂时不添加detect_hook（如需要可在detect_task.h中添加ARM_M7_TOE定义）
     }
-    if (hingeMotor.update(*frame))
+    if (hinge_motor.update(*frame))
         detect_hook(ARM_LIFTING_TOE);
     
 #elif defined(MINER_GIMBAL_CHASSIS)
 
     // 云台YAW轴电机 (DM4310
-    if (gimbalYawMotor.update(*frame))
+    if (gimbal_yaw_motor.update(*frame))
         detect_hook(GIMBALS_CAMERA_YAW_TOE);
     // 云台PITCH轴电机 (DM4310
-    if (gimbalPitchMotor.update(*frame))
+    if (gimbal_pitch_motor.update(*frame))
         detect_hook(GIMBALS_CAMERA_PITCH_TOE);
     // 云台铰链电机 (DJI M3508
-    if (gimbalHingeMotor.update(*frame))
+    if (gimbal_hinge_motor.update(*frame))
         detect_hook(GIMBALS_CAMERA_LIFTING_TOE);
    
 #endif

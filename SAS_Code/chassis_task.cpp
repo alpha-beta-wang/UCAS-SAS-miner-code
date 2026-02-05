@@ -5,15 +5,15 @@
 // 使用桥接头文件包含SASML库，避免与components/controller/pid.h冲突
 #include "sasml_bridge.h"
 
-extern DMMotor gimbalYawMotor; // 获取云台控制角度需访问云台电机对象
+extern DMMotor gimbal_yaw_motor; // 获取云台控制角度需访问云台电机对象
 
 extern CAN_HandleTypeDef hcan1;
 
 // 底盘电机对象（全局，供CAN接收回调使用
-DJIMotor chassisMotorLF(1, &hcan1, MotorType::DJI_C620);  // 左前
-DJIMotor chassisMotorRF(2, &hcan1, MotorType::DJI_C620);  // 右前
-DJIMotor chassisMotorLB(3, &hcan1, MotorType::DJI_C620);  // 左后
-DJIMotor chassisMotorRB(4, &hcan1, MotorType::DJI_C620);  // 右后
+DJIMotor chassis_motor_lf(1, &hcan1, MotorType::DJI_C620);  // 左前
+DJIMotor chassis_motor_rf(2, &hcan1, MotorType::DJI_C620);  // 右前
+DJIMotor chassis_motor_lb(3, &hcan1, MotorType::DJI_C620);  // 左后
+DJIMotor chassis_motor_rb(4, &hcan1, MotorType::DJI_C620);  // 右后
 
 /**
  * @brief 麦克纳姆轮底盘控制类
@@ -43,12 +43,12 @@ public:
      * @param id_rf 右前轮电机ID
      * @param id_lb 左后轮电机ID
      * @param id_rb 右后轮电机ID
-     * @param wheelType 麦轮安装方式
+     * @param wheel_type 麦轮安装方式
      */
     MecanumChassis(CAN_HandleTypeDef* hcan, 
                    uint8_t id_lf, uint8_t id_rf, 
                    uint8_t id_lb, uint8_t id_rb,
-                   MecanumWheelType_e wheelType);
+                   MecanumWheelType_e wheel_type);
     
     /**
      * @brief 设置云台角度获取回调函数（支持根据云台电机的不同类型，自定义角度 get 函数
@@ -77,16 +77,16 @@ public:
     
 private:
     // 底盘电机对象指针（指向全局对象）
-    DJIMotor* motorLF;
-    DJIMotor* motorRF;
-    DJIMotor* motorLB;
-    DJIMotor* motorRB;
+    DJIMotor* motor_lf;
+    DJIMotor* motor_rf;
+    DJIMotor* motor_lb;
+    DJIMotor* motor_rb;
     
     // can
     CAN_HandleTypeDef* hcan;
     
     // 麦轮安装方式
-    MecanumWheelType_e wheelType;
+    MecanumWheelType_e wheel_type;
     
     // PID控制器和速度控制器
     Control::Pid speedPidLF;
@@ -99,10 +99,10 @@ private:
     Control::DJISpeedCtrl ctrlRB;
     
     // 一阶低通滤波
-    first_order_filter_type_t vxFilter, vyFilter, wFilter;
+    first_order_filter_type_t vx_filter, vy_filter, w_filter;
     
     // 当前控制量（滤波前
-    fp32 vxCmd, vyCmd, wCmd;
+    fp32 vx_cmd, vy_cmd, w_cmd;
     
     // 当前控制量（滤波后
     fp32 vx, vy, w;
@@ -127,13 +127,13 @@ static fp32 defaultGimbalAngle() { return 0.0f; }
 MecanumChassis::MecanumChassis(CAN_HandleTypeDef* hcan, 
                                uint8_t id_lf, uint8_t id_rf, 
                                uint8_t id_lb, uint8_t id_rb,
-                               MecanumChassis::MecanumWheelType_e wheelType)
-    : motorLF(&chassisMotorLF)
-    , motorRF(&chassisMotorRF)
-    , motorLB(&chassisMotorLB)
-    , motorRB(&chassisMotorRB)
+                               MecanumChassis::MecanumWheelType_e wheel_type)
+    : motor_lf(&chassis_motor_lf)
+    , motor_rf(&chassis_motor_rf)
+    , motor_lb(&chassis_motor_lb)
+    , motor_rb(&chassis_motor_rb)
     , hcan(hcan)
-    , wheelType(wheelType)
+    , wheel_type(wheel_type)
     , speedPidLF(Control::PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
                  M3508_MOTOR_SPEED_PID_KD, M3508_MOTOR_SPEED_PID_MAX_OUT, M3508_MOTOR_SPEED_PID_MAX_IOUT)
     , speedPidRF(Control::PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
@@ -142,20 +142,20 @@ MecanumChassis::MecanumChassis(CAN_HandleTypeDef* hcan,
                  M3508_MOTOR_SPEED_PID_KD, M3508_MOTOR_SPEED_PID_MAX_OUT, M3508_MOTOR_SPEED_PID_MAX_IOUT)
     , speedPidRB(Control::PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
                  M3508_MOTOR_SPEED_PID_KD, M3508_MOTOR_SPEED_PID_MAX_OUT, M3508_MOTOR_SPEED_PID_MAX_IOUT)
-    , ctrlLF(motorLF, speedPidLF)
-    , ctrlRF(motorRF, speedPidRF)
-    , ctrlLB(motorLB, speedPidLB)
-    , ctrlRB(motorRB, speedPidRB)
-    , vxCmd(0), vyCmd(0), wCmd(0)
+    , ctrlLF(motor_lf, speedPidLF)
+    , ctrlRF(motor_rf, speedPidRF)
+    , ctrlLB(motor_lb, speedPidLB)
+    , ctrlRB(motor_rb, speedPidRB)
+    , vx_cmd(0), vy_cmd(0), w_cmd(0)
     , vx(0), vy(0), w(0)
     , getGimbalAngle(defaultGimbalAngle)
 {
     // 初始化滤波
     const static fp32 chassis_v_order_filter[1] = {CHASSIS_ACCEL_SPEED_NUM};
     const static fp32 chassis_w_order_filter[1] = {CHASSIS_ACCEL_W_NUM};
-    first_order_filter_init(&vxFilter, CHASSIS_CONTROL_TIME_MS, chassis_v_order_filter);
-    first_order_filter_init(&vyFilter, CHASSIS_CONTROL_TIME_MS, chassis_v_order_filter);
-    first_order_filter_init(&wFilter, CHASSIS_CONTROL_TIME_MS, chassis_w_order_filter);
+    first_order_filter_init(&vx_filter, CHASSIS_CONTROL_TIME_MS, chassis_v_order_filter);
+    first_order_filter_init(&vy_filter, CHASSIS_CONTROL_TIME_MS, chassis_v_order_filter);
+    first_order_filter_init(&w_filter, CHASSIS_CONTROL_TIME_MS, chassis_w_order_filter);
 }
 
 void MecanumChassis::setGimbalAngleCallback(fp32 (*callback)())
@@ -167,21 +167,21 @@ void MecanumChassis::setGimbalAngleCallback(fp32 (*callback)())
 
 void MecanumChassis::setVelocity(fp32 vx_cmd, fp32 vy_cmd, fp32 w_cmd)
 {
-    vxCmd = vx_cmd;
-    vyCmd = vy_cmd;
-    wCmd = w_cmd;
+    vx_cmd = vx_cmd;
+    vy_cmd = vy_cmd;
+    w_cmd = w_cmd;
 }
 
 void MecanumChassis::applyFilter()
 {
     // 一阶低通滤波
-    first_order_filter_cali(&vxFilter, vxCmd);
-    first_order_filter_cali(&vyFilter, vyCmd);
-    first_order_filter_cali(&wFilter, wCmd);
+    first_order_filter_cali(&vx_filter, vx_cmd);
+    first_order_filter_cali(&vy_filter, vy_cmd);
+    first_order_filter_cali(&w_filter, w_cmd);
     
-    vx = vxFilter.out;
-    vy = vyFilter.out;
-    w = wFilter.out;
+    vx = vx_filter.out;
+    vy = vy_filter.out;
+    w = w_filter.out;
 }
 
 void MecanumChassis::calcWheelSpeeds()
@@ -200,7 +200,7 @@ void MecanumChassis::calcWheelSpeeds()
     fp32 wheelSpeedLF, wheelSpeedRF, wheelSpeedLB, wheelSpeedRB;
     
     // 根据不同安装方式进行运动学解算
-    switch (wheelType)
+    switch (wheel_type)
     {
         case MECANUM_X_TYPE:
             // X型：左前A\  右前B/  左后B/  右后A\ 
@@ -236,10 +236,10 @@ void MecanumChassis::calcWheelSpeeds()
     }
     
     // 设置目标速度
-    motorLF->setTargetVelocity(wheelSpeedLF);
-    motorRF->setTargetVelocity(wheelSpeedRF);
-    motorLB->setTargetVelocity(wheelSpeedLB);
-    motorRB->setTargetVelocity(wheelSpeedRB);
+    motor_lf->setTargetVelocity(wheelSpeedLF);
+    motor_rf->setTargetVelocity(wheelSpeedRF);
+    motor_lb->setTargetVelocity(wheelSpeedLB);
+    motor_rb->setTargetVelocity(wheelSpeedRB);
 }
 
 void MecanumChassis::update_control()
@@ -251,23 +251,23 @@ void MecanumChassis::update_control()
     calcWheelSpeeds();
     
     // 速度闭环控制和指令发送
-    djiMotorControl(hcan, motorLF);
-    djiMotorControl(hcan, motorRF);
-    djiMotorControl(hcan, motorLB);
-    djiMotorControl(hcan, motorRB);
+    djiMotorControl(hcan, motor_lf);
+    djiMotorControl(hcan, motor_rf);
+    djiMotorControl(hcan, motor_lb);
+    djiMotorControl(hcan, motor_rb);
 }
 
 void MecanumChassis::stop()
 {
-    motorLF->setTargetVelocity(0.0f);
-    motorRF->setTargetVelocity(0.0f);
-    motorLB->setTargetVelocity(0.0f);
-    motorRB->setTargetVelocity(0.0f);
+    motor_lf->setTargetVelocity(0.0f);
+    motor_rf->setTargetVelocity(0.0f);
+    motor_lb->setTargetVelocity(0.0f);
+    motor_rb->setTargetVelocity(0.0f);
 
-    djiMotorControl(hcan, motorLF);
-    djiMotorControl(hcan, motorRF);
-    djiMotorControl(hcan, motorLB);
-    djiMotorControl(hcan, motorRB);
+    djiMotorControl(hcan, motor_lf);
+    djiMotorControl(hcan, motor_rf);
+    djiMotorControl(hcan, motor_lb);
+    djiMotorControl(hcan, motor_rb);
 }
 
 static MecanumChassis* chassis = NULL; // 使用指针，创建对象时使用 new 在堆上分配空间，避免占用过多栈空间导致可能的爆栈
@@ -335,7 +335,7 @@ static void parseChassisControl(const betweenTwoSTM_t* msg, uint8_t robotMode,
 
 static fp32 getGimbalYawAngle()
 {
-    return gimbalYawMotor.getPosition();
+    return gimbal_yaw_motor.getPosition();
 }
 
 extern "C" void chassis_task(void const *pvParameters)

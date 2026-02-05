@@ -5,15 +5,15 @@ static const NUC_can_cmd_decoded_t *nuc_p;       // NUC数据解码指针
 #ifdef MINER_GIMBAL_CHASSIS
 
 // 云台DM电机对象（非静态，供service_can.cpp中的CAN接收回调使用
-DMMotor gimbalYawMotor(CAN_CAMERA_YAW_ID, 0x02, &hcan2, MotorType::DM4310);
-DMMotor gimbalPitchMotor(CAN_CAMERA_PITCH_ID, 0x01, &hcan2, MotorType::DM4310);
+DMMotor gimbal_yaw_motor(CAN_CAMERA_YAW_ID, 0x02, &hcan2, MotorType::DM4310);
+DMMotor gimbal_pitch_motor(CAN_CAMERA_PITCH_ID, 0x01, &hcan2, MotorType::DM4310);
 
 // 云台铰链电机对象（非静态，供service_can.cpp中的CAN接收回调使用
-DJIMotor gimbalHingeMotor(CAN_CAMERA_LIFTING_ID - 0x200, &hcan2, MotorType::DJI_C620);
+DJIMotor gimbal_hinge_motor(CAN_CAMERA_LIFTING_ID - 0x200, &hcan2, MotorType::DJI_C620);
 static Control::Pid hinge_speed_pid(Control::PidMode::Position, M3508_HINGE_MOTOR_SPEED_PID_KP,
                                      M3508_HINGE_MOTOR_SPEED_PID_KI, M3508_HINGE_MOTOR_SPEED_PID_KD,
                                      HINGE_VOLT_MAX_OUT, HINGE_VOLT_MAX_IOUT);
-static Control::DJISpeedCtrl hinge_ctrl(&gimbalHingeMotor, hinge_speed_pid);
+static Control::DJISpeedCtrl hinge_ctrl(&gimbal_hinge_motor, hinge_speed_pid);
 
 uint8_t init = 0;  // 铰链初始化下降
 
@@ -27,7 +27,7 @@ uint8_t init = 0;  // 铰链初始化下降
 // };
 // static GimbalState gimbal_state;
 
-static betweenTwoSTM_t *betweenTwoSTMMessage_p;
+static betweenTwoSTM_t *between_two_stm_message_p;
 
 static const uint8_t *robotMode;
 // 控制指针
@@ -41,17 +41,17 @@ static void init_gimbal_ctrls(void)
 
     // 使能DM电机
     for (uint8_t j = 0; j < 5; j++) {
-        gimbalYawMotor.enable();
+        gimbal_yaw_motor.enable();
         osDelay(50);
-        gimbalPitchMotor.enable();
+        gimbal_pitch_motor.enable();
         osDelay(50);
     }
     
     // 设置DM电机控制模式为位置速度模式
-    gimbalYawMotor.switchControlMode(DMControlMode::DMControlMode_POS_VEL);
-    gimbalPitchMotor.switchControlMode(DMControlMode::DMControlMode_POS_VEL);
+    gimbal_yaw_motor.switchControlMode(DMControlMode::DMControlMode_POS_VEL);
+    gimbal_pitch_motor.switchControlMode(DMControlMode::DMControlMode_POS_VEL);
     
-    gimbalHingeMotor.setTargetVelocity(0.0f);
+    gimbal_hinge_motor.setTargetVelocity(0.0f);
     init = 0;
 }
 
@@ -60,10 +60,10 @@ void motor_reenable(void)
     static uint8_t count = 0;
     count++;
     if (count % 100 == 0) { // 每100次调用使能一次电机
-        if (gimbalYawMotor.getTemperature() < 80) // 电机温度正常
-            gimbalYawMotor.enable();
-        if (gimbalPitchMotor.getTemperature() < 80)
-            gimbalPitchMotor.enable();
+        if (gimbal_yaw_motor.getTemperature() < 80) // 电机温度正常
+            gimbal_yaw_motor.enable();
+        if (gimbal_pitch_motor.getTemperature() < 80)
+            gimbal_pitch_motor.enable();
     }
 }
 
@@ -87,16 +87,16 @@ void get_control_angles(void)
     static int16_t yaw_channel = 0, pitch_channel = 0;
     static uint8_t hingeCtrlKey[2] = {0};
 
-    betweenTwoSTMMessage_deadband_limit(betweenTwoSTMMessage_p->rc_ch[RC_GIMBAL_YAW], yaw_channel, GIMBAL_RC_DEADLINE); // ？
+    betweenTwoSTMMessage_deadband_limit(between_two_stm_message_p->rc_ch[RC_GIMBAL_YAW], yaw_channel, GIMBAL_RC_DEADLINE); // ？
     betweenTwoSTMMessage_deadband_limit(
-        betweenTwoSTMMessage_p->rc_ch[RC_GIMBAL_PITCH], pitch_channel, GIMBAL_RC_DEADLINE); // ？
+        between_two_stm_message_p->rc_ch[RC_GIMBAL_PITCH], pitch_channel, GIMBAL_RC_DEADLINE); // ？
 
     // static uint8_t lastMode = ROBOT_STATE_POWERLESS;
     
     // 使用SASML中间件库的控制逻辑
     // if (lastMode != (*robotMode)) {
-    //     gimbal_state.yaw_target_angle = gimbalYawMotor.getPosition();
-    //     gimbal_state.pitch_target_angle = gimbalPitchMotor.getPosition();
+    //     gimbal_state.yaw_target_angle = gimbal_yaw_motor.getPosition();
+    //     gimbal_state.pitch_target_angle = gimbal_pitch_motor.getPosition();
     // }
     // lastMode = *robotMode;
     
@@ -104,50 +104,50 @@ void get_control_angles(void)
     fp32 yawTargetPos = 0.0f;
     fp32 pitchTargetPos = 0.0f;
     if (*robotMode != ROBOT_STATE_POWERLESS) {
-        yawTargetPos = gimbalYawMotor.getPosition() + betweenTwoSTMMessage_p->mouseX * YAW_MOUSE_SEN * 0.5f;
-        pitchTargetPos = gimbalPitchMotor.getPosition() + betweenTwoSTMMessage_p->mouseY * PITCH_MOUSE_SEN * 3.0f;
+        yawTargetPos = gimbal_yaw_motor.getPosition() + between_two_stm_message_p->mouseX * YAW_MOUSE_SEN * 0.5f;
+        pitchTargetPos = gimbal_pitch_motor.getPosition() + between_two_stm_message_p->mouseY * PITCH_MOUSE_SEN * 3.0f;
         
-        if (!switch_is_down(betweenTwoSTMMessage_p->switch_A) && switch_is_up(betweenTwoSTMMessage_p->switch_B)) {
-            yawTargetPos = gimbalYawMotor.getPosition() + (yaw_channel * YAW_RC_SEN) / 2.0f;
-            pitchTargetPos = gimbalPitchMotor.getPosition() + (pitch_channel * PITCH_RC_SEN) / 2.0f;
+        if (!switch_is_down(between_two_stm_message_p->switch_A) && switch_is_up(between_two_stm_message_p->switch_B)) {
+            yawTargetPos = gimbal_yaw_motor.getPosition() + (yaw_channel * YAW_RC_SEN) / 2.0f;
+            pitchTargetPos = gimbal_pitch_motor.getPosition() + (pitch_channel * PITCH_RC_SEN) / 2.0f;
         }
 
         limit_angles(yawTargetPos, pitchTargetPos);
         
-        gimbalYawMotor.setTargetPosition(yawTargetPos);
-        gimbalPitchMotor.setTargetPosition(pitchTargetPos);
+        gimbal_yaw_motor.setTargetPosition(yawTargetPos);
+        gimbal_pitch_motor.setTargetPosition(pitchTargetPos);
     }
     
     // 铰链控制
     fp32 hingeTargetVel = 0.0f;
     if (*robotMode == ROBOT_STATE_POWERLESS) {
         hingeTargetVel = 0.0f;
-    } else if (betweenTwoSTMMessage_p->whetherKeyChange && !betweenTwoSTMMessage_p->chassisOrArm) {
+    } else if (between_two_stm_message_p->whetherKeyChange && !between_two_stm_message_p->chassisOrArm) {
         hingeCtrlKey[0] = remoteControl_p->keyboard_value & HINGE_UP;
         hingeCtrlKey[1] = remoteControl_p->keyboard_value & HINGE_DOWN;
         hingeTargetVel = (hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_DELTA_MAX_KEY;
     } else {
-        if (switch_is_up(betweenTwoSTMMessage_p->switch_A) &&
-            switch_is_mid(betweenTwoSTMMessage_p->switch_B)) {
+        if (switch_is_up(between_two_stm_message_p->switch_A) &&
+            switch_is_mid(between_two_stm_message_p->switch_B)) {
             hingeTargetVel = pitch_channel * HINGE_RC_SEN;
         }
     }
-    gimbalHingeMotor.setTargetVelocity(hingeTargetVel);
+    gimbal_hinge_motor.setTargetVelocity(hingeTargetVel);
     
 }
 
 void CAN_cmd_all(void)
 {
-    gimbalYawMotor.setTargetVelocity(DM4310_MOTOR_SPD_MAX);
-    gimbalPitchMotor.setTargetVelocity(DM4310_MOTOR_SPD_MAX);
+    gimbal_yaw_motor.setTargetVelocity(DM4310_MOTOR_SPD_MAX);
+    gimbal_pitch_motor.setTargetVelocity(DM4310_MOTOR_SPD_MAX);
     
     // 发送控制命令
-    gimbalYawMotor.controlPosVel();
+    gimbal_yaw_motor.controlPosVel();
     osDelay(2);
-    gimbalPitchMotor.controlPosVel();
+    gimbal_pitch_motor.controlPosVel();
     
     // 铰链控制
-    djiMotorControl(&hcan2, &gimbalHingeMotor);
+    djiMotorControl(&hcan2, &gimbal_hinge_motor);
 
 }
 
@@ -155,7 +155,7 @@ static void whether_hinge_stop(void)
 {
     static uint8_t isSwitch = 0, stop = 0, wait = 0;
     fp32 nowHingeSpeed = 0.0f;
-    deadband_limit(gimbalHingeMotor.getVelocity(), nowHingeSpeed, HINGE_MOTOR_SPEED_DEADLINE);
+    deadband_limit(gimbal_hinge_motor.getVelocity(), nowHingeSpeed, HINGE_MOTOR_SPEED_DEADLINE);
     nowHingeSpeed = std::fabs(static_cast<double>(nowHingeSpeed));
     wait++;
     if (wait > 20) {
@@ -164,7 +164,7 @@ static void whether_hinge_stop(void)
         else if (isSwitch == 1 && nowHingeSpeed == 0.0f) {
             isSwitch = 0;
             init = true;
-            gimbalHingeMotor.setTargetVelocity(0.0f);
+            gimbal_hinge_motor.setTargetVelocity(0.0f);
             wait = 0;
         }
         if (nowHingeSpeed < HINGE_MOTOR_SPEED_DEADLINE)
@@ -174,7 +174,7 @@ static void whether_hinge_stop(void)
         if (stop > 5) {
             isSwitch = 0;
             init = true;
-            gimbalHingeMotor.setTargetVelocity(0.0f);
+            gimbal_hinge_motor.setTargetVelocity(0.0f);
             wait = 0;
         }
     }
@@ -183,14 +183,14 @@ static void whether_hinge_stop(void)
 static void hinge_init(void)
 {
     if (!init) {
-        gimbalHingeMotor.setTargetVelocity(HINGE_ARM_SPD_MAX_RC * 1.1f);
+        gimbal_hinge_motor.setTargetVelocity(HINGE_ARM_SPD_MAX_RC * 1.1f);
         whether_hinge_stop();
     } else {
-        if (std::abs(GIMBAL_HINGE_SET_POS - gimbalHingeMotor.getPosition()) < 2) {
-            gimbalHingeMotor.setTargetVelocity(0.0f);
+        if (std::abs(GIMBAL_HINGE_SET_POS - gimbal_hinge_motor.getPosition()) < 2) {
+            gimbal_hinge_motor.setTargetVelocity(0.0f);
             init = true;
         } else {
-            gimbalHingeMotor.setTargetVelocity((GIMBAL_HINGE_SET_POS - gimbalHingeMotor.getPosition()) > 0 ? -HINGE_SPD_MAX_RC : HINGE_SPD_MAX_RC);
+            gimbal_hinge_motor.setTargetVelocity((GIMBAL_HINGE_SET_POS - gimbal_hinge_motor.getPosition()) > 0 ? -HINGE_SPD_MAX_RC : HINGE_SPD_MAX_RC);
         }
     }
 }
@@ -205,8 +205,8 @@ extern "C" void gimbal_with_IMU_task(void const *pvParameters)
     osDelay(GIMBAL_TASK_INIT_TIME);
     
     // 获取接收缓冲区指针
-    betweenTwoSTMMessage_p = get_board_comm_rx_data();
-    robotMode = &(betweenTwoSTMMessage_p->robotMode);
+    between_two_stm_message_p = get_board_comm_rx_data();
+    robotMode = &(between_two_stm_message_p->robotMode);
 #ifdef USE_USART
     nuc_p = get_nuc_control_point();
 #endif
@@ -220,16 +220,16 @@ extern "C" void gimbal_with_IMU_task(void const *pvParameters)
 
 #ifdef ZERO_CURRENT_SAFE_GIMBAL
         // 安全模式：发送零控制
-        gimbalYawMotor.setTargetPosition(gimbalYawMotor.getPosition());
-        gimbalYawMotor.setTargetVelocity(0.0f);
-        gimbalPitchMotor.setTargetPosition(gimbalPitchMotor.getPosition());
-        gimbalPitchMotor.setTargetVelocity(0.0f);
-        gimbalYawMotor.controlPosVel();
+        gimbal_yaw_motor.setTargetPosition(gimbal_yaw_motor.getPosition());
+        gimbal_yaw_motor.setTargetVelocity(0.0f);
+        gimbal_pitch_motor.setTargetPosition(gimbal_pitch_motor.getPosition());
+        gimbal_pitch_motor.setTargetVelocity(0.0f);
+        gimbal_yaw_motor.controlPosVel();
         osDelay(2);
-        gimbalPitchMotor.controlPosVel();
-        gimbalHingeMotor.setTargetVelocity(0.0f);
+        gimbal_pitch_motor.controlPosVel();
+        gimbal_hinge_motor.setTargetVelocity(0.0f);
         hinge_ctrl.update();
-        djiMotorControl(&hcan2, &gimbalHingeMotor);
+        djiMotorControl(&hcan2, &gimbal_hinge_motor);
 #else
         CAN_cmd_all();  // 发送控制命令
 #endif
