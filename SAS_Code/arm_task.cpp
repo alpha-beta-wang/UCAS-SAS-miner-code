@@ -879,26 +879,21 @@ extern "C" void arm_task(void const *pvParameters)
 #    endif
         get_arm_control_sig();
 #    ifdef ARM_WITH_NUC
-        {
-            static uint8_t tau_g_send_div = 0;
-            if (++tau_g_send_div >= 5) {
-                tau_g_send_div = 0;
-                send_arm_angles_to_nuc();
-            }
 
-            float tau_g[7];
-            if (tau_g_is_available() && tau_g_is_fresh(50)) {
-                tau_g_get(tau_g);
-                for (uint8_t i = 1; i <= 6; i++) {
-                    armMotor[i].setTargetTorque(tau_g[i]);
-                }
-            }
-            else {
-                for (uint8_t i = 1; i <= 6; i++) {
-                    armMotor[i].setTargetTorque(0.0f);
-                }
-            }
+    static uint8_t tau_g_send_div = 0;
+    if (++tau_g_send_div >= 5) {
+        tau_g_send_div = 0;
+        send_arm_angles_to_nuc();
+    }
+
+    float tau_g[7];
+    if (tau_g_is_available() && tau_g_is_fresh(50)) {
+        tau_g_get(tau_g);
+        for (uint8_t i = 1; i <= 6; i++) {
+            armMotor[i].setTargetTorque(tau_g[i]);
         }
+    }
+
 #    endif
 #    ifdef ARM_WITH_NUC
         if (armMode != STORE_TEM) calc_motor_angle(armCtrl, suctionPos.wantedPos);

@@ -1,10 +1,8 @@
 #include "tau_g.h"
 
-#include "main.h"
-
-static float g_tau_g[7] = {0};
-static uint8_t g_tau_g_valid_mask = 0;
-static uint32_t g_tau_g_last_tick = 0;
+static fp32 g_tau_g[7] = {0};
+static uint8_t g_tau_g_valid_mask = 0; // bit0: 单次发送的第 1 帧接收，bit1: 第 2 帧接收
+static uint32_t g_tau_g_last_tick = 0; // 上次接收时间戳，单位 ms
 
 void SerialArm_joints_taug_encode(const SerialArm_joints_taug *input, int8_t *data_formated)
 {
@@ -31,6 +29,7 @@ void SerialArm_joints_taug_decode(const int8_t *data_formated, SerialArm_joints_
     output->joint36_taug = map_i16_to_tau(data.joint36_taug);
 }
 
+// 接收函数，供 can 接收中断调用
 void tau_g_on_rx_frame(const uint8_t data[8])
 {
     SerialArm_joints_taug decoded;
@@ -51,17 +50,20 @@ void tau_g_on_rx_frame(const uint8_t data[8])
     }
 }
 
-void tau_g_get(float out_tau[7])
+// 获取当前 tau_g 数据，要求先调用 tau_g_is_available() 确认数据有效
+void tau_g_get(fp32 out_tau[7])
 {
     memcpy(out_tau, g_tau_g, sizeof(g_tau_g));
 }
 
-int tau_g_is_available(void)
+// 检查 tau_g 数据是否有效，即 1 次发送的两帧数据均已接收
+uint8_t tau_g_is_available(void)
 {
     return (g_tau_g_valid_mask == 0x03);
 }
 
-int tau_g_is_fresh(uint32_t timeout_ms)
+// 检查 tau_g 数据是否在指定时间内更新过，用于 1 次发送两帧间隔的超时判断
+uint8_t tau_g_is_fresh(uint32_t timeout_ms)
 {
     if (g_tau_g_last_tick == 0) {
         return 0;
@@ -69,6 +71,7 @@ int tau_g_is_fresh(uint32_t timeout_ms)
     return (HAL_GetTick() - g_tau_g_last_tick) <= timeout_ms;
 }
 
+// 清除 tau_g 数据有效标志，重新接收数据
 void tau_g_clear_available(void)
 {
     g_tau_g_valid_mask = 0;
