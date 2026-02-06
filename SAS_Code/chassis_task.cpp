@@ -251,6 +251,10 @@ void MecanumChassis::update_control()
     calcWheelSpeeds();
     
     // 速度闭环控制和指令发送
+    ctrlLF.update();
+    ctrlRF.update();
+    ctrlLB.update();
+    ctrlRB.update();
     djiMotorControl(hcan, motor_lf);
     djiMotorControl(hcan, motor_rf);
     djiMotorControl(hcan, motor_lb);
