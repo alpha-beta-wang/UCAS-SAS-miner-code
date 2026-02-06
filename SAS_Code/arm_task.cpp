@@ -150,9 +150,10 @@ static void whether_hinge_stop(void)
     }
 }
 
-/// @brief 铰链电机给定电压计算
-void calc_give_volt(void)
+/// @brief 铰链电机给定电压计算与发送
+void cmd_hinge_motor(void)
 {
+    speed_ctrl.update();
     djiMotorControl(&hcan2, &hinge_motor);
 }
 
@@ -1036,9 +1037,8 @@ extern "C" void arm_task(void const *pvParameters)
 #    ifdef ARM_WITH_NUC
         if (armMode != STORE_TEM) calc_motor_angle(armCtrl, suctionPos.wantedPos);
 #    endif
-        calc_give_volt();
         CAN_cmd_arm_all(0);
-        djiMotorControl(&hcan2, &hinge_motor);
+        cmd_hinge_motor(); // 计算铰链电机给定电压并发送
         if (!isHingeInit) whether_hinge_stop();
         osDelay(ARM_TASK_CTRL_TIME);  // 阻塞线程
     }

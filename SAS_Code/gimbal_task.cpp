@@ -218,6 +218,8 @@ extern "C" void gimbal_with_IMU_task(void const *pvParameters)
 
         if (!init) hinge_init();
 
+        hinge_ctrl.update();
+
 #ifdef ZERO_CURRENT_SAFE_GIMBAL
         // 安全模式：发送零控制
         gimbal_yaw_motor.setTargetPosition(gimbal_yaw_motor.getPosition());
