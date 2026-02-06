@@ -22,6 +22,19 @@ static MitIntegralState mit_integral_state[7] = {0};
 // 记录上一周期已叠加到 target_torque 的积分扭矩，避免重复叠加
 static fp32 last_mit_int_tor[7] = {0.0f};
 
+// 夹爪控制状态
+typedef enum {
+    GRIPPER_CMD_NONE = 0,
+    GRIPPER_CMD_OPEN,
+    GRIPPER_CMD_CLOSE
+} GripperCmd;
+
+static GripperCmd gripper_cmd = GRIPPER_CMD_NONE;
+static fp32 gripper_torque_target = 0.0f;
+static fp32 gripper_torque_cmd = 0.0f;
+static uint16_t gripper_stall_cnt = 0;
+static uint8_t gripper_hold = 0;
+
 // 吸盘位置
 struct armPosition
 {
@@ -162,13 +175,48 @@ void cmd_hinge_motor(void)
 /// @brief 夹爪打开
 void gripper_open(void)
 {
-    arm_motor[7].setTargetTorque(GRIPPER_OPEN_TORQUE);
+    gripper_cmd = GRIPPER_CMD_OPEN;
 }
 
 /// @brief 夹爪关闭
 void gripper_close(void)
 {
-    arm_motor[7].setTargetTorque(-GRIPPER_CLOSE_TORQUE);
+    gripper_cmd = GRIPPER_CMD_CLOSE;
+    // 不在这里直接写目标力矩，交给更新函数做两段力矩切换
+}
+
+/// @brief 夹爪力矩更新（斜坡 + 到位保持
+static void update_gripper_torque(void)
+{
+    if (gripper_cmd == GRIPPER_CMD_OPEN) {
+        gripper_hold = 0;
+        gripper_stall_cnt = 0;
+        gripper_torque_target = GRIPPER_OPEN_TORQUE;
+    } else if (gripper_cmd == GRIPPER_CMD_CLOSE) {
+        if (!gripper_hold) {
+            if (fabsf(arm_motor[7].getVelocity()) < GRIPPER_STALL_VEL_RAD_S)
+                gripper_stall_cnt++;
+            else
+                gripper_stall_cnt = 0;
+
+            if (gripper_stall_cnt >= GRIPPER_STALL_COUNT) {
+                gripper_hold = 1;
+            }
+        }
+
+        gripper_torque_target = gripper_hold ? -GRIPPER_CLOSE_TORQUE_HOLD : -GRIPPER_CLOSE_TORQUE_HIGH;
+    }
+
+    // 斜坡限制，防止力矩突变
+    const fp32 max_step = GRIPPER_TORQUE_RAMP_RATE * ARM_TASK_CTRL_PERIOD_S;
+    fp32 delta = gripper_torque_target - gripper_torque_cmd;
+    if (delta > max_step)
+        delta = max_step;
+    else if (delta < -max_step)
+        delta = -max_step;
+    gripper_torque_cmd += delta;
+
+    arm_motor[7].setTargetTorque(gripper_torque_cmd);
 }
 
 /// @brief 计算MIT积分前馈补偿力矩
@@ -320,6 +368,8 @@ static void init_arm_ctrls(void)
             arm_motor[i].setMitGains(DM10010_MOTOR_MIT_KP, DM10010_MOTOR_MIT_KD);
         else if (i == 2)
             arm_motor[i].setMitGains(DM8009_MOTOR_MIT_KP, DM8009_MOTOR_MIT_KD);
+        else if (i == 7)
+            arm_motor[i].setMitGains(0.0f, 0.0f);  // 夹爪纯力控
         else
             arm_motor[i].setMitGains(DM4310_MOTOR_MIT_KP, DM4310_MOTOR_MIT_KD);
     }
@@ -365,6 +415,13 @@ static void init_arm_ctrls(void)
     // suctionPos.wantedPos = suctionPos.nowPos;            // 防止上电突然移动
     hinge_motor.setTargetVelocity(HINGE_ARM_SPD_MAX_RC);  // 铰链电机初始速度
     isHingeInit = 0;
+    // 夹爪初始状态
+    gripper_cmd = GRIPPER_CMD_NONE;
+    gripper_torque_target = 0.0f;
+    gripper_torque_cmd = 0.0f;
+    gripper_stall_cnt = 0;
+    gripper_hold = 0;
+    arm_motor[7].setTargetTorque(0.0f);
     CAN_cmd_arm_all(100);
 }
 
@@ -1003,6 +1060,7 @@ extern "C" void arm_task(void const *pvParameters)
         // cal_suction_pos(armCtrl);
 #    endif
         get_arm_control_sig();
+        update_gripper_torque();
         
         // 更新MIT积分控制
         update_mit_integral();

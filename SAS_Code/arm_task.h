@@ -47,9 +47,16 @@
 #define ARM_MIT_INT_DEADBAND_RAD 0.005f
 #define ARM_MIT_INT_LEAK_RATE 0.2f
 
-// 夹爪力控参数
-#define GRIPPER_OPEN_TORQUE 0.1f
-#define GRIPPER_CLOSE_TORQUE 90.0f
+// 夹爪力控参数（单位：N·m
+// 关闭阶段先用较大力矩，检测到位后切到保持力矩
+#define GRIPPER_OPEN_TORQUE 2.0f
+#define GRIPPER_CLOSE_TORQUE_HIGH 6.0f
+#define GRIPPER_CLOSE_TORQUE_HOLD 2.0f
+// 夹爪力矩斜坡（单位：N·m/s
+#define GRIPPER_TORQUE_RAMP_RATE 30.0f
+// 夹爪到位判断（速度阈值 + 连续计数
+#define GRIPPER_STALL_VEL_RAD_S 0.05f
+#define GRIPPER_STALL_COUNT 30
 
 // 机械臂电机限速
 #define DM4310_MOTOR_SPD_MAX 2.0f
