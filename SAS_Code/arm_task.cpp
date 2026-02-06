@@ -19,6 +19,8 @@ typedef struct {
 
 // 每个电机的MIT积分状态（索引0未使用，1-6对应6个机械臂电机）
 static MitIntegralState mit_integral_state[7] = {0};
+// 记录上一周期已叠加到 target_torque 的积分扭矩，避免重复叠加
+static fp32 last_mit_int_tor[7] = {0.0f};
 
 // 吸盘位置
 struct armPosition
@@ -196,6 +198,7 @@ static void update_mit_integral(void)
             arm_motor[i].getControlMode() != DMControlMode::DMControlMode_MIT)
         {
             mit_integral_state[i].mit_int = 0.0f;
+            last_mit_int_tor[i] = 0.0f;
             continue;
         }
 
@@ -326,6 +329,7 @@ static void init_arm_ctrls(void)
         mit_integral_state[i].mit_int = 0.0f;
         mit_integral_state[i].mit_int_tor = 0.0f;
         mit_integral_state[i].enabled = 1;  // 默认启用
+        last_mit_int_tor[i] = 0.0f;
         
         if (i == 1) {
             mit_integral_state[i].mit_ki = DM10010_MOTOR_MIT_KI;
@@ -1017,13 +1021,16 @@ extern "C" void arm_task(void const *pvParameters)
         for (uint8_t i = 1; i <= 6; i++) {
             // 叠加MIT积分补偿力矩
             arm_motor[i].setTargetTorque(tau_g[i] + mit_integral_state[i].mit_int_tor);
+            last_mit_int_tor[i] = mit_integral_state[i].mit_int_tor;
         }
     }
     else {
         // 没有tau_g时，仅使用MIT积分力矩
         for (uint8_t i = 1; i <= 6; i++) {
             fp32 current_torque = arm_motor[i].getTargetTorque();
-            arm_motor[i].setTargetTorque(current_torque + mit_integral_state[i].mit_int_tor);
+            fp32 base_torque = current_torque - last_mit_int_tor[i];
+            arm_motor[i].setTargetTorque(base_torque + mit_integral_state[i].mit_int_tor);
+            last_mit_int_tor[i] = mit_integral_state[i].mit_int_tor;
         }
     }
 
@@ -1031,7 +1038,9 @@ extern "C" void arm_task(void const *pvParameters)
         // 非ARM_WITH_NUC模式下，直接应用MIT积分力矩
         for (uint8_t i = 1; i <= 6; i++) {
             fp32 current_torque = arm_motor[i].getTargetTorque();
-            arm_motor[i].setTargetTorque(current_torque + mit_integral_state[i].mit_int_tor);
+            fp32 base_torque = current_torque - last_mit_int_tor[i];
+            arm_motor[i].setTargetTorque(base_torque + mit_integral_state[i].mit_int_tor);
+            last_mit_int_tor[i] = mit_integral_state[i].mit_int_tor;
         }
 #    endif
 #    ifdef ARM_WITH_NUC
