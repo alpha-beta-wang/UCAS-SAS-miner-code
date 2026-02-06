@@ -123,8 +123,8 @@ void get_control_angles(void)
     if (*robotMode == ROBOT_STATE_POWERLESS) {
         hingeTargetVel = 0.0f;
     } else if (between_two_stm_message_p->whetherKeyChange && !between_two_stm_message_p->chassisOrArm) {
-        hingeCtrlKey[0] = remoteControl_p->keyboard_value & HINGE_UP;
-        hingeCtrlKey[1] = remoteControl_p->keyboard_value & HINGE_DOWN;
+        hingeCtrlKey[0] = between_two_stm_message_p->keyboard_value & HINGE_UP;
+        hingeCtrlKey[1] = between_two_stm_message_p->keyboard_value & HINGE_DOWN;
         hingeTargetVel = (hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_DELTA_MAX_KEY;
     } else {
         if (switch_is_up(between_two_stm_message_p->switch_A) &&

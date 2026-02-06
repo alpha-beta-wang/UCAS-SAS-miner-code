@@ -19,7 +19,7 @@ typedef struct
     uint8_t switch_A;
     uint8_t switch_B;
     int16_t rc_ch[4];
-    int16_t keyboard_value;
+    uint16_t keyboard_value;
     uint8_t chassisOrArm;      // 用于键鼠信号的底盘与机械臂隔离
     uint8_t whetherKeyChange;  // 双板通讯的键鼠信号是否改变
     int16_t mouseX;
