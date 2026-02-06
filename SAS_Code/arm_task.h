@@ -44,8 +44,8 @@
 // MIT模式外部积分补偿配置
 // - DEAD_BAND: 误差小于该值时不积分（单位：rad）
 // - LEAK_RATE: 泄放系数（单位：1/s），用于在死区/饱和时让积分缓慢回零；0表示不泄放
-#define ARM_MIT_INT_DEADBAND_RAD 0.0f
-#define ARM_MIT_INT_LEAK_RATE 0.0f
+#define ARM_MIT_INT_DEADBAND_RAD 0.005f
+#define ARM_MIT_INT_LEAK_RATE 0.2f
 
 // 夹爪力控参数
 #define GRIPPER_OPEN_TORQUE 0.1f
