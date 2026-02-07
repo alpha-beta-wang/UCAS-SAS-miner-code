@@ -15,7 +15,12 @@ static Control::Pid hinge_speed_pid(Control::PidMode::Position, M3508_HINGE_MOTO
                                      HINGE_VOLT_MAX_OUT, HINGE_VOLT_MAX_IOUT);
 static Control::DJISpeedCtrl hinge_ctrl(&gimbal_hinge_motor, hinge_speed_pid);
 
-uint8_t init = 0;  // 铰链初始化下降
+enum HingeInitState : uint8_t {
+    HINGE_INIT_DOWN = 0,
+    HINGE_INIT_TO_MID = 1,
+    HINGE_INIT_DONE = 2,
+};
+static HingeInitState hinge_init_state = HINGE_INIT_DOWN;
 
 // ========== 控制状态变量 ==========
 // struct GimbalState {
@@ -39,6 +44,14 @@ static void init_gimbal_ctrls(void)
     // 初始化双板通讯链路
     init_gimbal_chassis_board_link();
 
+    // 设置DM电机控制模式为位置速度模式
+    for (uint8_t j = 0; j < 2; j++) {
+        gimbal_yaw_motor.switchControlMode(DMControlMode::DMControlMode_POS_VEL);
+        osDelay(10);
+        gimbal_pitch_motor.switchControlMode(DMControlMode::DMControlMode_POS_VEL);
+        osDelay(10);
+    }
+
     // 使能DM电机
     for (uint8_t j = 0; j < 5; j++) {
         gimbal_yaw_motor.enable();
@@ -47,12 +60,8 @@ static void init_gimbal_ctrls(void)
         osDelay(50);
     }
     
-    // 设置DM电机控制模式为位置速度模式
-    gimbal_yaw_motor.switchControlMode(DMControlMode::DMControlMode_POS_VEL);
-    gimbal_pitch_motor.switchControlMode(DMControlMode::DMControlMode_POS_VEL);
-    
     gimbal_hinge_motor.setTargetVelocity(0.0f);
-    init = 0;
+    hinge_init_state = HINGE_INIT_DOWN;
 }
 
 void motor_reenable(void)
@@ -151,47 +160,60 @@ void CAN_cmd_all(void)
 
 }
 
-static void whether_hinge_stop(void)
+static bool whether_hinge_stop(void)
 {
     static uint8_t isSwitch = 0, stop = 0, wait = 0;
     fp32 nowHingeSpeed = 0.0f;
     deadband_limit(gimbal_hinge_motor.getVelocity(), nowHingeSpeed, HINGE_MOTOR_SPEED_DEADLINE);
     nowHingeSpeed = std::fabs(static_cast<double>(nowHingeSpeed));
     wait++;
-    if (wait > 20) {
-        if (isSwitch == 0 && nowHingeSpeed > HINGE_MOTOR_SPEED_DEADLINE)
-            isSwitch = 1;
-        else if (isSwitch == 1 && nowHingeSpeed == 0.0f) {
-            isSwitch = 0;
-            init = true;
-            gimbal_hinge_motor.setTargetVelocity(0.0f);
-            wait = 0;
-        }
-        if (nowHingeSpeed < HINGE_MOTOR_SPEED_DEADLINE)
-            stop++;
-        else
-            stop = 0;
-        if (stop > 5) {
-            isSwitch = 0;
-            init = true;
-            gimbal_hinge_motor.setTargetVelocity(0.0f);
-            wait = 0;
-        }
+    if (wait <= GIMBAL_HINGE_INIT_WAIT_TICKS)
+        return false;
+
+    if (isSwitch == 0 && nowHingeSpeed > HINGE_MOTOR_SPEED_DEADLINE)
+        isSwitch = 1;
+    else if (isSwitch == 1 && nowHingeSpeed == 0.0f) {
+        isSwitch = 0;
+        stop = 0;
+        wait = 0;
+        return true;
     }
+
+    if (nowHingeSpeed < HINGE_MOTOR_SPEED_DEADLINE)
+        stop++;
+    else
+        stop = 0;
+
+    if (stop > GIMBAL_HINGE_INIT_STOP_TICKS) {
+        isSwitch = 0;
+        stop = 0;
+        wait = 0;
+        return true;
+    }
+
+    return false;
 }
 
 static void hinge_init(void)
 {
-    if (!init) {
+    switch (hinge_init_state) {
+    case HINGE_INIT_DOWN:
         gimbal_hinge_motor.setTargetVelocity(HINGE_ARM_SPD_MAX_RC * 1.1f);
-        whether_hinge_stop();
-    } else {
-        if (std::abs(GIMBAL_HINGE_SET_POS - gimbal_hinge_motor.getPosition()) < 2) {
-            gimbal_hinge_motor.setTargetVelocity(0.0f);
-            init = true;
-        } else {
-            gimbal_hinge_motor.setTargetVelocity((GIMBAL_HINGE_SET_POS - gimbal_hinge_motor.getPosition()) > 0 ? -HINGE_SPD_MAX_RC : HINGE_SPD_MAX_RC);
+        if (whether_hinge_stop()) {
+            hinge_init_state = HINGE_INIT_TO_MID;
         }
+        break;
+    case HINGE_INIT_TO_MID: {
+        fp32 err = GIMBAL_HINGE_SET_POS - gimbal_hinge_motor.getPosition();
+        if (std::abs(err) < GIMBAL_HINGE_INIT_POS_TOL) {
+            gimbal_hinge_motor.setTargetVelocity(0.0f);
+            hinge_init_state = HINGE_INIT_DONE;
+        } else {
+            gimbal_hinge_motor.setTargetVelocity(err > 0 ? -HINGE_SPD_MAX_RC : HINGE_SPD_MAX_RC);
+        }
+    } break;
+    default:
+        break;
     }
 }
 
@@ -216,7 +238,8 @@ extern "C" void gimbal_with_IMU_task(void const *pvParameters)
         motor_reenable();
         get_control_angles();    // 获取目标角度
 
-        if (!init) hinge_init();
+        if (hinge_init_state != HINGE_INIT_DONE)
+            hinge_init();
 
         hinge_ctrl.update();
 
@@ -236,10 +259,11 @@ extern "C" void gimbal_with_IMU_task(void const *pvParameters)
         CAN_cmd_all();  // 发送控制命令
 #endif
 
-#endif
         osDelay(GIMBAL_TASK_CTRL_TIME);
     }
 }
+
+#endif
 
 #ifdef OLED_GIMBAL_WITH_IMU
 void oled_gimbal_with_imu(void)

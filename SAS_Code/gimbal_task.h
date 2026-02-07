@@ -58,6 +58,11 @@ extern "C" {
 
 #    define HINGE_DELTA_MAX_KEY 500.0f  // 在5ms内最大改变量（键鼠控制） 待测
 
+// 铰链初始化参数
+#    define GIMBAL_HINGE_INIT_WAIT_TICKS 80
+#    define GIMBAL_HINGE_INIT_STOP_TICKS 10
+#    define GIMBAL_HINGE_INIT_POS_TOL 2.0f
+
 #    define M3508_HINGE_MOTOR_SPEED_PID_KP 4.0f
 #    define M3508_HINGE_MOTOR_SPEED_PID_KI 0.0f
 #    define M3508_HINGE_MOTOR_SPEED_PID_KD 0.5f
