@@ -200,6 +200,8 @@ static void hinge_init(void)
     case HINGE_INIT_DOWN:
         gimbal_hinge_motor.setTargetVelocity(HINGE_ARM_SPD_MAX_RC * 1.1f);
         if (whether_hinge_stop()) {
+            gimbal_hinge_motor.setTargetVelocity(0.0f);
+            gimbal_hinge_motor.resetPosition(); // 触底后置零
             hinge_init_state = HINGE_INIT_TO_MID;
         }
         break;
