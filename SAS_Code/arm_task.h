@@ -21,6 +21,7 @@
 #include "remote_control.h"
 #include "user_lib.h"
 #include "struct_typedef.h"
+#include "arm_ik.h"
 #include "referee.h"
 #include "debug_config.h"
 #include "INS_task.h"

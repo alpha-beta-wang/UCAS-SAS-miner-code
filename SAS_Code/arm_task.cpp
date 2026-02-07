@@ -35,13 +35,13 @@ static fp32 gripper_torque_cmd = 0.0f;
 static uint16_t gripper_stall_cnt = 0;
 static uint8_t gripper_hold = 0;
 
-// 吸盘位置
+// 末端位姿
 struct armPosition
 {
-    // Pose nowPos;
-    // Pose wantedPos;
-    // Pose deltaPos;
-} suctionPos;
+    ArmPose nowPos;
+    ArmPose wantedPos;
+    ArmPose deltaPos;
+} gripper_pos;
 
 // 机械臂电机对象（非静态，供 service_can.cpp 中的 CAN 接收回调使用）
 DMMotor arm_motor[8] = {
@@ -87,42 +87,59 @@ static const RC_ctrl_t *rc_p;  // 遥控器位置指针，需要初始化
 static const remote_control_t *remoteControl_p;  // 图传链路控制
 static const custom_robot_data_t *custom_robot_p;
 
-typedef struct
+static inline fp32 clamp_f32(fp32 v, fp32 v_min, fp32 v_max)
 {
-    int8_t state;
-    int8_t joint0_or_reserved;
-    int16_t joint14;
-    int16_t joint25;
-    int16_t joint36;
-} ArmJointAngleFrame;
-
-static inline int16_t map_angle_to_i16(float rad)
-{
-    return (int16_t)CLIP_AND_MAP_TO_RANGE(rad, PI, INT16_MAX);
+    if (v < v_min)
+        return v_min;
+    if (v > v_max)
+        return v_max;
+    return v;
 }
+
+static inline fp32 wrap_pi(fp32 v)
+{
+    while (v > PI)
+        v -= 2.0f * PI;
+    while (v < -PI)
+        v += 2.0f * PI;
+    return v;
+}
+
 
 static void send_arm_angles_to_nuc(void)
 {
     CanFrame frame;
-    ArmJointAngleFrame payload;
+    uint8_t payload[8];
 
     frame.id = CAN_ARM_TAUG_POS_ID;
     frame.len = 8;
 
-    payload.state = 0;
-    payload.joint0_or_reserved = 0;
-    payload.joint14 = map_angle_to_i16(arm_motor[1].getPosition());
-    payload.joint25 = map_angle_to_i16(arm_motor[2].getPosition());
-    payload.joint36 = map_angle_to_i16(arm_motor[3].getPosition());
-    memcpy(frame.data, &payload, sizeof(payload));
+    arm_joints_encode(0,
+                      arm_motor[1].getPosition(),
+                      arm_motor[2].getPosition(),
+                      arm_motor[3].getPosition(),
+                      payload);
+    memcpy(frame.data, payload, sizeof(payload));
     CANx_SendData(&hcan1, frame);
 
-    payload.state = 1;
-    payload.joint0_or_reserved = 0;
-    payload.joint14 = map_angle_to_i16(arm_motor[4].getPosition());
-    payload.joint25 = map_angle_to_i16(arm_motor[5].getPosition());
-    payload.joint36 = map_angle_to_i16(arm_motor[6].getPosition());
-    memcpy(frame.data, &payload, sizeof(payload));
+    arm_joints_encode(1,
+                      arm_motor[4].getPosition(),
+                      arm_motor[5].getPosition(),
+                      arm_motor[6].getPosition(),
+                      payload);
+    memcpy(frame.data, payload, sizeof(payload));
+    CANx_SendData(&hcan1, frame);
+}
+
+static void send_arm_pose_to_nuc(void)
+{
+    CanFrame frame;
+    uint8_t payload[8];
+
+    frame.id = CAN_ARM_IK_POSE_ID;
+    frame.len = 8;
+    arm_pose_encode(&gripper_pos.wantedPos, payload);
+    memcpy(frame.data, payload, sizeof(payload));
     CANx_SendData(&hcan1, frame);
 }
 
@@ -219,6 +236,26 @@ static void update_gripper_torque(void)
     arm_motor[7].setTargetTorque(gripper_torque_cmd);
 }
 
+#ifdef ARM_WITH_NUC
+// @brief 应用NUC下发的关节角度命令到机械臂电机目标位置
+static void apply_q_cmd_to_targets(void)
+{
+    fp32 q_cmd[7];
+    if (arm_q_cmd_is_available() && arm_q_cmd_is_fresh(100)) {
+        arm_q_cmd_get(q_cmd);
+        for (uint8_t i = 1; i <= 6; i++) {
+            arm_motor[i].setTargetPosition(q_cmd[i]);
+        }
+    }
+    else {
+        // 超时：保持当前角度，防止跳变
+        for (uint8_t i = 1; i <= 6; i++) {
+            arm_motor[i].setTargetPosition(arm_motor[i].getPosition());
+        }
+    }
+}
+#endif
+
 /// @brief 计算MIT积分前馈补偿力矩
 static void update_mit_integral(void)
 {
@@ -304,6 +341,38 @@ static void update_mit_integral(void)
     }
 }
 
+/// @brief 不使用nuc时，前馈力矩只使用MIT积分力矩
+static void apply_mit_torque_only(void)
+{
+    for (uint8_t i = 1; i <= 6; i++) {
+        fp32 current_torque = arm_motor[i].getTargetTorque();
+        fp32 base_torque = current_torque - last_mit_int_tor[i];
+        arm_motor[i].setTargetTorque(base_torque + mit_integral_state[i].mit_int_tor);
+        last_mit_int_tor[i] = mit_integral_state[i].mit_int_tor;
+    }
+}
+
+#ifdef ARM_WITH_NUC
+/// @brief 同时应用tau_g力矩与MIT积分力矩
+static void apply_tau_g_or_mit(void)
+{
+    float tau_g[7];
+    if (tau_g_is_available() && tau_g_is_fresh(50)) {
+        tau_g_get(tau_g);
+        for (uint8_t i = 1; i <= 6; i++) {
+            // 叠加MIT积分补偿力矩
+            arm_motor[i].setTargetTorque(tau_g[i] + mit_integral_state[i].mit_int_tor);
+            last_mit_int_tor[i] = mit_integral_state[i].mit_int_tor;
+        }
+        // 已消费tau_g，清除有效标志，等待下一组完整数据
+        tau_g_clear_available();
+    } else {
+        // 没有tau_g时，保持，仅使用 mit 积分
+        apply_mit_torque_only();
+    }
+}
+#endif
+
 /// @brief  发送所有机械臂电机控制命令
 /// @param interval can发送间隔
 static void CAN_cmd_arm_all(uint32_t interval)
@@ -357,6 +426,11 @@ static void init_arm_ctrls(void)
 
     // 初始化双板通讯链路
     init_arm_board_link();
+
+#ifdef ARM_WITH_NUC
+    // 初始化末端位姿目标（ARM_WITH_NUC 下使用）
+    memset(&gripper_pos, 0, sizeof(gripper_pos));
+#endif
 
     // 机械臂控制参量初始化
     for (uint8_t i = 1; i <= 7; i++) {
@@ -412,7 +486,7 @@ static void init_arm_ctrls(void)
         } while (arm_motor[i].getErrorCode() != DMErr::DMErr_ENABLE && retryCnt < ARM_MOTOR_INIT_MAX_RETRY);
     }
 
-    // suctionPos.wantedPos = suctionPos.nowPos;            // 防止上电突然移动
+    // gripper_pos.wantedPos = gripper_pos.nowPos;            // 防止上电突然移动
     hinge_motor.setTargetVelocity(HINGE_ARM_SPD_MAX_RC);  // 铰链电机初始速度
     isHingeInit = 0;
     // 夹爪初始状态
@@ -437,56 +511,25 @@ void motor_reenable(void)
         }
 }
 
-// void cmd_to_nuc_DMangle(struct armMotorCtrl_t motor[])
-// {
-//     SerialArm_down_formated_t data1;
-//     to_nuc_1.joint14 = motor[1].angle;
-//     to_nuc_1.joint25 = motor[2].angle;
-//     to_nuc_1.joint36 = motor[3].angle;
-//     SerialArm_down_encode(to_nuc_1, data1);
-//     SerialArm_down_formated_t data2;
-//     to_nuc_4.joint14 = motor[4].angle;
-//     to_nuc_4.joint25 = motor[5].angle;
-//     to_nuc_4.joint36 = motor[6].angle;
-//     SerialArm_down_encode(to_nuc_4, data2);
-//     CAN_cmd_serialArmUp_1(&data1);
-//     CAN_cmd_serialArmUp_2(&data2);
-// }
-
-// void calc_motor_angle(struct armMotorCtrl_t motor[], Pose deltaPos)
-// {
-//     SerialArm_up_formated_t data;
-//     SerialArm_up_encode(deltaPos, &data);
-//     CAN_cmd_serialArmUp(&data);
-//     motor[1].wantedAngle = nuc_p_1->joint14;
-//     motor[2].wantedAngle = nuc_p_1->joint25;
-//     motor[3].wantedAngle = nuc_p_1->joint36;
-//     motor[4].wantedAngle = nuc_p_4->joint14;
-//     motor[5].wantedAngle = nuc_p_4->joint25;
-//     motor[6].wantedAngle = nuc_p_4->joint36;
-//     limit_angle(armCtrl[1].wantedAngle, armCtrl[1].wantedAngle, MOTOR_1_MIN_LIMIT_ANGLE, MOTOR_1_MAX_LIMIT_ANGLE);
-//     limit_angle(armCtrl[2].wantedAngle, armCtrl[2].wantedAngle, MOTOR_2_MIN_LIMIT_ANGLE, MOTOR_2_MAX_LIMIT_ANGLE);
-//     limit_angle(armCtrl[3].wantedAngle, armCtrl[3].wantedAngle, MOTOR_3_MIN_LIMIT_ANGLE, MOTOR_3_MAX_LIMIT_ANGLE);
-//     limit_angle(armCtrl[4].wantedAngle, armCtrl[4].wantedAngle, MOTOR_4_MIN_LIMIT_ANGLE, MOTOR_4_MAX_LIMIT_ANGLE);
-//     limit_angle(armCtrl[5].wantedAngle, armCtrl[5].wantedAngle, MOTOR_5_MIN_LIMIT_ANGLE, MOTOR_5_MAX_LIMIT_ANGLE);
-//     limit_angle(armCtrl[6].wantedAngle, armCtrl[6].wantedAngle, MOTOR_6_MIN_LIMIT_ANGLE, MOTOR_6_MAX_LIMIT_ANGLE);
-// }
-
 // 方位控制
 void get_direction_control(fp32 dx_axis, fp32 dy_axis, fp32 dz_axis)
 {
     // 限位
-    // if (suctionPos.wantedPos.z >= SUCTION_MAX_Z && dz_axis > 0) {
+    // if (gripper_pos.wantedPos.z >= SUCTION_MAX_Z && dz_axis > 0) {
     // }
-    // else if (suctionPos.wantedPos.z <= SUCTION_MIN_Z && dz_axis < 0) {
+    // else if (gripper_pos.wantedPos.z <= SUCTION_MIN_Z && dz_axis < 0) {
     // }
 #    ifdef ARM_WITH_NUC
-    suctionPos.deltaPos.x = dx_axis;
-    suctionPos.deltaPos.y = dy_axis;
-    suctionPos.deltaPos.z = dz_axis;
-    suctionPos.deltaPos.pitch = 0;
-    suctionPos.deltaPos.yaw = 0;
-    suctionPos.deltaPos.roll = 0;
+    gripper_pos.deltaPos.x = dx_axis;
+    gripper_pos.deltaPos.y = dy_axis;
+    gripper_pos.deltaPos.z = dz_axis;
+    gripper_pos.deltaPos.pitch = 0;
+    gripper_pos.deltaPos.yaw = 0;
+    gripper_pos.deltaPos.roll = 0;
+
+    gripper_pos.wantedPos.x = clamp_f32(gripper_pos.wantedPos.x + dx_axis, SUCTION_MIN_X, SUCTION_MAX_X);
+    gripper_pos.wantedPos.y = clamp_f32(gripper_pos.wantedPos.y + dy_axis, SUCTION_MIN_Y, SUCTION_MAX_Y);
+    gripper_pos.wantedPos.z = clamp_f32(gripper_pos.wantedPos.z + dz_axis, SUCTION_MIN_Z, SUCTION_MAX_Z);
 #    else
     deltaAngle[1] = dx_axis;
     deltaAngle[2] = -dy_axis;
@@ -501,12 +544,16 @@ void get_direction_control(fp32 dx_axis, fp32 dy_axis, fp32 dz_axis)
 void get_orientation_control(fp32 yaw, fp32 pit, fp32 roll)
 {
 #    ifdef ARM_WITH_NUC
-    suctionPos.deltaPos.pitch = pit;
-    suctionPos.deltaPos.yaw = yaw;
-    suctionPos.deltaPos.roll = roll;
-    suctionPos.deltaPos.x = 0;
-    suctionPos.deltaPos.y = 0;
-    suctionPos.deltaPos.z = 0;
+    gripper_pos.deltaPos.pitch = pit;
+    gripper_pos.deltaPos.yaw = yaw;
+    gripper_pos.deltaPos.roll = roll;
+    gripper_pos.deltaPos.x = 0;
+    gripper_pos.deltaPos.y = 0;
+    gripper_pos.deltaPos.z = 0;
+
+    gripper_pos.wantedPos.pitch = wrap_pi(gripper_pos.wantedPos.pitch + pit);
+    gripper_pos.wantedPos.yaw = wrap_pi(gripper_pos.wantedPos.yaw + yaw);
+    gripper_pos.wantedPos.roll = wrap_pi(gripper_pos.wantedPos.roll + roll);
 #    else
     deltaAngle[1] = 0;
     deltaAngle[2] = 0;
@@ -695,14 +742,12 @@ void get_arm_control_sig(void)
     if (*robotMode == ROBOT_STATE_POWERLESS || controller != 1) {
         for (uint8_t i = 1; i <= 6; i++) {
             arm_motor[i].setTargetPosition(arm_motor[i].getPosition());
-            // armCtrl[i].wantedAngle = armCtrl[i].angle;
-            // armCtrl[i].zeroVoltMark = 1;
         }
-        // suctionPos.wantedPos = suctionPos.nowPos;
-        // hingeCtrl.zeroCurrentMark = 1;
+        gripper_pos.wantedPos = gripper_pos.nowPos
         // isPumpOn = 0;
     }
     if (key_has_changed()) {
+        static arm_mode lastArmMode = DIRECTION;
         // 模式选择，键鼠控制时需首先选择
         if (remoteControl_p->keyboard_value & MINER_ARM_DIR_MODE) {
             armMode = DIRECTION;
@@ -791,10 +836,7 @@ void get_arm_control_sig(void)
         if (chassisOrArm && isHingeInit) {
             hingeCtrlKey[0] = remoteControl_p->keyboard_value & HINGE_UP != 0;
             hingeCtrlKey[1] = remoteControl_p->keyboard_value & HINGE_DOWN != 0;
-            // if (hingeCtrlKey[0] - hingeCtrlKey[1])
-            //     hingeCtrl.zeroCurrentMark = 0;
             hinge_motor.setTargetVelocity((hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_ARM_DELTA_MAX_KEY);
-            // hingeCtrl.wantedSpeed = (hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_ARM_DELTA_MAX_KEY;
         }
         if (armMode == STORE_TEM) {
             if (minePOS == 3 || mineMODE == 3) {
@@ -807,6 +849,9 @@ void get_arm_control_sig(void)
         if (armMode == STORE) {
             minePOS = 3;
             mineMODE = 3;
+        }
+        if (armMode != lastArmMode) {
+            lastArmMode = armMode;
         }
         // if(armMode == FETCH){
         //     get_fetch();
@@ -839,8 +884,6 @@ void get_arm_control_sig(void)
                         MOTOR_6_MIN_LIMIT_ANGLE,
                         MOTOR_6_MAX_LIMIT_ANGLE);
             for (uint8_t i = 1; i <= 6; i++) arm_motor[i].setTargetPosition(TempArmPos[i]);
-            // armCtrl[i].wantedAngle = armCtrl[i].angle + armCtrl[i].delta_angle;
-            // armCtrl[i].wantedAngle = kalmanFilter(&kfpArmWantAgl[i], armCtrl[i].wantedAngle);
         }
 #    endif
     }
@@ -850,8 +893,6 @@ void get_arm_control_sig(void)
             rc_deadband_limit(rc_p->rc.ch[HANDLE_LEFT_BF], left_BF_channel, GIMBAL_RC_DEADLINE);
             rc_deadband_limit(rc_p->rc.ch[HANDLE_RIGHT_BF], right_BF_channel, GIMBAL_RC_DEADLINE);
             rc_deadband_limit(rc_p->rc.ch[HANDLE_RIGHT_LR], right_LR_channel, GIMBAL_RC_DEADLINE);
-            // for (uint8_t i = 1; i <= 6; i++)
-            //     armCtrl[i].zeroVoltMark = 0;
             if (switch_is_up(rc_p->rc.ch[RC_ARM_MODE])) {
                 armMode = DIRECTION;
                 get_direction_control(left_BF_channel * TRANSLATION_RC_SEN,
@@ -898,9 +939,9 @@ void get_arm_control_sig(void)
                             MOTOR_6_MIN_LIMIT_ANGLE,
                             MOTOR_6_MAX_LIMIT_ANGLE);
 
-                for (uint8_t i = 1; i <= 6; i++) arm_motor[i].setTargetPosition(TempArmPos[i]);
-                // armCtrl[i].wantedAngle = armCtrl[i].angle + armCtrl[i].delta_angle;
-                // armCtrl[i].wantedAngle = kalmanFilter(&kfpArmWantAgl[i], armCtrl[i].wantedAngle);
+                for (uint8_t i = 1; i <= 6; i++)
+                    arm_motor[i].setTargetPosition(TempArmPos[i]);
+
             }
 #    endif
         }
@@ -908,7 +949,6 @@ void get_arm_control_sig(void)
                  isHingeInit) {
             rc_deadband_limit(rc_p->rc.ch[HANDLE_RIGHT_BF], right_BF_channel, GIMBAL_RC_DEADLINE);
             hinge_motor.setTargetVelocity(-right_BF_channel * HINGE_ARM_RC_SEN);
-            // hingeCtrl.wantedSpeed = -right_BF_channel * HINGE_ARM_RC_SEN;
         }
         if (*robotMode != ROBOT_STATE_POWERLESS) {
             if (switch_is_up(rc_p->rc.ch[RC_GRIPPER]) ) {
@@ -920,125 +960,6 @@ void get_arm_control_sig(void)
         }
 }
 
-// 末端关节旋转测试
-// void cal_suction_pos(struct armMotorCtrl_t armctrl[])
-// {
-//     float q[7] = {0, 0, 0, 0, 0, 0, 0};
-//     q[0] = 0;
-//     q[1] = arm_motor[1].getAngleRad();
-//     q[2] = arm_motor[2].getAngleRad();
-//     q[3] = arm_motor[3].getAngleRad();
-//     q[4] = arm_motor[4].getAngleRad();
-//     q[5] = arm_motor[5].getAngleRad();
-//     q[6] = arm_motor[6].getAngleRad();
-//     // Pose pose = fkine(q);
-//     suctionPos.nowPos = fkine(q);
-//     // print_pose("Wrist Rotation (90 deg)", pose);
-// }
-
-// Pose fkine(float value[7])
-// {
-//     // 关节参数计算
-//     Matrix4x4 T[7];
-
-//     // 关节0: Prismatic (d = value[0])
-//     T[0] = joint_transform(0, value[0], 0, -M_PI_2);
-
-//     // 关节1: Revolute (theta = value[1])
-//     T[1] = joint_transform(value[1], 0, 0, -M_PI_2);
-
-//     // 关节2: Revolute (theta = value[2])
-//     T[2] = joint_transform(value[2], 0, 325.9, M_PI);
-
-//     // 关节3: Revolute (theta = value[3])
-//     T[3] = joint_transform(value[3], 59.6, 239.78, M_PI);
-
-//     // 关节4: Revolute (theta = value[4] + pi/2)
-//     T[4] = joint_transform(value[4] + M_PI_2, 59.53, 0, M_PI_2);
-
-//     // 关节5: Revolute (theta = value[5] + pi/2)
-//     T[5] = joint_transform(value[5] - M_PI_2, 66.14, 0, M_PI_2);
-
-//     // 关节6: Revolute (theta = value[6])
-//     T[6] = joint_transform(value[6], 104.5, 0, 0);
-
-//     // 计算总变换矩阵
-//     Matrix4x4 T_total = T[0];
-//     for (int i = 1; i < 7; i++) {
-//         T_total = matrix_mult(T_total, T[i]);
-//     }
-
-//     // 提取位置
-//     Pose pose;
-//     pose.x = T_total.data[0][3];
-//     pose.y = T_total.data[1][3];
-//     pose.z = T_total.data[2][3];
-
-//     // 提取欧拉角 (Z-Y-X顺序，yaw-pitch-roll)
-//     float r31 = T_total.data[2][0];
-//     float r11 = T_total.data[0][0];
-//     float r21 = T_total.data[1][0];
-//     float r32 = T_total.data[2][1];
-//     float r33 = T_total.data[2][2];
-
-//     pose.pitch = asinf(-r31);
-//     float cp = cosf(pose.pitch);
-
-//     if (fabsf(cp) > 1e-6) {
-//         pose.roll = atan2f(r32 / cp, r33 / cp);
-//         pose.yaw = atan2f(r21 / cp, r11 / cp);
-//     }
-//     else {
-//         // 万向锁处理
-//         pose.roll = 0;
-//         pose.yaw = atan2f(-T_total.data[0][1], T_total.data[1][1]);
-//     }
-
-//     return pose;
-// }
-
-Matrix4x4 matrix_mult(Matrix4x4 a, Matrix4x4 b)
-{
-    Matrix4x4 result;
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 4; j++) {
-            result.data[i][j] = 0;
-            for (int k = 0; k < 4; k++) {
-                result.data[i][j] += a.data[i][k] * b.data[k][j];
-            }
-        }
-    }
-    return result;
-}
-
-Matrix4x4 joint_transform(float theta, float d, float a, float alpha)
-{
-    Matrix4x4 T;
-    float ct = cosf(theta);
-    float st = sinf(theta);
-    float ca = cosf(alpha);
-    float sa = sinf(alpha);
-
-    T.data[0][0] = ct;
-    T.data[0][1] = -st * ca;
-    T.data[0][2] = st * sa;
-    T.data[0][3] = a * ct;
-
-    T.data[1][0] = st;
-    T.data[1][1] = ct * ca;
-    T.data[1][2] = -ct * sa;
-    T.data[1][3] = a * st;
-
-    T.data[2][0] = 0;
-    T.data[2][1] = sa;
-    T.data[2][2] = ca;
-    T.data[2][3] = d;
-
-    T.data[3][0] = T.data[3][1] = T.data[3][2] = 0;
-    T.data[3][3] = 1;
-    return T;
-}
-
 /// @brief  机械臂任务函数
 /// @param pvParameters
 extern "C" void arm_task(void const *pvParameters)
@@ -1047,66 +968,39 @@ extern "C" void arm_task(void const *pvParameters)
     init_arm_ctrls();
     robotMode = get_robot_present_mode();  // 获取机器人模式指针
     rc_p = get_remote_control_point();     // 获取遥控器数据和NUC数据指针
-    // 获取NUC数据指针
-    // nuc_p_1 = get_arm_serial_down_message_point_1();
-    // nuc_p_4 = get_arm_serial_down_message_point_4();
     remoteControl_p = get_usart_remote_control_p();
     custom_robot_p = get_custom_robot_P();
     while (1) {
         CAN_board_send();  // 发送双板通讯数据
-        motor_reenable();  // 执行电机使能逻辑
-
-#    ifdef ARM_WITH_NUC
-        // cal_suction_pos(armCtrl);
-#    endif
+        motor_reenable();  // 电机重新使能
         get_arm_control_sig();
+
         update_gripper_torque();
         
         // 更新MIT积分控制
         update_mit_integral();
         
 #    ifdef ARM_WITH_NUC
-
-    static uint8_t tau_g_send_div = 0;
-    if (++tau_g_send_div >= 5) {
-        tau_g_send_div = 0;
+    
+    // 每 5 个控制周期发送一次机械臂角度和位姿数据到 nuc
+    static uint8_t nuc_send_div = 0;
+    if (++nuc_send_div >= 5) {
+        nuc_send_div = 0;
         send_arm_angles_to_nuc();
+        send_arm_pose_to_nuc();
     }
 
-    float tau_g[7];
-    if (tau_g_is_available() && tau_g_is_fresh(50)) {
-        tau_g_get(tau_g);
-        for (uint8_t i = 1; i <= 6; i++) {
-            // 叠加MIT积分补偿力矩
-            arm_motor[i].setTargetTorque(tau_g[i] + mit_integral_state[i].mit_int_tor);
-            last_mit_int_tor[i] = mit_integral_state[i].mit_int_tor;
-        }
-    }
-    else {
-        // 没有tau_g时，仅使用MIT积分力矩
-        for (uint8_t i = 1; i <= 6; i++) {
-            fp32 current_torque = arm_motor[i].getTargetTorque();
-            fp32 base_torque = current_torque - last_mit_int_tor[i];
-            arm_motor[i].setTargetTorque(base_torque + mit_integral_state[i].mit_int_tor);
-            last_mit_int_tor[i] = mit_integral_state[i].mit_int_tor;
-        }
-    }
+    apply_tau_g_or_mit();
+    apply_q_cmd_to_targets();
 
 #    else
-        // 非ARM_WITH_NUC模式下，直接应用MIT积分力矩
-        for (uint8_t i = 1; i <= 6; i++) {
-            fp32 current_torque = arm_motor[i].getTargetTorque();
-            fp32 base_torque = current_torque - last_mit_int_tor[i];
-            arm_motor[i].setTargetTorque(base_torque + mit_integral_state[i].mit_int_tor);
-            last_mit_int_tor[i] = mit_integral_state[i].mit_int_tor;
-        }
-#    endif
-#    ifdef ARM_WITH_NUC
-        if (armMode != STORE_TEM) calc_motor_angle(armCtrl, suctionPos.wantedPos);
+        // 非ARM_WITH_NUC，只用MIT积分力矩
+        apply_mit_torque_only();
 #    endif
         CAN_cmd_arm_all(0);
         cmd_hinge_motor(); // 计算铰链电机给定电压并发送
-        if (!isHingeInit) whether_hinge_stop();
+        if (!isHingeInit) 
+            whether_hinge_stop();
         osDelay(ARM_TASK_CTRL_TIME);  // 阻塞线程
     }
 }

@@ -1,4 +1,5 @@
 #include "tau_g.h"
+#include "main.h"
 
 static fp32 g_tau_g[7] = {0};
 static uint8_t g_tau_g_valid_mask = 0; // bit0: 单次发送的第 1 帧接收，bit1: 第 2 帧接收

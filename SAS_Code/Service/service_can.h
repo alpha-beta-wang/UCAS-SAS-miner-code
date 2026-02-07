@@ -65,6 +65,10 @@ typedef enum {
     CAN_ARM_TAUG_POS_ID = 0x210,     // 电控 -> 上位机: 关节角 (两帧, state=0/1)
     CAN_ARM_TAUG_TOR_ID = 0x301,     // 上位机 -> 电控: 力矩 (两帧, state=0/1)
                                      // MINER_GIMBAL_CHASSIS
+
+    // IK 通信
+    CAN_ARM_IK_Q_CMD_ID = 0x211,     // 上位机 -> 电控: 关节角指令 (两帧, state=0/1)
+    CAN_ARM_IK_POSE_ID = 0x220,      // 电控 -> 上位机: 末端位姿 (一帧)
     
     // gimbal — 下c板 can2         
     CAN_CAMERA_LIFTING_ID = 0x202,
