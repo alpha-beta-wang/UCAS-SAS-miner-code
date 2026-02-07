@@ -167,9 +167,9 @@ void MecanumChassis::setGimbalAngleCallback(fp32 (*callback)())
 
 void MecanumChassis::setVelocity(fp32 vx_cmd, fp32 vy_cmd, fp32 w_cmd)
 {
-    vx_cmd = vx_cmd;
-    vy_cmd = vy_cmd;
-    w_cmd = w_cmd;
+    this->vx_cmd = vx_cmd;
+    this->vy_cmd = vy_cmd;
+    this->w_cmd = w_cmd;
 }
 
 void MecanumChassis::applyFilter()
@@ -255,10 +255,9 @@ void MecanumChassis::update_control()
     ctrlRF.update();
     ctrlLB.update();
     ctrlRB.update();
-    djiMotorControl(hcan, motor_lf);
-    djiMotorControl(hcan, motor_rf);
-    djiMotorControl(hcan, motor_lb);
-    djiMotorControl(hcan, motor_rb);
+
+    DJIMotor* motors[4] = {motor_lf, motor_rf, motor_lb, motor_rb};
+    djiMotorControl(hcan, motors);
 }
 
 void MecanumChassis::stop()
@@ -268,10 +267,8 @@ void MecanumChassis::stop()
     motor_lb->setTargetVelocity(0.0f);
     motor_rb->setTargetVelocity(0.0f);
 
-    djiMotorControl(hcan, motor_lf);
-    djiMotorControl(hcan, motor_rf);
-    djiMotorControl(hcan, motor_lb);
-    djiMotorControl(hcan, motor_rb);
+    DJIMotor* motors[4] = {motor_lf, motor_rf, motor_lb, motor_rb};
+    djiMotorControl(hcan, motors);
 }
 
 static MecanumChassis* chassis = NULL; // 使用指针，创建对象时使用 new 在堆上分配空间，避免占用过多栈空间导致可能的爆栈
