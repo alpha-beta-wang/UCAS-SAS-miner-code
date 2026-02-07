@@ -53,6 +53,7 @@
 #include "voltage_task.h"
 #include "robot_config.h"
 #include "NUC_communicate.h"
+#include "service_init.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -143,14 +144,14 @@ int main(void)
   MX_USART1_UART_Init();
   MX_USART6_UART_Init();
   /* USER CODE BEGIN 2 */
-    can_filter_init();
-    delay_init();
-    cali_param_init();
-    remote_control_init();
-    usart1_tx_dma_init();
-    nuc_control_init();
-    const static RC_ctrl_t *rc_p;
-    rc_p = get_remote_control_point(); // 获取遥控器数据
+  serviceInit();
+  delay_init();
+  cali_param_init();
+  remote_control_init();
+  usart1_tx_dma_init();
+  nuc_control_init();
+  const static RC_ctrl_t *rc_p;
+  rc_p = get_remote_control_point();  // 获取遥控器数据
     
   /* USER CODE END 2 */
 
