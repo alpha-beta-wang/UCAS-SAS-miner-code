@@ -14,7 +14,7 @@
 #    endif
 #    define MINER_ARM
 #    ifdef MINER_ARM
-// #        define ARM_WITH_NUC
+#        define ARM_WITH_NUC
 #    endif
 #endif
 

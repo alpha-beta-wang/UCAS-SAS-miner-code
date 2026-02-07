@@ -743,7 +743,7 @@ void get_arm_control_sig(void)
         for (uint8_t i = 1; i <= 6; i++) {
             arm_motor[i].setTargetPosition(arm_motor[i].getPosition());
         }
-        gripper_pos.wantedPos = gripper_pos.nowPos
+        gripper_pos.wantedPos = gripper_pos.nowPos;
         // isPumpOn = 0;
     }
     if (key_has_changed()) {
@@ -958,11 +958,12 @@ void get_arm_control_sig(void)
                 gripper_close();
             }
         }
+    }
 }
 
 /// @brief  机械臂任务函数
 /// @param pvParameters
-extern "C" void arm_task(void const *pvParameters)
+void arm_task(void const *pvParameters)
 {
     osDelay(ARM_TASK_INIT_TIME);  // 等待初始化
     init_arm_ctrls();
