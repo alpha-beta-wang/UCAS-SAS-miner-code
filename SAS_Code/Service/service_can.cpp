@@ -110,5 +110,5 @@ void serviceCanInit(void)
     CAN_Init(&hcan2, Can2RxCallback);
 
     CAN_Filter_Mask_Config(&hcan1, CanFilter_0 | CanFifo_0 | Can_STDID | Can_DataType, 0x000, 0x000);  // 接收所有报文
-    CAN_Filter_Mask_Config(&hcan2, CanFilter_1 | CanFifo_0 | Can_STDID | Can_DataType, 0x000, 0x000);  // 接收所有报文
+    CAN_Filter_Mask_Config(&hcan2, CanFilter_14 | CanFifo_0 | Can_STDID | Can_DataType, 0x000, 0x000);  // 接收所有报文
 }
