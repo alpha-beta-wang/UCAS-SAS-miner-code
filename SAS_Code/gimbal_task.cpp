@@ -94,7 +94,7 @@ void get_control_angles(void)
 {
     static fp32 Manual_selfTargetOffsetPitch = 0, Manual_selfTargetOffsetYaw = 0;
     static int16_t yaw_channel = 0, pitch_channel = 0;
-    static uint8_t hingeCtrlKey[2] = {0};
+    static bool hingeCtrlKey[2] = {0};
 
     betweenTwoSTMMessage_deadband_limit(between_two_stm_message_p->rc_ch[RC_GIMBAL_YAW], yaw_channel, GIMBAL_RC_DEADLINE); // ？
     betweenTwoSTMMessage_deadband_limit(
@@ -132,8 +132,8 @@ void get_control_angles(void)
     if (*robotMode == ROBOT_STATE_POWERLESS) {
         hingeTargetVel = 0.0f;
     } else if (between_two_stm_message_p->whetherKeyChange && !between_two_stm_message_p->chassisOrArm) {
-        hingeCtrlKey[0] = between_two_stm_message_p->keyboard_value & HINGE_UP;
-        hingeCtrlKey[1] = between_two_stm_message_p->keyboard_value & HINGE_DOWN;
+        hingeCtrlKey[0] = (between_two_stm_message_p->keyboard_value & HINGE_UP) != 0;
+        hingeCtrlKey[1] = (between_two_stm_message_p->keyboard_value & HINGE_DOWN) != 0;
         hingeTargetVel = (hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_DELTA_MAX_KEY;
     } else {
         if (switch_is_up(between_two_stm_message_p->switch_A) &&
