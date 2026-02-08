@@ -115,7 +115,7 @@
 #    define YAW_MAX_SPEED 15.0f * PI
 #endif
 
-#define GIMBAL_RC_DEADLINE 1  // 低于这个值的摇杆读数一律为0
+#define GIMBAL_RC_DEADLINE 10  // 低于这个值的摇杆读数一律为0
 
 /******************遥控器通道设置*********************/
 #define HANDLE_LEFT_LR 2   // 遥控器左边摇杆的左右方向  left right

@@ -854,6 +854,16 @@
               <FileType>8</FileType>
               <FilePath>..\SAS_Code\Service\service_init.cpp</FilePath>
             </File>
+            <File>
+              <FileName>arm_ik.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\SAS_Code\IO\arm_ik.c</FilePath>
+            </File>
+            <File>
+              <FileName>tau_g.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\SAS_Code\IO\tau_g.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
