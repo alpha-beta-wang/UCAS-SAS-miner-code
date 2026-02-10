@@ -14,6 +14,7 @@ static uint8_t rcPowerlessFlag=1;                   // 1表示遥控器掉线，
 
 // 取正函数
 static int16_t RC_abs(int16_t value);
+
 /**
  * @brief          remote control protocol resolution
  * @param[in]      sbus_buf: raw data point
@@ -94,6 +95,17 @@ void remote_control_init(void)
 {
     RC_Init(sbus_rx_buf[0], sbus_rx_buf[1], SBUS_RX_BUF_NUM);
 }
+
+#ifdef RC_OFFLINE_PROTECT
+/// @brief 清零遥控器通道数据
+static void rc_clear_channels(void)
+{
+    for (uint8_t i = 0; i < 8; i++) {
+        rc_ctrl.rc.ch[i] = 0;
+    }
+}
+#endif
+
 /**
  * @brief          get remote control data point
  * @param[in]      none
@@ -140,23 +152,30 @@ uint8_t RC_data_is_error(void)
     return 0;
 
 error: // 有修改，需要验证
-    rc_ctrl.rc.ch[0] = 0;
-    rc_ctrl.rc.ch[1] = 0;
-    rc_ctrl.rc.ch[2] = 0;
-    rc_ctrl.rc.ch[3] = 0;
-    rc_ctrl.rc.ch[4] = 0;
-    rc_ctrl.rc.ch[5] = 0;
-    rc_ctrl.rc.ch[6] = 0;
-    rc_ctrl.rc.ch[7] = 0;
+
+#ifdef RC_OFFLINE_PROTECT
+    rc_clear_channels();
+#endif
+
     return 1;
 }
 
 void slove_RC_lost(void)
 {
+
+#ifdef RC_OFFLINE_PROTECT
+    rc_clear_channels();
+#endif
+
     RC_restart(SBUS_RX_BUF_NUM);
 }
 void slove_data_error(void)
 {
+
+#ifdef RC_OFFLINE_PROTECT
+    rc_clear_channels();
+#endif
+
     RC_restart(SBUS_RX_BUF_NUM);
 }
 
@@ -276,6 +295,11 @@ static void sbus_to_rc(volatile const uint8_t *sbus_buf, RC_ctrl_t *rc_ctrl)
     }
     if(sbus_buf[0]==15&&sbus_buf[1]==0&&sbus_buf[2]==4&&sbus_buf[3]==96&&sbus_buf[4]==0&&sbus_buf[5]==0&&sbus_buf[6]==8&&sbus_buf[7]==64&&sbus_buf[8]==0&&sbus_buf[9]==2&&sbus_buf[10]==16&&sbus_buf[11]==128&&sbus_buf[12]==0&&sbus_buf[13]==4&&sbus_buf[14]==32&&sbus_buf[15]==0&&sbus_buf[16]==1&&sbus_buf[17]==8&&sbus_buf[18]==64&&sbus_buf[19]==0&&sbus_buf[20]==2&&sbus_buf[21]==16&&sbus_buf[22]==128&&sbus_buf[23]==12&&sbus_buf[24]==0){
         rcPowerlessFlag=1;
+
+#ifdef RC_OFFLINE_PROTECT
+        rc_clear_channels();
+#endif
+
     }else{
         if (sbus_buf[0] == 0x0f)
         {
