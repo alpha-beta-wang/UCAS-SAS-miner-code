@@ -206,12 +206,13 @@ static void hinge_init(void)
         }
         break;
     case HINGE_INIT_TO_MID: {
-        fp32 err = GIMBAL_HINGE_SET_POS - gimbal_hinge_motor.getPosition();
+        // 铰链上升速度为负值，向负位置运动，此处目标位置取负号
+        fp32 err = -GIMBAL_HINGE_SET_POS - gimbal_hinge_motor.getPosition();
         if (std::abs(err) < GIMBAL_HINGE_INIT_POS_TOL) {
             gimbal_hinge_motor.setTargetVelocity(0.0f);
             hinge_init_state = HINGE_INIT_DONE;
         } else {
-            gimbal_hinge_motor.setTargetVelocity(err > 0 ? -HINGE_SPD_MAX_RC : HINGE_SPD_MAX_RC);
+            gimbal_hinge_motor.setTargetVelocity(err > 0 ? HINGE_SPD_MAX_RC : -HINGE_SPD_MAX_RC);
         }
     } break;
     default:
