@@ -244,7 +244,30 @@ static void apply_q_cmd_to_targets(void)
     if (arm_q_cmd_is_available() && arm_q_cmd_is_fresh(100)) {
         arm_q_cmd_get(q_cmd);
         for (uint8_t i = 1; i <= 6; i++) {
-            arm_motor[i].setTargetPosition(q_cmd[i]);
+            fp32 target_pos = q_cmd[i];
+            switch (i) {
+                case 1:
+                    limit_angle(target_pos, target_pos, MOTOR_1_MIN_LIMIT_ANGLE, MOTOR_1_MAX_LIMIT_ANGLE);
+                    break;
+                case 2:
+                    limit_angle(target_pos, target_pos, MOTOR_2_MIN_LIMIT_ANGLE, MOTOR_2_MAX_LIMIT_ANGLE);
+                    break;
+                case 3:
+                    limit_angle(target_pos, target_pos, MOTOR_3_MIN_LIMIT_ANGLE, MOTOR_3_MAX_LIMIT_ANGLE);
+                    break;
+                case 4:
+                    limit_angle(target_pos, target_pos, MOTOR_4_MIN_LIMIT_ANGLE, MOTOR_4_MAX_LIMIT_ANGLE);
+                    break;
+                case 5:
+                    limit_angle(target_pos, target_pos, MOTOR_5_MIN_LIMIT_ANGLE, MOTOR_5_MAX_LIMIT_ANGLE);
+                    break;
+                case 6:
+                    limit_angle(target_pos, target_pos, MOTOR_6_MIN_LIMIT_ANGLE, MOTOR_6_MAX_LIMIT_ANGLE);
+                    break;
+                default:
+                    break;
+            }
+            arm_motor[i].setTargetPosition(target_pos);
         }
     }
     else {
@@ -743,7 +766,7 @@ void get_arm_control_sig(void)
         for (uint8_t i = 1; i <= 6; i++) {
             arm_motor[i].setTargetPosition(arm_motor[i].getPosition());
         }
-        gripper_pos.wantedPos = gripper_pos.nowPos;
+        gripper_pos.nowPos = gripper_pos.wantedPos;
         // isPumpOn = 0;
     }
     if (key_has_changed()) {
