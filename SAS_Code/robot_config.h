@@ -7,12 +7,12 @@
 #define MINER
 
 #ifdef MINER
-// #    define MINER_GIMBAL_CHASSIS
+#    define MINER_GIMBAL_CHASSIS
 #    ifdef MINER_GIMBAL_CHASSIS
 #        define GIMBAL_WITH_IMU
 #        define MECANUM_WHEELS
 #    endif
-#    define MINER_ARM
+// #    define MINER_ARM
 #    ifdef MINER_ARM
 #        define RC_OFFLINE_PROTECT  // 遥控器掉线保护开关（开启此宏，检测到遥控器掉线和数据错误后会清零遥控器通道并重启 dma
 #        define ARM_WITH_NUC

@@ -49,7 +49,7 @@ extern "C" {
 #    define YAW_LIMIT_RAD_MAX (1.57f)
 
 /**********************控制参数********************/
-#    define GIMBAL_HINGE_SET_POS 100
+#    define GIMBAL_HINGE_SET_POS 500
 
 #    define DM4310_MOTOR_SPD_MAX 4.0f
 

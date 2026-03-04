@@ -136,7 +136,7 @@ void get_control_angles(void)
         hingeCtrlKey[1] = (between_two_stm_message_p->keyboard_value & HINGE_DOWN) != 0;
         hingeTargetVel = (hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_DELTA_MAX_KEY;
     } else {
-        if (switch_is_up(between_two_stm_message_p->switch_A) &&
+        if (!switch_is_down(between_two_stm_message_p->switch_A) &&
             switch_is_mid(between_two_stm_message_p->switch_B)) {
             hingeTargetVel = pitch_channel * HINGE_RC_SEN;
         }
@@ -207,12 +207,12 @@ static void hinge_init(void)
         break;
     case HINGE_INIT_TO_MID: {
         // 铰链上升速度为负值，向负位置运动，此处目标位置取负号
-        fp32 err = -GIMBAL_HINGE_SET_POS - gimbal_hinge_motor.getPosition();
+        fp32 err = GIMBAL_HINGE_SET_POS - gimbal_hinge_motor.getPosition();
         if (std::abs(err) < GIMBAL_HINGE_INIT_POS_TOL) {
             gimbal_hinge_motor.setTargetVelocity(0.0f);
             hinge_init_state = HINGE_INIT_DONE;
         } else {
-            gimbal_hinge_motor.setTargetVelocity(err > 0 ? HINGE_SPD_MAX_RC : -HINGE_SPD_MAX_RC);
+            gimbal_hinge_motor.setTargetVelocity(err < 0 ? HINGE_SPD_MAX_RC : -HINGE_SPD_MAX_RC);
         }
     } break;
     default:
