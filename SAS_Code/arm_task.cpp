@@ -835,30 +835,30 @@ void get_arm_control_sig(void)
         // }
 
         if (armMode == DIRECTION) {
-            armCtrlKeyDir[0] = remoteControl_p->keyboard_value & MINER_ARM_X_FORTH != 0;
-            armCtrlKeyDir[1] = remoteControl_p->keyboard_value & MINER_ARM_X_BACK != 0;
-            armCtrlKeyDir[2] = remoteControl_p->keyboard_value & MINER_ARM_Y_LEFT != 0;
-            armCtrlKeyDir[3] = remoteControl_p->keyboard_value & MINER_ARM_Y_RIGHT != 0;
-            armCtrlKeyDir[4] = remoteControl_p->keyboard_value & MINER_ARM_Z_UP != 0;
-            armCtrlKeyDir[5] = remoteControl_p->keyboard_value & MINER_ARM_Z_DOWN != 0;
+            armCtrlKeyDir[0] = (remoteControl_p->keyboard_value & MINER_ARM_X_FORTH) != 0;
+            armCtrlKeyDir[1] = (remoteControl_p->keyboard_value & MINER_ARM_X_BACK) != 0;
+            armCtrlKeyDir[2] = (remoteControl_p->keyboard_value & MINER_ARM_Y_LEFT) != 0;
+            armCtrlKeyDir[3] = (remoteControl_p->keyboard_value & MINER_ARM_Y_RIGHT) != 0;
+            armCtrlKeyDir[4] = (remoteControl_p->keyboard_value & MINER_ARM_Z_UP) != 0;
+            armCtrlKeyDir[5] = (remoteControl_p->keyboard_value & MINER_ARM_Z_DOWN) != 0;
             get_direction_control((armCtrlKeyDir[0] - armCtrlKeyDir[1]) * TRANSLATION_DELTA_MAX_KEY,
                                   (armCtrlKeyDir[2] - armCtrlKeyDir[3]) * TRANSLATION_DELTA_MAX_KEY,
                                   (armCtrlKeyDir[4] - armCtrlKeyDir[5]) * TRANSLATION_DELTA_MAX_KEY);
         }
         if (armMode == ORIENTATION) {
-            armCtrlKeyOri[0] = remoteControl_p->keyboard_value & MINER_ARM_PITCH_UP != 0;
-            armCtrlKeyOri[1] = remoteControl_p->keyboard_value & MINER_ARM_PITCH_DOWN != 0;
-            armCtrlKeyOri[2] = remoteControl_p->keyboard_value & MINER_ARM_YAW_LEFT != 0;
-            armCtrlKeyOri[3] = remoteControl_p->keyboard_value & MINER_ARM_YAW_RIGHT != 0;
-            armCtrlKeyOri[4] = remoteControl_p->keyboard_value & MINER_ARM_ROLL_POS != 0;
-            armCtrlKeyOri[5] = remoteControl_p->keyboard_value & MINER_ARM_ROLL_NEG != 0;
+            armCtrlKeyOri[0] = (remoteControl_p->keyboard_value & MINER_ARM_PITCH_UP) != 0;
+            armCtrlKeyOri[1] = (remoteControl_p->keyboard_value & MINER_ARM_PITCH_DOWN) != 0;
+            armCtrlKeyOri[2] = (remoteControl_p->keyboard_value & MINER_ARM_YAW_LEFT) != 0;
+            armCtrlKeyOri[3] = (remoteControl_p->keyboard_value & MINER_ARM_YAW_RIGHT) != 0;
+            armCtrlKeyOri[4] = (remoteControl_p->keyboard_value & MINER_ARM_ROLL_POS) != 0;
+            armCtrlKeyOri[5] = (remoteControl_p->keyboard_value & MINER_ARM_ROLL_NEG) != 0;
             get_orientation_control((armCtrlKeyOri[0] - armCtrlKeyOri[1]) * ORIENTATION_DELTA_MAX_KEY,
                                     (armCtrlKeyOri[2] - armCtrlKeyOri[3]) * ORIENTATION_DELTA_MAX_KEY,
                                     (armCtrlKeyOri[4] - armCtrlKeyOri[5]) * ORIENTATION_DELTA_MAX_KEY);
         }
         if (chassisOrArm && isHingeInit) {
-            hingeCtrlKey[0] = remoteControl_p->keyboard_value & HINGE_UP != 0;
-            hingeCtrlKey[1] = remoteControl_p->keyboard_value & HINGE_DOWN != 0;
+            hingeCtrlKey[0] = (remoteControl_p->keyboard_value & HINGE_UP) != 0;
+            hingeCtrlKey[1] = (remoteControl_p->keyboard_value & HINGE_DOWN) != 0;
             hinge_motor.setTargetVelocity((hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_ARM_DELTA_MAX_KEY);
         }
         if (armMode == STORE_TEM) {
