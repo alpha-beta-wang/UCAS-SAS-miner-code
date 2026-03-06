@@ -185,8 +185,10 @@ electric-control-miner-code/
 | 文档 | 说明 |
 |------|------|
 | [README.md](README.md) | 项目总览（本文档） |
-| [Architecture.md](Architecture.md) | 软件架构、任务调度与数据流 |
-| [Module_Reference.md](Module_Reference.md) | 各模块接口与关键参数说明 |
-| [Operator Manual.md](Operator%20Manual.md) | 操作手键位与操作流程 |
-| [Power Supply Layout.md](Power%20Supply%20Layout.md) | 供电拓扑说明 |
-| [Signal Path Schematic.md](Signal%20Path%20Schematic.md) | 信号路径示意 |
+| [1. Architecture.md](1.%20Architecture.md) | 软件架构、任务调度与数据流 |
+| [2. Module_Reference.md](2.%20Module_Reference.md) | 各模块接口与关键参数说明 |
+| [3. Config_and_Debug.md](3.%20Config_and_Debug.md) | 配置与调试指南 |
+| [4. Operator Manual.md](4.%20Operator%20Manual.md) | 操作手键位与操作流程 |
+| [5. Power Supply Layout.md](5.%20Power%20Supply%20Layout.md) | 供电拓扑说明 |
+| [6. Signal Path Schematic.md](6.%20Signal%20Path%20Schematic.md) | 信号路径示意 |
+| [7. Custom Controller Signal.md](7.%20Custom%20Controller%20Signal.md) | 自定义控制器通信 |
