@@ -9,6 +9,7 @@
 #include "bsp_usart.h"
 #include "referee.h"   
 #include "protocol.h"
+#include "CRC8_CRC16.h"
 #include "robot_config.h"
 
 //***************任务相关宏定义***************************//
@@ -21,8 +22,7 @@ extern DMA_HandleTypeDef hdma_usart1_rx;
 static uint8_t nucinfo_rx_buf[2][NUCINFO_RX_BUF_NUM]; //防止DMA传输越界
 static remote_control_t remote_control; //裁判系统图传链路
 static custom_robot_data_t custom_robot_p;
-uint16_t cmd_id = 0;
-uint8_t index = sizeof(frame_header_struct_t);
+static custom_controller_arm_cmd_t custom_controller_arm_cmd;
 #ifdef USE_USART
 static uint8_t gimbalreadmark = NUC_DATA_NOT_AVAILABLE;  //数据使用标志，值为0表明数据不可用（已使用过），值为1表明数据可用（被接收后尚未被使用）
 static uint8_t shootreadmark = NUC_DATA_NOT_AVAILABLE;
@@ -76,6 +76,106 @@ void nuc_control_init(void)
 }
 
 //串口中断
+static uint16_t unpack_u16_be(const uint8_t *data)
+{
+    return ((uint16_t)data[0] << 8) | data[1];
+}
+
+static void update_custom_controller_arm_cmd(void)
+{
+    uint8_t i = 0;
+
+    for (i = 0; i < CUSTOM_CONTROLLER_ARM_JOINT_COUNT; i++) {
+        custom_controller_arm_cmd.joint_raw[i] = unpack_u16_be(&custom_robot_p.data[i * 2]);
+    }
+
+    custom_controller_arm_cmd.gripper_signal = custom_robot_p.data[12];
+    custom_controller_arm_cmd.hinge_signal = custom_robot_p.data[13];
+    custom_controller_arm_cmd.update_tick = HAL_GetTick();
+    custom_controller_arm_cmd.is_valid = 1;
+}
+
+static void process_referee_imaTr_cmd(uint16_t cmd_id, const uint8_t *payload, uint16_t payload_len)
+{
+    switch (cmd_id) {
+        case GRAPHIC_LINK_REMOTE_CONTROL_DATA_CMD_ID:
+        {
+            if (payload_len < sizeof(remote_control_t)) {
+                return;
+            }
+
+            memcpy(&remote_control, payload, sizeof(remote_control_t));
+            detect_hook(REFEREE_CONTROL_TOE);
+#ifdef LED_USART
+            aRGB_led_show(0xFF00FF00);
+#endif
+        }
+        break;
+
+        case CUSTOM_ROBOT_CMD_ID:
+        {
+            if (payload_len < sizeof(custom_robot_p)) {
+                return;
+            }
+
+            memcpy(&custom_robot_p, payload, sizeof(custom_robot_p));
+            update_custom_controller_arm_cmd();
+            detect_hook(REFEREE_CONTROL_TOE);
+        }
+        break;
+
+        default:
+        {
+            break;
+        }
+    }
+}
+
+static void process_referee_imaTr_rx_buffer(uint8_t *rx_buf, uint16_t rx_len)
+{
+    uint16_t offset = 0;
+
+    while ((offset + REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CMD_SIZE + REF_PROTOCOL_CRC16_SIZE) <= rx_len) {
+        frame_header_struct_t header;
+        uint16_t cmd_id = 0;
+        uint16_t frame_len = 0;
+        uint16_t payload_len = 0;
+        uint16_t index = 0;
+
+        if (rx_buf[offset] != HEADER_SOF) {
+            offset++;
+            continue;
+        }
+
+        memcpy(&header, rx_buf + offset, sizeof(header));
+
+        if (!verify_CRC8_check_sum(rx_buf + offset, REF_PROTOCOL_HEADER_SIZE)) {
+            offset++;
+            continue;
+        }
+
+        frame_len = REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CMD_SIZE + header.data_length + REF_PROTOCOL_CRC16_SIZE;
+        if ((frame_len == 0) || (offset + frame_len > rx_len)) {
+            offset++;
+            continue;
+        }
+
+        if (!verify_CRC16_check_sum(rx_buf + offset, frame_len)) {
+            offset++;
+            continue;
+        }
+
+        index = offset + REF_PROTOCOL_HEADER_SIZE;
+        memcpy(&cmd_id, rx_buf + index, sizeof(cmd_id));
+        index += sizeof(cmd_id);
+
+        payload_len = header.data_length;
+        process_referee_imaTr_cmd(cmd_id, rx_buf + index, payload_len);
+
+        offset += frame_len;
+    }
+}
+
 void USART1_IRQHandler(void)
 {
     #ifdef LED_USART
@@ -114,32 +214,7 @@ void USART1_IRQHandler(void)
             //enable DMA
             //使能DMA
             __HAL_DMA_ENABLE(&hdma_usart1_rx);
-            cmd_id = 0;
-            index = sizeof(frame_header_struct_t);
-            memcpy(&cmd_id, nucinfo_rx_buf[0] + index, sizeof(uint16_t));
-            index += sizeof(uint16_t);
-            switch (cmd_id){
-                case GRAPHIC_LINK_REMOTE_CONTROL_DATA_CMD_ID:
-                {
-                    memcpy(&remote_control, nucinfo_rx_buf[0] + index, sizeof(remote_control_t));
-                    #ifdef LED_USART
-                    aRGB_led_show(0xFF00FF00);
-                    #endif
-                }
-                break;
-                case CUSTOM_ROBOT_CMD_ID:
-                {
-                    memcpy(&custom_robot_p, nucinfo_rx_buf[0] + index, sizeof(custom_robot_p));   
-                }
-                break;
-                default:
-                {
-                    #ifdef LED_USART
-                    // aRGB_led_show(0xFF0000FF);
-                    #endif
-                    break;
-                }
-            }
+            process_referee_imaTr_rx_buffer(nucinfo_rx_buf[0], this_time_rx_len);
         }
         else
         {
@@ -164,27 +239,7 @@ void USART1_IRQHandler(void)
             //使能DMA
             __HAL_DMA_ENABLE(&hdma_usart1_rx);
 
-            cmd_id = 0;
-            index = sizeof(frame_header_struct_t);
-            memcpy(&cmd_id, nucinfo_rx_buf[1] + index, sizeof(uint16_t));
-            index += sizeof(uint16_t);
-            switch (cmd_id){
-                case GRAPHIC_LINK_REMOTE_CONTROL_DATA_CMD_ID:
-                {
-                    memcpy(&remote_control, nucinfo_rx_buf[1] + index, sizeof(remote_control_t));
-                    detect_hook(REFEREE_CONTROL_TOE);
-                }
-                break;
-                case CUSTOM_ROBOT_CMD_ID:
-                {
-                    memcpy(&custom_robot_p, nucinfo_rx_buf[1] + index, sizeof(custom_robot_p));   
-                }
-                break;
-                default:
-                {
-                    break;
-                }
-            }
+            process_referee_imaTr_rx_buffer(nucinfo_rx_buf[1], this_time_rx_len);
         }
     }
 }
@@ -306,6 +361,20 @@ int found_armorUp(void)
 
 const remote_control_t* get_usart_remote_control_p(void){
     return &remote_control;
+}
+
+const custom_controller_arm_cmd_t* get_custom_controller_arm_cmd_p(void)
+{
+    return &custom_controller_arm_cmd;
+}
+
+uint8_t custom_controller_arm_cmd_is_fresh(uint32_t timeout_ms)
+{
+    if ((!custom_controller_arm_cmd.is_valid) || (custom_controller_arm_cmd.update_tick == 0)) {
+        return 0;
+    }
+
+    return (HAL_GetTick() - custom_controller_arm_cmd.update_tick) <= timeout_ms;
 }
 
 const custom_robot_data_t* get_custom_robot_P(void){

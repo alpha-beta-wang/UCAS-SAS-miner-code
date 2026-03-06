@@ -85,7 +85,9 @@ static const RC_ctrl_t *rc_p;  // 遥控器位置指针，需要初始化
 // static SerialArm_down_t to_nuc_1;
 // static SerialArm_down_t to_nuc_4;
 static const remote_control_t *remoteControl_p;  // 图传链路控制
-static const custom_robot_data_t *custom_robot_p;
+#ifdef USE_ARM_CUSTOM_CONTROLLER
+static const custom_controller_arm_cmd_t *custom_controller_arm_cmd_p;
+#endif
 
 static inline fp32 clamp_f32(fp32 v, fp32 v_min, fp32 v_max)
 {
@@ -104,7 +106,6 @@ static inline fp32 wrap_pi(fp32 v)
         v += 2.0f * PI;
     return v;
 }
-
 
 static void send_arm_angles_to_nuc(void)
 {
@@ -396,6 +397,74 @@ static void apply_tau_g_or_mit(void)
 }
 #endif
 
+
+static void hold_arm_joint_targets(void)
+{
+    for (uint8_t i = 1; i <= 6; i++) {
+        arm_motor[i].setTargetPosition(arm_motor[i].getPosition());
+    }
+}
+
+#ifdef USE_ARM_CUSTOM_CONTROLLER
+static fp32 map_custom_controller_joint_raw(uint16_t raw, fp32 min_angle, fp32 max_angle)
+{
+    const fp32 normalized = (fp32)raw / 65535.0f;
+    return min_angle + (max_angle - min_angle) * normalized;
+}
+
+static int8_t decode_custom_controller_hinge_dir(uint8_t signal)
+{
+    if (signal == CUSTOM_CONTROLLER_HINGE_UP_SIGNAL)
+        return 1;
+    if (signal == CUSTOM_CONTROLLER_HINGE_DOWN_SIGNAL)
+        return -1;
+    return 0;
+}
+
+static void apply_custom_controller_arm_control(void)
+{
+    static const fp32 joint_min_limit[7] = {0.0f,
+                                            MOTOR_1_MIN_LIMIT_ANGLE,
+                                            MOTOR_2_MIN_LIMIT_ANGLE,
+                                            MOTOR_3_MIN_LIMIT_ANGLE,
+                                            MOTOR_4_MIN_LIMIT_ANGLE,
+                                            MOTOR_5_MIN_LIMIT_ANGLE,
+                                            MOTOR_6_MIN_LIMIT_ANGLE};
+    static const fp32 joint_max_limit[7] = {0.0f,
+                                            MOTOR_1_MAX_LIMIT_ANGLE,
+                                            MOTOR_2_MAX_LIMIT_ANGLE,
+                                            MOTOR_3_MAX_LIMIT_ANGLE,
+                                            MOTOR_4_MAX_LIMIT_ANGLE,
+                                            MOTOR_5_MAX_LIMIT_ANGLE,
+                                            MOTOR_6_MAX_LIMIT_ANGLE};
+
+    if (!custom_controller_arm_cmd_is_fresh(CUSTOM_CONTROLLER_ARM_RX_TIMEOUT_MS)) {
+        hold_arm_joint_targets();
+        hinge_motor.setTargetVelocity(0.0f);
+        return;
+    }
+
+    for (uint8_t i = 1; i <= 6; i++) {
+        const fp32 target = map_custom_controller_joint_raw(custom_controller_arm_cmd_p->joint_raw[i - 1],
+                                                            joint_min_limit[i],
+                                                            joint_max_limit[i]);
+        arm_motor[i].setTargetPosition(clamp_f32(target, joint_min_limit[i], joint_max_limit[i]));
+    }
+
+    if (custom_controller_arm_cmd_p->gripper_signal == CUSTOM_CONTROLLER_GRIPPER_CLOSE_SIGNAL)
+        gripper_close();
+    else
+        gripper_open();
+
+    if (isHingeInit) {
+        const int8_t hinge_dir = decode_custom_controller_hinge_dir(custom_controller_arm_cmd_p->hinge_signal);
+        hinge_motor.setTargetVelocity((fp32)hinge_dir * HINGE_ARM_SPD_MAX_RC);
+    } else {
+        hinge_motor.setTargetVelocity(0.0f);
+    }
+}
+#endif
+
 /// @brief  发送所有机械臂电机控制命令
 /// @param interval can发送间隔
 static void CAN_cmd_arm_all(uint32_t interval)
@@ -442,7 +511,11 @@ static void CAN_board_send(void)
 static void init_arm_ctrls(void)
 {
     armMode = DIRECTION;
-    controller = 1;  // 启用自定义控制器
+#ifdef USE_ARM_CUSTOM_CONTROLLER
+    controller = 1;
+#else
+    controller = 0;
+#endif
     // isPumpOn = 0;
     chassisOrArm = 1;  // 初始化为机械臂
     // whetherKeyChange = 0;
@@ -762,13 +835,19 @@ void get_arm_control_sig(void)
     static bool armCtrlKeyDir[6] = {0};  // 用于键鼠的方向模式控制
     static bool armCtrlKeyOri[6] = {0};  // 用于键鼠的朝向模式控制
     static bool hingeCtrlKey[2] = {0};   // 用于键鼠的机械臂铰链控制
-    if (*robotMode == ROBOT_STATE_POWERLESS || controller != 1) {
-        for (uint8_t i = 1; i <= 6; i++) {
-            arm_motor[i].setTargetPosition(arm_motor[i].getPosition());
-        }
+    if (*robotMode == ROBOT_STATE_POWERLESS) {
+        hold_arm_joint_targets();
         gripper_pos.nowPos = gripper_pos.wantedPos;
         // isPumpOn = 0;
+        hinge_motor.setTargetVelocity(0.0f);
+        return;
     }
+#ifdef USE_ARM_CUSTOM_CONTROLLER
+    if (controller == 1) {
+        apply_custom_controller_arm_control();
+        return;
+    }
+#endif
     if (key_has_changed()) {
         static arm_mode lastArmMode = DIRECTION;
         // 模式选择，键鼠控制时需首先选择
@@ -993,7 +1072,9 @@ void arm_task(void const *pvParameters)
     robotMode = get_robot_present_mode();  // 获取机器人模式指针
     rc_p = get_remote_control_point();     // 获取遥控器数据和NUC数据指针
     remoteControl_p = get_usart_remote_control_p();
-    custom_robot_p = get_custom_robot_P();
+#ifdef USE_ARM_CUSTOM_CONTROLLER
+    custom_controller_arm_cmd_p = get_custom_controller_arm_cmd_p();
+#endif
     while (1) {
         CAN_board_send();  // 发送双板通讯数据
         motor_reenable();  // 电机重新使能
@@ -1015,7 +1096,9 @@ void arm_task(void const *pvParameters)
     }
 
     apply_tau_g_or_mit();
+#    ifndef USE_ARM_CUSTOM_CONTROLLER
     apply_q_cmd_to_targets();
+#    endif
 
 #    else
         // 非ARM_WITH_NUC，只用MIT积分力矩

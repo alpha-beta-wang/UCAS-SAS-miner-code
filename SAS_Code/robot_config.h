@@ -7,15 +7,19 @@
 #define MINER
 
 #ifdef MINER
-#    define MINER_GIMBAL_CHASSIS
+// #    define MINER_GIMBAL_CHASSIS
+
 #    ifdef MINER_GIMBAL_CHASSIS
 #        define GIMBAL_WITH_IMU
 #        define MECANUM_WHEELS
 #    endif
-// #    define MINER_ARM
+
+#    define MINER_ARM
+
 #    ifdef MINER_ARM
 #        define RC_OFFLINE_PROTECT  // 遥控器掉线保护开关（开启此宏，检测到遥控器掉线和数据错误后会清零遥控器通道并重启 dma
-#        define ARM_WITH_NUC
+#        define ARM_WITH_NUC // 开启此宏使用位姿和力矩解算
+#        define USE_ARM_CUSTOM_CONTROLLER // 开启此宏使用自定义控制器，注释此宏切回遥控器/图传键鼠链路
 #    endif
 #endif
 
@@ -49,6 +53,10 @@
 #define HINGE_DOWN KEY_PRESSED_OFFSET_B  // 铰链下降
 
 #ifdef MINER_ARM
+#    define CUSTOM_CONTROLLER_ARM_RX_TIMEOUT_MS 100u
+#    define CUSTOM_CONTROLLER_GRIPPER_CLOSE_SIGNAL 0xFFu
+#    define CUSTOM_CONTROLLER_HINGE_UP_SIGNAL 0x01u
+#    define CUSTOM_CONTROLLER_HINGE_DOWN_SIGNAL 0xFFu
 #    define MINER_ARM_X_FORTH KEY_PRESSED_OFFSET_W    // 前进
 #    define MINER_ARM_X_BACK KEY_PRESSED_OFFSET_S     // 后退
 #    define MINER_ARM_Y_LEFT KEY_PRESSED_OFFSET_A     // 左平移
