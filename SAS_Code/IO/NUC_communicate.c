@@ -75,12 +75,15 @@ void nuc_control_init(void)
     NUC_com_init(nucinfo_rx_buf[0], nucinfo_rx_buf[1], NUCINFO_RX_BUF_NUM);
 }
 
-//串口中断
+//图传链路串口中断
+
+/// @brief 用于从大端字节序的 payload 中解析出一个 uint16_t 数值
 static uint16_t unpack_u16_be(const uint8_t *data)
 {
     return ((uint16_t)data[0] << 8) | data[1];
 }
 
+/// @brief 解析自定义控制器命令 
 static void update_custom_controller_arm_cmd(void)
 {
     uint8_t i = 0;
@@ -95,6 +98,10 @@ static void update_custom_controller_arm_cmd(void)
     custom_controller_arm_cmd.is_valid = 1;
 }
 
+/// @brief 根据 cmd_id 分发处理裁判系统图传链路单帧 payload
+/// @param cmd_id     协议命令 ID
+/// @param payload    payload 数据指针（已通过 CRC 校验
+/// @param payload_len payload 字节长度
 static void process_referee_imaTr_cmd(uint16_t cmd_id, const uint8_t *payload, uint16_t payload_len)
 {
     switch (cmd_id) {
@@ -131,10 +138,14 @@ static void process_referee_imaTr_cmd(uint16_t cmd_id, const uint8_t *payload, u
     }
 }
 
+/// @brief  扫描裁判系统图传链路接收缓冲区，处理完整的IMATr协议帧，每次 DMA 中断被调用
+/// @param rx_buf 接收缓冲区指针
+/// @param rx_len 接收数据长度
 static void process_referee_imaTr_rx_buffer(uint8_t *rx_buf, uint16_t rx_len)
 {
     uint16_t offset = 0;
 
+    // 循环条件：当前 offset 开始，缓冲区剩余字节数还能放得下一帧的最小骨架（帧头(HEADER) + 命令ID(CMD) + 尾部CRC16
     while ((offset + REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CMD_SIZE + REF_PROTOCOL_CRC16_SIZE) <= rx_len) {
         frame_header_struct_t header;
         uint16_t cmd_id = 0;
@@ -146,36 +157,51 @@ static void process_referee_imaTr_rx_buffer(uint8_t *rx_buf, uint16_t rx_len)
             offset++;
             continue;
         }
-
+         
+        // 扫描到起始符时开始解析帧头
         memcpy(&header, rx_buf + offset, sizeof(header));
 
+        // 帧头 CRC8 校验：防止恰好在噪声字节上遇到 0xA5 的误判
         if (!verify_CRC8_check_sum(rx_buf + offset, REF_PROTOCOL_HEADER_SIZE)) {
             offset++;
             continue;
         }
 
+        // 计算完整帧长：帧头 + CMD字段 + payload + CRC16尾
         frame_len = REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CMD_SIZE + header.data_length + REF_PROTOCOL_CRC16_SIZE;
+        // frame_len == 0 防御 data_length 溢出导致的回绕
+        // offset + frame_len > rx_len 说明本帧数据在本次 DMA 缓冲区内不完整，丢弃
         if ((frame_len == 0) || (offset + frame_len > rx_len)) {
             offset++;
             continue;
         }
 
+        // 整帧 CRC16 校验：确认 payload 数据完整无误
         if (!verify_CRC16_check_sum(rx_buf + offset, frame_len)) {
             offset++;
             continue;
         }
 
+        // 跳过帧头，读取 2 字节 CMD ID（小端，直接 memcpy
         index = offset + REF_PROTOCOL_HEADER_SIZE;
         memcpy(&cmd_id, rx_buf + index, sizeof(cmd_id));
-        index += sizeof(cmd_id);
+        index += sizeof(cmd_id);   // index 此时指向 payload 起始位置
 
+        // 根据 cmd_id 分发处理，payload 紧跟在 CMD ID 之后
         payload_len = header.data_length;
         process_referee_imaTr_cmd(cmd_id, rx_buf + index, payload_len);
 
+        // 成功解析一帧，offset 跳到下一帧起始位置
         offset += frame_len;
     }
 }
 
+/// @brief USART1 中断处理函数
+/// @note  处理两类中断：
+///        - RXNE：接收寄存器非空，仅清除标志位
+///        - IDLE：总线空闲，说明一帧数据接收完毕；
+///          根据 DMA 双缓冲当前目标（CT 位）判断本次数据在 buf[0] 还是 buf[1]
+///          计算实际接收长度后切换缓冲区并重启 DMA，再解析协议帧
 void USART1_IRQHandler(void)
 {
     #ifdef LED_USART
