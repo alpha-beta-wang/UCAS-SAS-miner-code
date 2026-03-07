@@ -7,19 +7,24 @@
 #define MINER
 
 #ifdef MINER
-#    define MINER_GIMBAL_CHASSIS
+// =====================================================================
+// 烧上 C 板（机械臂）时：注释 MINER_GIMBAL_CHASSIS，取消注释 MINER_ARM
+// 烧下 C 板（底盘、云台）时：取消注释 MINER_GIMBAL_CHASSIS，注释 MINER_ARM
+// 两者互斥，不可同时开启！
+// =====================================================================
+
+// #    define MINER_ARM          // ← 机械臂板
+#    define MINER_GIMBAL_CHASSIS  // ← 云台板
 
 #    ifdef MINER_GIMBAL_CHASSIS
 #        define GIMBAL_WITH_IMU
 #        define MECANUM_WHEELS
 #    endif
 
-// #    define MINER_ARM
-
 #    ifdef MINER_ARM
 #        define RC_OFFLINE_PROTECT  // 遥控器掉线保护开关（开启此宏，检测到遥控器掉线和数据错误后会清零遥控器通道并重启 dma
-#        define ARM_WITH_NUC // 开启此宏使用位姿和力矩解算
-#        define USE_ARM_CUSTOM_CONTROLLER // 开启此宏使用自定义控制器，注释此宏切回遥控器/图传键鼠链路
+// #        define ARM_WITH_NUC // 开启此宏使用位姿和力矩解算
+// #        define USE_ARM_CUSTOM_CONTROLLER // 开启此宏使用自定义控制器，注释此宏切回遥控器/图传键鼠链路
 #    endif
 #endif
 
