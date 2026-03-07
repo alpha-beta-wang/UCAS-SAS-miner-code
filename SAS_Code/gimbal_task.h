@@ -49,11 +49,11 @@ extern "C" {
 #    define YAW_LIMIT_RAD_MAX (1.57f)
 
 /**********************控制参数********************/
-#    define GIMBAL_HINGE_SET_POS 500
+#    define GIMBAL_HINGE_SET_POS 10
 
 #    define DM4310_MOTOR_SPD_MAX 4.0f
 
-#    define HINGE_SPD_MAX_RC 30.0f
+#    define HINGE_SPD_MAX_RC 10.0f
 #    define HINGE_RC_SEN (HINGE_SPD_MAX_RC / RC_CH_MAX)
 
 #    define HINGE_DELTA_MAX_KEY 500.0f  // 在5ms内最大改变量（键鼠控制） 待测

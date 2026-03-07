@@ -198,7 +198,7 @@ static void hinge_init(void)
 {
     switch (hinge_init_state) {
     case HINGE_INIT_DOWN:
-        gimbal_hinge_motor.setTargetVelocity(HINGE_ARM_SPD_MAX_RC * 1.1f);
+        gimbal_hinge_motor.setTargetVelocity(HINGE_SPD_MAX_RC);
         if (whether_hinge_stop()) {
             gimbal_hinge_motor.setTargetVelocity(0.0f);
             gimbal_hinge_motor.resetPosition(); // 触底后置零
