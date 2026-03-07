@@ -89,14 +89,14 @@ private:
     MecanumWheelType_e wheel_type;
     
     // PID控制器和速度控制器
-    Control::Pid speedPidLF;
-    Control::Pid speedPidRF;
-    Control::Pid speedPidLB;
-    Control::Pid speedPidRB;
-    Control::DJISpeedCtrl ctrlLF;
-    Control::DJISpeedCtrl ctrlRF;
-    Control::DJISpeedCtrl ctrlLB;
-    Control::DJISpeedCtrl ctrlRB;
+    Pid speedPidLF;
+    Pid speedPidRF;
+    Pid speedPidLB;
+    Pid speedPidRB;
+    DJISpeedCtrl ctrlLF;
+    DJISpeedCtrl ctrlRF;
+    DJISpeedCtrl ctrlLB;
+    DJISpeedCtrl ctrlRB;
     
     // 一阶低通滤波
     first_order_filter_type_t vx_filter, vy_filter, w_filter;
@@ -134,13 +134,13 @@ MecanumChassis::MecanumChassis(CAN_HandleTypeDef* hcan,
     , motor_rb(&chassis_motor_rb)
     , hcan(hcan)
     , wheel_type(wheel_type)
-    , speedPidLF(Control::PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
+    , speedPidLF(PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
                  M3508_MOTOR_SPEED_PID_KD, M3508_MOTOR_SPEED_PID_MAX_OUT, M3508_MOTOR_SPEED_PID_MAX_IOUT)
-    , speedPidRF(Control::PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
+    , speedPidRF(PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
                  M3508_MOTOR_SPEED_PID_KD, M3508_MOTOR_SPEED_PID_MAX_OUT, M3508_MOTOR_SPEED_PID_MAX_IOUT)
-    , speedPidLB(Control::PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
+    , speedPidLB(PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
                  M3508_MOTOR_SPEED_PID_KD, M3508_MOTOR_SPEED_PID_MAX_OUT, M3508_MOTOR_SPEED_PID_MAX_IOUT)
-    , speedPidRB(Control::PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
+    , speedPidRB(PidMode::Position, M3508_MOTOR_SPEED_PID_KP, M3508_MOTOR_SPEED_PID_KI, 
                  M3508_MOTOR_SPEED_PID_KD, M3508_MOTOR_SPEED_PID_MAX_OUT, M3508_MOTOR_SPEED_PID_MAX_IOUT)
     , ctrlLF(motor_lf, speedPidLF)
     , ctrlRF(motor_rf, speedPidRF)

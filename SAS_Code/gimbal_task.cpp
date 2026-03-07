@@ -10,10 +10,10 @@ DMMotor gimbal_pitch_motor(CAN_CAMERA_PITCH_ID, 0x01, &hcan2, MotorType::DM4310)
 
 // 云台铰链电机对象（非静态，供service_can.cpp中的CAN接收回调使用
 DJIMotor gimbal_hinge_motor(CAN_CAMERA_LIFTING_ID - 0x200, &hcan2, MotorType::DJI_C620);
-static Control::Pid hinge_speed_pid(Control::PidMode::Position, M3508_HINGE_MOTOR_SPEED_PID_KP,
-                                     M3508_HINGE_MOTOR_SPEED_PID_KI, M3508_HINGE_MOTOR_SPEED_PID_KD,
-                                     HINGE_VOLT_MAX_OUT, HINGE_VOLT_MAX_IOUT);
-static Control::DJISpeedCtrl hinge_ctrl(&gimbal_hinge_motor, hinge_speed_pid);
+static Pid hinge_speed_pid(PidMode::Position, M3508_HINGE_MOTOR_SPEED_PID_KP,
+                           M3508_HINGE_MOTOR_SPEED_PID_KI, M3508_HINGE_MOTOR_SPEED_PID_KD,
+                           HINGE_VOLT_MAX_OUT, HINGE_VOLT_MAX_IOUT);
+static DJISpeedCtrl hinge_ctrl(&gimbal_hinge_motor, hinge_speed_pid);
 
 enum HingeInitState : uint8_t {
     HINGE_INIT_DOWN = 0,

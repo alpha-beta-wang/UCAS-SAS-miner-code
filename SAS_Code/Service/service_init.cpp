@@ -9,6 +9,6 @@ fp32 getSystemTimeSec(void)
 
 void serviceInit(void)
 {
-    Control::Pid::initTimeFunc(getSystemTimeSec);
+    Pid::initTimeFunc(getSystemTimeSec);
     serviceCanInit();
 }
