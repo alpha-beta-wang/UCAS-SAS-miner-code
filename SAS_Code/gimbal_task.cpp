@@ -222,6 +222,8 @@ static void hinge_init(void)
 
 extern "C" void gimbal_with_IMU_task(void const *pvParameters)
 {
+    osDelay(DELTA_GIMBAL_BOARD_INIT_TIME);
+
     osDelay(ARM_TASK_INIT_TIME);
 
     init_gimbal_ctrls();

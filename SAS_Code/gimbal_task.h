@@ -34,6 +34,7 @@
 extern "C" {
 #endif
 
+#define DELTA_GIMBAL_BOARD_INIT_TIME 23000
 #define GIMBAL_TASK_INIT_TIME 2000
 #define GIMBAL_TASK_CTRL_TIME 2
 
