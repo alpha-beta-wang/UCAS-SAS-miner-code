@@ -122,7 +122,7 @@ electric-control-miner-code/
 
 ## 功能模块速览
 
-详见 [软件架构文档](Architecture.md) 与 [模块参考文档](Module_Reference.md)。
+详见 [软件架构文档](1.%20Architecture.md) 与 [模块参考文档](2.%20Module_Reference.md)。
 
 ### 机器人全局模式 (`robot_total_mode_task`)
 

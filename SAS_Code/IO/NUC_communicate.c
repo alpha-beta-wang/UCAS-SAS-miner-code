@@ -146,6 +146,11 @@ static void process_referee_imaTr_rx_buffer(uint8_t *rx_buf, uint16_t rx_len)
     uint16_t offset = 0;
 
     // 循环条件：当前 offset 开始，缓冲区剩余字节数还能放得下一帧的最小骨架（帧头(HEADER) + 命令ID(CMD) + 尾部CRC16
+    // 注意：payload 长度不固定，无法纳入循环条件中；但帧头中包含 payload 长度信息，在解析到帧头时会进行完整性校验
+    // 循环退出情况：
+    // 1. 恰好缓冲区最后一字节为一帧末尾，该帧处理结束后 offset 指向缓冲区末尾，剩余 0 字节，退出
+    // 2. 正常处理完所有帧后，缓冲区末尾只剩几个字节（可能是下一帧的开头被截断，剩余部分在下一次 DMA 中断里），这几个字节连帧头都放不下，丢弃该段内容，循环退出，等待下次中断
+    // 3. 接收了大量坏数据/噪声数据，缓冲区内没有合法帧，每次都 offset++ 往后找 0xA5，最终 offset 推到了接近末尾，剩余字节不足以构成最小帧，循环退出丢弃这段数据
     while ((offset + REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CMD_SIZE + REF_PROTOCOL_CRC16_SIZE) <= rx_len) {
         frame_header_struct_t header;
         uint16_t cmd_id = 0;

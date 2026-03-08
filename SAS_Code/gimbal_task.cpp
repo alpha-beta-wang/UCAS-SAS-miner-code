@@ -220,8 +220,6 @@ static void hinge_init(void)
     }
 }
 
-#ifdef GIMBAL_WITH_IMU
-
 extern "C" void gimbal_with_IMU_task(void const *pvParameters)
 {
     osDelay(ARM_TASK_INIT_TIME);
@@ -265,8 +263,6 @@ extern "C" void gimbal_with_IMU_task(void const *pvParameters)
         osDelay(GIMBAL_TASK_CTRL_TIME);
     }
 }
-
-#endif
 
 #ifdef OLED_GIMBAL_WITH_IMU
 void oled_gimbal_with_imu(void)
