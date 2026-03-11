@@ -1,29 +1,23 @@
 #include "service_can.h"
+#include "Module/arm.h"
 #include "tau_g.h"
 #include "arm_ik.h"
 
 #ifdef MINER_ARM
-// 机械臂电机对象声明（在arm_task.cpp中定义
-extern DMMotor arm_motor[8];
-extern DJIMotor hinge_motor;
-// NUC串口通信消息
 // extern SerialArm_down_t serialArmDownMessage1;
 // extern SerialArm_down_t serialArmDownMessage4;
 #endif
 
 #ifdef MINER_GIMBAL_CHASSIS
-// 云台电机对象声明（在gimbal_task.cpp中定义
 extern DMMotor gimbal_yaw_motor;
 extern DMMotor gimbal_pitch_motor;
 extern DJIMotor gimbal_hinge_motor;
 
-// 底盘电机对象声明（在chassis_task.cpp中定义
 extern DJIMotor chassis_motor_lf;
 extern DJIMotor chassis_motor_rf;
 extern DJIMotor chassis_motor_lb;
 extern DJIMotor chassis_motor_rb;
 
-// 双板通讯链路
 extern CanLink* init_gimbal_chassis_board_link(void);
 static CanLink* gimbal_link = NULL;
 #endif
@@ -54,7 +48,7 @@ void Can1RxCallback(CanFrame *frame)
         detect_hook(GIMBALSTM32_TOE);
     }
 
-    // 底盘电机反馈数据 (CAN1: 0x201-0x204)
+    // 底盘电机反馈数据 (CAN1: 0x201-0x204
     if (chassis_motor_lf.update(*frame))
         detect_hook(CHASSIS_LF_M_TOE);
     if (chassis_motor_rf.update(*frame))
@@ -69,26 +63,10 @@ void Can1RxCallback(CanFrame *frame)
 
 void Can2RxCallback(CanFrame *frame)
 {
-#ifdef MINER_ARM  
+#ifdef MINER_ARM
 
-    if (arm_motor[1].update(*frame))
-        detect_hook(ARM_M1_TOE);
-    if (arm_motor[2].update(*frame))
-        detect_hook(ARM_M2_TOE);
-    if (arm_motor[3].update(*frame))
-        detect_hook(ARM_M3_TOE);    
-    if (arm_motor[4].update(*frame))
-        detect_hook(ARM_M4_TOE);
-    if (arm_motor[5].update(*frame))
-        detect_hook(ARM_M5_TOE);
-    if (arm_motor[6].update(*frame))
-        detect_hook(ARM_M6_TOE);
-    if (arm_motor[7].update(*frame)) {
-        // 夹爪电机，暂时不添加detect_hook（如需要可在detect_task.h中添加ARM_M7_TOE定义）
-    }
-    if (hinge_motor.update(*frame))
-        detect_hook(ARM_LIFTING_TOE);
-    
+    arm_controller().onCan2Rx(*frame);
+
 #elif defined(MINER_GIMBAL_CHASSIS)
 
     // 云台YAW轴电机 (DM4310

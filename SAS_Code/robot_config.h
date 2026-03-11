@@ -13,8 +13,8 @@
 // 两者互斥，不可同时开启！
 // =====================================================================
 
-// #    define MINER_ARM          // ← 上 c 板
-#    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
+#    define MINER_ARM          // ← 上 c 板
+// #    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
 
 #    ifdef MINER_GIMBAL_CHASSIS
 
