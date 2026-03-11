@@ -65,12 +65,7 @@ private:
     void applyMitTorqueOnly();
     void applyTauGOrMit();
     void sendAllMotorCmd(uint32_t interval);
-
-    DMMotor arm_motor_[8];
-    DJIMotor hinge_motor_;
-    Pid speed_pid_;
-    DJISpeedCtrl speed_ctrl_;
-
+    
     MitIntegralState mit_integral_state_[7];
     fp32 last_mit_int_tor_[7];
     fp32 deltaAngle_[7];

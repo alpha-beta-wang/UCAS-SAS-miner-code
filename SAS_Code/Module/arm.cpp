@@ -9,6 +9,23 @@ uint8_t err[7] = {0};                               // 各关节错误码（预�
 uint8_t enableArm_NOT_HAL_OK[7] = {2, 2, 2, 2, 2, 2, 2}; // 使能指令HAL返回值（2=未执行）
 uint8_t can_cmd_HAL_OK[7] = {2, 2, 2, 2, 2, 2, 2};        // CAN发送指令HAL返回值（2=未执行）
 
+namespace {
+DMMotor arm_motor[8] = {
+    DMMotor(0, 0, &hcan2, MotorType::DM10010),
+    DMMotor(CAN_ARM1_MST_ID, CAN_ARM1_SLV_ID, &hcan2, MotorType::DM10010),
+    DMMotor(CAN_ARM2_MST_ID, CAN_ARM2_SLV_ID, &hcan2, MotorType::DM8009),
+    DMMotor(CAN_ARM3_MST_ID, CAN_ARM3_SLV_ID, &hcan2, MotorType::DM4310),
+    DMMotor(CAN_ARM4_MST_ID, CAN_ARM4_SLV_ID, &hcan2, MotorType::DM4310),
+    DMMotor(CAN_ARM5_MST_ID, CAN_ARM5_SLV_ID, &hcan2, MotorType::DM4310),
+    DMMotor(CAN_ARM6_MST_ID, CAN_ARM6_SLV_ID, &hcan2, MotorType::DM4310),
+    DMMotor(CAN_ARM_GRIPPER_MST_ID, CAN_ARM_GRIPPER_SLV_ID, &hcan2, MotorType::DM4310),
+};
+
+DJIMotor hinge_motor(CAN_ARM_LIFTING_ID - 0x200, &hcan2, MotorType::DJI_C620);
+Pid speed_pid(PidMode::Position, 20.0f, 10.0f, 0.05f, 10000.0f, 1000.0f);
+DJISpeedCtrl speed_ctrl(&hinge_motor, speed_pid);
+}  // namespace
+
 /**
  * @brief ArmController 构造函数
  *
@@ -16,21 +33,7 @@ uint8_t can_cmd_HAL_OK[7] = {2, 2, 2, 2, 2, 2, 2};        // CAN发送指令HAL�
  * 升降电机、速度PID及速度控制器，以及各状态变量。
  */
 ArmController::ArmController()
-    : arm_motor_{
-          DMMotor(0, 0, &hcan2, MotorType::DM10010),                                    // [0] 占位，不使用
-          DMMotor(CAN_ARM1_MST_ID, CAN_ARM1_SLV_ID, &hcan2, MotorType::DM10010),       // 关节1
-          DMMotor(CAN_ARM2_MST_ID, CAN_ARM2_SLV_ID, &hcan2, MotorType::DM8009),        // 关节2
-          DMMotor(CAN_ARM3_MST_ID, CAN_ARM3_SLV_ID, &hcan2, MotorType::DM4310),        // 关节3
-          DMMotor(CAN_ARM4_MST_ID, CAN_ARM4_SLV_ID, &hcan2, MotorType::DM4310),        // 关节4
-          DMMotor(CAN_ARM5_MST_ID, CAN_ARM5_SLV_ID, &hcan2, MotorType::DM4310),        // 关节5
-          DMMotor(CAN_ARM6_MST_ID, CAN_ARM6_SLV_ID, &hcan2, MotorType::DM4310),        // 关节6
-          DMMotor(CAN_ARM_GRIPPER_MST_ID, CAN_ARM_GRIPPER_SLV_ID, &hcan2, MotorType::DM4310), // 夹爪电机
-      },
-      hinge_motor_(CAN_ARM_LIFTING_ID - 0x200, &hcan2, MotorType::DJI_C620), // 升降铰链电机
-      speed_pid_(PidMode::Position, 20.0f, 10.0f, 0.05f, 10000.0f, 1000.0f), // 升降速度PID
-      speed_ctrl_(&hinge_motor_, speed_pid_),  // 升降速度控制器
-      gripper_pos_{},          // 夹爪位姿状态零初始化
-      is_hinge_init_(0),       // 升降铰链未完成初始化
+    : is_hinge_init_(0),       // 升降铰链未完成初始化
       gripper_cmd_(GRIPPER_CMD_NONE), // 夹爪指令：无
       gripper_torque_target_(0.0f),   // 夹爪目标力矩
       gripper_torque_cmd_(0.0f),      // 夹爪实际输出力矩（斜坡限速后）
@@ -43,6 +46,7 @@ ArmController::ArmController()
       nuc_send_div_(0)         // 向NUC发送数据的分频计数
 {
     // 清零 MIT 积分状态、上次积分力矩及关节角度增量
+    memset(&gripper_pos_, 0, sizeof(gripper_pos_));
     memset(mit_integral_state_, 0, sizeof(mit_integral_state_));
     memset(last_mit_int_tor_, 0, sizeof(last_mit_int_tor_));
     memset(deltaAngle_, 0, sizeof(deltaAngle_));
@@ -139,18 +143,18 @@ void ArmController::sendArmAnglesToNuc()
 
     // 第一帧：关节1~3 角度
     arm_joints_encode(0,
-                      arm_motor_[1].getPosition(),
-                      arm_motor_[2].getPosition(),
-                      arm_motor_[3].getPosition(),
+                      arm_motor[1].getPosition(),
+                      arm_motor[2].getPosition(),
+                      arm_motor[3].getPosition(),
                       payload);
     memcpy(frame.data, payload, sizeof(payload));
     CANx_SendData(&hcan1, frame);
 
     // 第二帧：关节4~6 角度
     arm_joints_encode(1,
-                      arm_motor_[4].getPosition(),
-                      arm_motor_[5].getPosition(),
-                      arm_motor_[6].getPosition(),
+                      arm_motor[4].getPosition(),
+                      arm_motor[5].getPosition(),
+                      arm_motor[6].getPosition(),
                       payload);
     memcpy(frame.data, payload, sizeof(payload));
     CANx_SendData(&hcan1, frame);
@@ -185,7 +189,7 @@ void ArmController::updateHingeInitState()
 {
     fp32 now_hinge_speed = 0.0f;
     // 应用死区，过滤微小速度抖动
-    deadband_limit(hinge_motor_.getVelocity(), now_hinge_speed, HINGE_MOTOR_SPEED_DEADLINE);
+    deadband_limit(hinge_motor.getVelocity(), now_hinge_speed, HINGE_MOTOR_SPEED_DEADLINE);
     now_hinge_speed = fabsf(now_hinge_speed);
     hinge_wait_++;
     if (hinge_wait_ > 80) { // 等待足够帧数后开始检测
@@ -196,7 +200,7 @@ void ArmController::updateHingeInitState()
         else if (hinge_init_switch_ == 1 && now_hinge_speed == 0.0f) {
             hinge_init_switch_ = 0;
             is_hinge_init_ = 1;
-            hinge_motor_.setTargetVelocity(0.0f);
+            hinge_motor.setTargetVelocity(0.0f);
             hinge_wait_ = 0;
         }
 
@@ -209,7 +213,7 @@ void ArmController::updateHingeInitState()
         if (hinge_stop_count_ > 10) {
             hinge_init_switch_ = 0;
             is_hinge_init_ = 1;
-            hinge_motor_.setTargetVelocity(0.0f);
+            hinge_motor.setTargetVelocity(0.0f);
             hinge_wait_ = 0;
         }
     }
@@ -222,8 +226,8 @@ void ArmController::updateHingeInitState()
  */
 void ArmController::cmdHingeMotor()
 {
-    speed_ctrl_.update();                     // 更新速度PID
-    djiMotorControl(&hcan2, &hinge_motor_);   // 发送CAN控制指令
+    speed_ctrl.update();                     // 更新速度PID
+    djiMotorControl(&hcan2, &hinge_motor);   // 发送CAN控制指令
 }
 
 /** @brief 发出张开夹爪指令 */
@@ -255,7 +259,7 @@ void ArmController::updateGripperTorque()
     } else if (gripper_cmd_ == GRIPPER_CMD_CLOSE) {
         if (!gripper_hold_) {
             // 检测夹爪堵转：速度低于阈值则累积计数
-            if (fabsf(arm_motor_[7].getVelocity()) < GRIPPER_STALL_VEL_RAD_S)
+            if (fabsf(arm_motor[7].getVelocity()) < GRIPPER_STALL_VEL_RAD_S)
                 gripper_stall_cnt_++;
             else
                 gripper_stall_cnt_ = 0;
@@ -278,7 +282,7 @@ void ArmController::updateGripperTorque()
         delta = -max_step;
     gripper_torque_cmd_ += delta;
 
-    arm_motor_[7].setTargetTorque(gripper_torque_cmd_);
+    arm_motor[7].setTargetTorque(gripper_torque_cmd_);
 }
 
 /**
@@ -333,13 +337,13 @@ void ArmController::updateMitIntegral()
         mit_integral_state_[i].mit_int_tor = 0.0f;
 
         if (mit_integral_state_[i].mit_ki <= 0.0f || !mit_integral_state_[i].enabled ||
-            arm_motor_[i].getControlMode() != DMControlMode::DMControlMode_MIT) {
+            arm_motor[i].getControlMode() != DMControlMode::DMControlMode_MIT) {
             mit_integral_state_[i].mit_int = 0.0f;
             last_mit_int_tor_[i] = 0.0f;
             continue;
         }
 
-        fp32 error = arm_motor_[i].getTargetPosition() - arm_motor_[i].getPosition();
+        fp32 error = arm_motor[i].getTargetPosition() - arm_motor[i].getPosition();
 
         fp32 decay = 1.0f;
         if (leak_rate > 0.0f) {
@@ -353,7 +357,7 @@ void ArmController::updateMitIntegral()
                 mit_integral_state_[i].mit_int *= decay;
         } else {
             fp32 torque_i = mit_integral_state_[i].mit_int * mit_integral_state_[i].mit_ki;
-            fp32 torque_total = arm_motor_[i].getTargetTorque() + torque_i;
+            fp32 torque_total = arm_motor[i].getTargetTorque() + torque_i;
             uint8_t saturated = (fabsf(torque_total) >= TMAX[i]);
             if (!saturated || (error * torque_total) <= 0.0f)
                 mit_integral_state_[i].mit_int += error * dt;
@@ -364,7 +368,7 @@ void ArmController::updateMitIntegral()
         fp32 torque_limit = (mit_integral_state_[i].mit_int_limit > 0.0f) ? mit_integral_state_[i].mit_int_limit : TMAX[i];
         if (torque_limit > TMAX[i])
             torque_limit = TMAX[i];
-        fp32 headroom = TMAX[i] - fabsf(arm_motor_[i].getTargetTorque());
+        fp32 headroom = TMAX[i] - fabsf(arm_motor[i].getTargetTorque());
         if (headroom < 0.0f)
             headroom = 0.0f;
         if (torque_limit > headroom)
@@ -389,9 +393,9 @@ void ArmController::updateMitIntegral()
 void ArmController::applyMitTorqueOnly()
 {
     for (uint8_t i = 1; i <= 6; i++) {
-        fp32 current_torque = arm_motor_[i].getTargetTorque();
+        fp32 current_torque = arm_motor[i].getTargetTorque();
         fp32 base_torque = current_torque - last_mit_int_tor_[i]; // 去除旧积分力矩
-        arm_motor_[i].setTargetTorque(base_torque + mit_integral_state_[i].mit_int_tor); // 叠加新积分力矩
+        arm_motor[i].setTargetTorque(base_torque + mit_integral_state_[i].mit_int_tor); // 叠加新积分力矩
         last_mit_int_tor_[i] = mit_integral_state_[i].mit_int_tor; // 记录本帧积分力矩
     }
 }
@@ -413,7 +417,7 @@ void ArmController::applyTauGOrMit()
         tau_g_get(tau_g);
         for (uint8_t i = 1; i <= 6; i++) {
             // 重力补偿前馈 + MIT 积分补偿
-            arm_motor_[i].setTargetTorque(tau_g[i] + mit_integral_state_[i].mit_int_tor);
+            arm_motor[i].setTargetTorque(tau_g[i] + mit_integral_state_[i].mit_int_tor);
             last_mit_int_tor_[i] = mit_integral_state_[i].mit_int_tor;
         }
         tau_g_clear_available(); // 消耗本帧数据
@@ -434,7 +438,7 @@ void ArmController::applyTauGOrMit()
 void ArmController::sendAllMotorCmd(uint32_t interval)
 {
     for (uint8_t i = 1; i <= 7; i++) {
-        arm_motor_[i].controlMit(); // 发送 MIT 模式控制包
+        arm_motor[i].controlMit(); // 发送 MIT 模式控制包
         osDelay(interval);
     }
 }
@@ -464,18 +468,18 @@ void ArmController::init()
 
     // 步骤1：设置各关节目标值为0，并配置对应型号的 MIT 增益
     for (uint8_t i = 1; i <= 7; i++) {
-        arm_motor_[i].setTargetPosition(0.0f);
-        arm_motor_[i].setTargetVelocity(0.0f);
-        arm_motor_[i].setTargetTorque(0.0f);
+        arm_motor[i].setTargetPosition(0.0f);
+        arm_motor[i].setTargetVelocity(0.0f);
+        arm_motor[i].setTargetTorque(0.0f);
 
         if (i == 1)
-            arm_motor_[i].setMitGains(DM10010_MOTOR_MIT_KP, DM10010_MOTOR_MIT_KD);
+            arm_motor[i].setMitGains(DM10010_MOTOR_MIT_KP, DM10010_MOTOR_MIT_KD);
         else if (i == 2)
-            arm_motor_[i].setMitGains(DM8009_MOTOR_MIT_KP, DM8009_MOTOR_MIT_KD);
+            arm_motor[i].setMitGains(DM8009_MOTOR_MIT_KP, DM8009_MOTOR_MIT_KD);
         else if (i == 7)
-            arm_motor_[i].setMitGains(0.0f, 0.0f); // 夹爪使用纯力矩控制，kp/kd 为0
+            arm_motor[i].setMitGains(0.0f, 0.0f); // 夹爪使用纯力矩控制，kp/kd 为0
         else
-            arm_motor_[i].setMitGains(DM4310_MOTOR_MIT_KP, DM4310_MOTOR_MIT_KD);
+            arm_motor[i].setMitGains(DM4310_MOTOR_MIT_KP, DM4310_MOTOR_MIT_KD);
     }
 
     // 步骤2：初始化各关节 MIT 积分参数
@@ -500,7 +504,7 @@ void ArmController::init()
     // 步骤3：连续发送两轮 MIT 模式切换（提升电机响应可靠性）
     // for (uint8_t j = 0; j < 2; j++) {
     //     for (uint8_t i = 1; i <= 7; i++) {
-    //         arm_motor_[i].switchControlMode(DMControlMode::DMControlMode_MIT);
+    //         arm_motor[i].switchControlMode(DMControlMode::DMControlMode_MIT);
     //         osDelay(10);
     //     }
     // }
@@ -509,21 +513,21 @@ void ArmController::init()
     for (uint8_t i = 1; i <= 7; i++) {
         uint8_t retryCnt = 0;
         do {
-            arm_motor_[i].enable();
+            arm_motor[i].enable();
             osDelay(10);
             retryCnt++;
-        } while (arm_motor_[i].getErrorCode() != DMErr::DMErr_ENABLE && retryCnt < ARM_MOTOR_INIT_MAX_RETRY);
+        } while (arm_motor[i].getErrorCode() != DMErr::DMErr_ENABLE && retryCnt < ARM_MOTOR_INIT_MAX_RETRY);
     }
 
     // 步骤5：启动升降电机回零，重置夹爪状态
-    hinge_motor_.setTargetVelocity(HINGE_ARM_SPD_MAX_RC); // 以最大速度驱动升降回零
+    hinge_motor.setTargetVelocity(HINGE_ARM_SPD_MAX_RC); // 以最大速度驱动升降回零
     is_hinge_init_ = 0;
     gripper_cmd_ = GRIPPER_CMD_NONE;
     gripper_torque_target_ = 0.0f;
     gripper_torque_cmd_ = 0.0f;
     gripper_stall_cnt_ = 0;
     gripper_hold_ = 0;
-    arm_motor_[7].setTargetTorque(0.0f);
+    arm_motor[7].setTargetTorque(0.0f);
     sendAllMotorCmd(100); // 发送初始指令，帧间延时100ms防总线拥塞
 }
 
@@ -539,8 +543,8 @@ void ArmController::reenableMotors()
     reenable_count_++;
     if (reenable_count_ % 100 == 0) {
         for (uint8_t i = 1; i <= 6; i++) {
-            if (arm_motor_[i].getTemperature() < 80) // 过热保护：超温不重使能
-                arm_motor_[i].enable();
+            if (arm_motor[i].getTemperature() < 80) // 过热保护：超温不重使能
+                arm_motor[i].enable();
         }
     }
 }
@@ -555,7 +559,7 @@ void ArmController::applyPendingJointDelta()
 {
 #ifndef ARM_WITH_NUC
     for (uint8_t i = 1; i <= 6; i++)
-        setJointTarget(i, arm_motor_[i].getPosition() + deltaAngle_[i]); // 当前位置+增量
+        setJointTarget(i, arm_motor[i].getPosition() + deltaAngle_[i]); // 当前位置+增量
 #endif
 }
 
@@ -646,7 +650,7 @@ void ArmController::setJointTarget(uint8_t joint, fp32 target)
     if (joint < 1 || joint > 6)
         return;
 
-    arm_motor_[joint].setTargetPosition(clampF32(target, jointMinLimit(joint), jointMaxLimit(joint)));
+    arm_motor[joint].setTargetPosition(clampF32(target, jointMinLimit(joint), jointMaxLimit(joint)));
 }
 
 /**
@@ -657,19 +661,19 @@ void ArmController::setJointTarget(uint8_t joint, fp32 target)
 void ArmController::holdJointTargets()
 {
     for (uint8_t i = 1; i <= 6; i++)
-        arm_motor_[i].setTargetPosition(arm_motor_[i].getPosition());
+        arm_motor[i].setTargetPosition(arm_motor[i].getPosition());
 }
 
 /** @brief 设置升降铰链电机目标速度（rad/s） */
 void ArmController::setHingeTargetVelocity(fp32 vel)
 {
-    hinge_motor_.setTargetVelocity(vel);
+    hinge_motor.setTargetVelocity(vel);
 }
 
 /** @brief 停止升降铰链电机 */
 void ArmController::stopHinge()
 {
-    hinge_motor_.setTargetVelocity(0.0f);
+    hinge_motor.setTargetVelocity(0.0f);
 }
 
 /**
@@ -748,22 +752,22 @@ void ArmController::onCan1Rx(const CanFrame& frame)
  */
 void ArmController::onCan2Rx(const CanFrame& frame)
 {
-    if (arm_motor_[1].update(frame))
+    if (arm_motor[1].update(frame))
         detect_hook(ARM_M1_TOE);  // 关节1 在线
-    if (arm_motor_[2].update(frame))
+    if (arm_motor[2].update(frame))
         detect_hook(ARM_M2_TOE);  // 关节2 在线
-    if (arm_motor_[3].update(frame))
+    if (arm_motor[3].update(frame))
         detect_hook(ARM_M3_TOE);  // 关节3 在线
-    if (arm_motor_[4].update(frame))
+    if (arm_motor[4].update(frame))
         detect_hook(ARM_M4_TOE);  // 关节4 在线
-    if (arm_motor_[5].update(frame))
+    if (arm_motor[5].update(frame))
         detect_hook(ARM_M5_TOE);  // 关节5 在线
-    if (arm_motor_[6].update(frame))
+    if (arm_motor[6].update(frame))
         detect_hook(ARM_M6_TOE);  // 关节6 在线
-    if (arm_motor_[7].update(frame)) {
+    if (arm_motor[7].update(frame)) {
         // 夹爪电机：更新状态，暂不触发检测钩子
     }
-    if (hinge_motor_.update(frame))
+    if (hinge_motor.update(frame))
         detect_hook(ARM_LIFTING_TOE); // 升降电机 在线
 }
 
