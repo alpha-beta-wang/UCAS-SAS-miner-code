@@ -203,9 +203,6 @@ uint16_t get_shoot_heat_1(void);
 // #endif
 // extern uint8_t get_hurt_armor_id(void);
 // extern uint8_t get_whether_armor_hurt(void);
-#ifdef USE_USART
-void get_toNUCData(toNUC_t *toNUCData);
-#endif
 
 #ifdef USE_CAN
 void get_toNUCData(uint8_t *sendToNuc);

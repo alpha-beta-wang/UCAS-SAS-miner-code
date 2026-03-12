@@ -52,7 +52,7 @@
 #include "referee_usart_task.h"
 #include "voltage_task.h"
 #include "robot_config.h"
-#include "NUC_communicate.h"
+#include "usart_communicate.h"
 #include "service_init.h"
 /* USER CODE END Includes */
 

@@ -1,7 +1,5 @@
 #include "gimbal_task.h"
 
-static const NUC_can_cmd_decoded_t *nuc_p;       // NUC数据解码指针
-
 #ifdef MINER_GIMBAL_CHASSIS
 
 // 云台DM电机对象（非静态，供service_can.cpp中的CAN接收回调使用
@@ -232,9 +230,6 @@ extern "C" void gimbal_with_IMU_task(void const *pvParameters)
     // 获取接收缓冲区指针
     between_two_stm_message_p = get_board_comm_rx_data();
     robotMode = &(between_two_stm_message_p->robotMode);
-#ifdef USE_USART
-    nuc_p = get_nuc_control_point();
-#endif
     remoteControl_p = get_usart_remote_control_p();
     
     while (1) {

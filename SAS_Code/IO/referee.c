@@ -3,7 +3,7 @@
 #include "stdio.h"
 #include "CRC8_CRC16.h"
 #include "protocol.h"
-#include "NUC_communicate.h"
+#include "usart_communicate.h"
 #include "debug_config.h"
 
 frame_header_struct_t referee_receive_header;
@@ -197,26 +197,6 @@ int game_not_started(void)
 // uint8_t get_whether_armor_hurt(void){
 //     return (uint8_t)(robot_hurt_t.HP_deduction_reason);
 // }
-
-#ifdef USE_USART
-#ifndef TEST_USART
-#define COLOR_BLUE 'B'
-#define COLOR_RED  'R'
-void get_toNUCData(toNUC_t *toNUCData)
-{
-    uint8_t j;
-    uint8_t* p = (uint8_t*)toNUCData;
-    toNUCData->start = 'S';
-    toNUCData->blood = robot_state.current_HP;
-    toNUCData->bullet_remaining = bullet_remaining_t.bullet_remaining_num;
-    toNUCData->my_color = (robot_state.robot_id > 100) ? COLOR_BLUE : COLOR_RED;
-    toNUCData->checksum = 0;
-    for (j = 1; j < sizeof(toNUC_t)-2; j++)
-        toNUCData->checksum += p[j];
-    toNUCData->end = 'E';
-}
-#endif
-#endif
 
 #ifdef USE_CAN
 #define COLOR_BLUE 0x80

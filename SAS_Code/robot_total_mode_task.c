@@ -9,7 +9,7 @@
 #include "robot_config.h"
 #include "referee.h"
 #include "graphic_task.h"
-#include "NUC_communicate.h"
+#include "usart_communicate.h"
 
 //***************任务相关宏定义***************************//
 #define ROBOT_MODE_TASK_TIME 10  // 10ms执行一次

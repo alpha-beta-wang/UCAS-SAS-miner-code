@@ -25,7 +25,7 @@
 #include "referee.h"
 #include "debug_config.h"
 #include "INS_task.h"
-#include "NUC_communicate.h"
+#include "usart_communicate.h"
 #include "OLED.h"
 #include "bsp_led.h"
 #include "bsp_laser.h"
