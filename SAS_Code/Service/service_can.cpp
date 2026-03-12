@@ -9,15 +9,18 @@
 #endif
 
 #ifdef MINER_GIMBAL_CHASSIS
+// 云台电机对象声明（在gimbal_task.cpp中定义
 extern DMMotor gimbal_yaw_motor;
 extern DMMotor gimbal_pitch_motor;
 extern DJIMotor gimbal_hinge_motor;
 
+// 底盘电机对象声明（在chassis_task.cpp中定义
 extern DJIMotor chassis_motor_lf;
 extern DJIMotor chassis_motor_rf;
 extern DJIMotor chassis_motor_lb;
 extern DJIMotor chassis_motor_rb;
 
+// 双板通讯链路
 extern CanLink* init_gimbal_chassis_board_link(void);
 static CanLink* gimbal_link = NULL;
 #endif

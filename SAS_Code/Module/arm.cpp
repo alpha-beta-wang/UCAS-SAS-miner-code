@@ -550,13 +550,13 @@ void ArmController::init()
 #endif
     }
 
-    // 步骤3：连续发送两轮 MIT 模式切换（提升电机响应可靠性）
-    for (uint8_t j = 0; j < 2; j++) {
-        for (uint8_t i = 1; i <= 7; i++) {
-            arm_motor[i].switchControlMode(getJointControlMode(i));
-            osDelay(10);
-        }
-    }
+    // 步骤3：连续发送两轮模式切换（提升电机响应可靠性
+    // for (uint8_t j = 0; j < 2; j++) {
+    //     for (uint8_t i = 1; i <= 7; i++) {
+    //         arm_motor[i].switchControlMode(getJointControlMode(i));
+    //         osDelay(10);
+    //     }
+    // }
 
     // 步骤4：带重试地逐个使能电机，等待确认使能成功
     for (uint8_t i = 1; i <= 7; i++) {
