@@ -52,8 +52,10 @@ private:
     static fp32 clampF32(fp32 v, fp32 v_min, fp32 v_max);
     static fp32 wrapPi(fp32 v);
 
+    DMControlMode getJointControlMode(uint8_t joint) const;
     fp32 jointMinLimit(uint8_t joint) const;
     fp32 jointMaxLimit(uint8_t joint) const;
+    fp32 getJointPosVelLimit(uint8_t joint) const;
     void applyPendingJointDelta();
     void sendArmAnglesToNuc();
     void sendArmPoseToNuc();

@@ -22,6 +22,7 @@
 
 #    ifdef MINER_ARM
 #        define RC_OFFLINE_PROTECT  // 遥控器掉线保护开关（开启此宏，检测到遥控器掉线和数据错误后会清零遥控器通道并重启 dma
+#        define MINER_ARM_1_TO_6_USE_POS_VEL // 开启此宏机械臂 1-6 号（关节）电机使用位置速度模式，否则使用 mit 模式
 // #        define ARM_WITH_NUC // 开启此宏使用位姿和力矩解算
 // #        define USE_ARM_CUSTOM_CONTROLLER // 开启此宏使用自定义控制器，注释此宏切回遥控器/图传键鼠链路
 #    endif

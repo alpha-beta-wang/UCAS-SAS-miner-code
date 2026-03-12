@@ -85,6 +85,18 @@ fp32 ArmController::wrapPi(fp32 v)
     return v;
 }
 
+/** @brief 返回指定关节（1~6）使用的的控制模式（并非通过真实读取控制模式，可用于模式切换 */
+DMControlMode ArmController::getJointControlMode(uint8_t joint) const
+{
+#ifdef MINER_ARM_1_TO_6_USE_POS_VEL
+    if (joint >= 1 && joint <= 6)
+        return DMControlMode::DMControlMode_POS_VEL;
+#else
+    (void)joint;
+#endif
+    return DMControlMode::DMControlMode_MIT;
+}
+
 /** @brief 返回指定关节（1~6）的最小角度限位（rad） */
 fp32 ArmController::jointMinLimit(uint8_t joint) const
 {
@@ -122,6 +134,24 @@ fp32 ArmController::jointMaxLimit(uint8_t joint) const
             return MOTOR_5_MAX_LIMIT_ANGLE;
         case 6:
             return MOTOR_6_MAX_LIMIT_ANGLE;
+        default:
+            return 0.0f;
+    }
+}
+
+/** @brief 返回指定关节（1~6）位置速度模式下的速度限位 */
+fp32 ArmController::getJointPosVelLimit(uint8_t joint) const
+{
+    switch (joint) {
+        case 1:
+            return DM10010_MOTOR_SPD_MAX;
+        case 2:
+            return DM8009_MOTOR_SPD_MAX;
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+            return DM4310_MOTOR_SPD_MAX;
         default:
             return 0.0f;
     }
@@ -438,7 +468,15 @@ void ArmController::applyTauGOrMit()
 void ArmController::sendAllMotorCmd(uint32_t interval)
 {
     for (uint8_t i = 1; i <= 7; i++) {
-        arm_motor[i].controlMit(); // 发送 MIT 模式控制包
+        // 关节 1-6 号电机可在 mit 和位置速度模式下切换，夹爪电机纯力控，使用 mit 模式
+#ifdef MINER_ARM_1_TO_6_USE_POS_VEL
+        if (i >= 1 && i <= 6) {
+        arm_motor[i].controlPosVel();
+        return;
+    }
+#endif
+        arm_motor[i].controlMit();
+
         osDelay(interval);
     }
 }
@@ -480,15 +518,25 @@ void ArmController::init()
             arm_motor[i].setMitGains(0.0f, 0.0f); // 夹爪使用纯力矩控制，kp/kd 为0
         else
             arm_motor[i].setMitGains(DM4310_MOTOR_MIT_KP, DM4310_MOTOR_MIT_KD);
+
+#ifdef MINER_ARM_1_TO_6_USE_POS_VEL
+        if (i <= 6)
+            arm_motor[i].setTargetVelocity(getJointPosVelLimit(i));
+#endif
     }
 
     // 步骤2：初始化各关节 MIT 积分参数
     for (uint8_t i = 1; i <= 6; i++) {
         mit_integral_state_[i].mit_int = 0.0f;
         mit_integral_state_[i].mit_int_tor = 0.0f;
-        mit_integral_state_[i].enabled = 1;
         last_mit_int_tor_[i] = 0.0f;
 
+#ifdef MINER_ARM_1_TO_6_USE_POS_VEL
+        mit_integral_state_[i].enabled = 0;
+        mit_integral_state_[i].mit_ki = 0.0f;
+        mit_integral_state_[i].mit_int_limit = 0.0f;
+#else
+        mit_integral_state_[i].enabled = 1;
         if (i == 1) {
             mit_integral_state_[i].mit_ki = DM10010_MOTOR_MIT_KI;
             mit_integral_state_[i].mit_int_limit = DM10010_MOTOR_MIT_INT_LIMIT;
@@ -499,15 +547,16 @@ void ArmController::init()
             mit_integral_state_[i].mit_ki = DM4310_MOTOR_MIT_KI;
             mit_integral_state_[i].mit_int_limit = DM4310_MOTOR_MIT_INT_LIMIT;
         }
+#endif
     }
 
     // 步骤3：连续发送两轮 MIT 模式切换（提升电机响应可靠性）
-    // for (uint8_t j = 0; j < 2; j++) {
-    //     for (uint8_t i = 1; i <= 7; i++) {
-    //         arm_motor[i].switchControlMode(DMControlMode::DMControlMode_MIT);
-    //         osDelay(10);
-    //     }
-    // }
+    for (uint8_t j = 0; j < 2; j++) {
+        for (uint8_t i = 1; i <= 7; i++) {
+            arm_motor[i].switchControlMode(getJointControlMode(i));
+            osDelay(10);
+        }
+    }
 
     // 步骤4：带重试地逐个使能电机，等待确认使能成功
     for (uint8_t i = 1; i <= 7; i++) {
@@ -711,22 +760,28 @@ bool ArmController::isHingeInitialized() const
 void ArmController::controlStep()
 {
     updateGripperTorque();  // 步骤1：夹爪力矩更新
+#ifndef MINER_ARM_1_TO_6_USE_POS_VEL
     updateMitIntegral();    // 步骤2：MIT 积分计算
+#endif
 
 #ifdef ARM_WITH_NUC
-    // 步骤3：5分频向NUC发送数据（降低总线占用）
+    // 步骤3：5分频向NUC发送数据（降低总线占用
     if (++nuc_send_div_ >= 5) {
         nuc_send_div_ = 0;
         sendArmAnglesToNuc(); // 发送关节角度
         sendArmPoseToNuc();   // 发送末端目标位姿
     }
 
+#ifndef MINER_ARM_1_TO_6_USE_POS_VEL
     applyTauGOrMit(); // 步骤4：应用重力补偿/MIT积分力矩
+#endif
 #ifndef USE_ARM_CUSTOM_CONTROLLER
     applyQCmdToTargets(); // 步骤5：应用NUC关节角度指令
 #endif
 #else
+#ifndef MINER_ARM_1_TO_6_USE_POS_VEL
     applyMitTorqueOnly(); // 无NUC：仅使用 MIT 积分力矩
+#endif
 #endif
 
     sendAllMotorCmd(0);   // 步骤6：发送全部关节电机指令
