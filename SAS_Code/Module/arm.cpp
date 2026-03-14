@@ -595,7 +595,7 @@ void ArmController::reenableMotors()
         for (uint8_t i = 1; i <= 7; i++) {
             if (arm_motor[i].getTemperature() < 80) // 过热保护：超温不重使能
                 arm_motor[i].enable();
-                osDelay(1); // delay 防止总线拥塞
+                osDelay(1); // delay 防止 can 信箱溢出
         }
     }
 }
