@@ -10,8 +10,8 @@
 extern "C" {
 #endif
 
-#define MESSAGE_START 'S'  // å¼€å§‹æ ‡å¿—
-#define MESSAGE_END 'E'    // ç»“æŸæ ‡å¿—
+#define MESSAGE_START 'S'  // ¿ªÊ¼±êÖ¾
+#define MESSAGE_END 'E'    // ½áÊø±êÖ¾
 
 #define NUC_DATA_AVAILABLE 1
 #define NUC_DATA_NOT_AVAILABLE 0
@@ -30,6 +30,7 @@ typedef struct
     uint8_t is_valid;
 } custom_controller_arm_cmd_t;
 
+extern void nuc_control_init(void);
 extern const remote_control_t *get_usart_remote_control_p(void);
 extern const custom_controller_arm_cmd_t *get_custom_controller_arm_cmd_p(void);
 extern uint8_t custom_controller_arm_cmd_is_fresh(uint32_t timeout_ms);

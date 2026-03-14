@@ -1,7 +1,7 @@
 /**
   ****************************(C) COPYRIGHT 2019 DJI****************************
   * @file       oled_task.c/h
-  * @brief      OLED show error value.oled锟斤拷幕锟斤拷示锟斤拷锟斤拷锟斤拷
+  * @brief      OLED show error value.oled锟斤拷幕锟斤拷示锟斤拷锟斤拷锟斤�?
   * @note       
   * @history
   *  Version    Date            Author          Modification
@@ -132,7 +132,7 @@ void oled_task(void const * argument)
                 #ifdef OLED_CAN_RECEIVE
                 oled_can_receive();
                 #endif
-                #ifdef OLED_NUC_DECODED
+                #if defined(OLED_NUC_DECODED) && defined(MINER_GIMBAL_CHASSIS)
                 oled_nuc_decoded();
                 #endif
                 OLED_refresh_gram();
