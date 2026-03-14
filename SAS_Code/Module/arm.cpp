@@ -471,12 +471,13 @@ void ArmController::sendAllMotorCmd(uint32_t interval)
         // 关节 1-6 号电机可在 mit 和位置速度模式下切换，夹爪电机纯力控，使用 mit 模式
 #ifdef MINER_ARM_1_TO_6_USE_POS_VEL
         if (i >= 1 && i <= 6) {
-        arm_motor[i].controlPosVel();
-        return;
-    }
-#endif
+            arm_motor[i].controlPosVel();
+        } else {
+            arm_motor[i].controlMit();
+        }
+#else
         arm_motor[i].controlMit();
-
+#endif
         osDelay(interval);
     }
 }
@@ -591,7 +592,7 @@ void ArmController::reenableMotors()
 {
     reenable_count_++;
     if (reenable_count_ % 100 == 0) {
-        for (uint8_t i = 1; i <= 6; i++) {
+        for (uint8_t i = 1; i <= 7; i++) {
             if (arm_motor[i].getTemperature() < 80) // 过热保护：超温不重使能
                 arm_motor[i].enable();
         }
