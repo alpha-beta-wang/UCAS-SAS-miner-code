@@ -149,7 +149,7 @@ int main(void)
   cali_param_init();
   remote_control_init();
   usart1_tx_dma_init();
-  nuc_control_init();
+  usart_control_init();
     
   /* USER CODE END 2 */
 

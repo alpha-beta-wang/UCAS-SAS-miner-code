@@ -2,11 +2,11 @@
 
 #ifdef MINER_GIMBAL_CHASSIS
 
-// ÔÆÌ¨DMµç»ú¶ÔÏó£¨·Ç¾²Ì¬£¬¹©service_can.cppÖĞµÄCAN½ÓÊÕ»Øµ÷Ê¹ÓÃ
+// äº‘å°DMç”µæœºå¯¹è±¡ï¼ˆéé™æ€ï¼Œä¾›service_can.cppä¸­çš„CANæ¥æ”¶å›è°ƒä½¿ç”¨
 DMMotor gimbal_yaw_motor(CAN_CAMERA_YAW_ID, 0x02, &hcan2, MotorType::DM4310);
 DMMotor gimbal_pitch_motor(CAN_CAMERA_PITCH_ID, 0x01, &hcan2, MotorType::DM4310);
 
-// ÔÆÌ¨½ÂÁ´µç»ú¶ÔÏó£¨·Ç¾²Ì¬£¬¹©service_can.cppÖĞµÄCAN½ÓÊÕ»Øµ÷Ê¹ÓÃ
+// äº‘å°é“°é“¾ç”µæœºå¯¹è±¡ï¼ˆéé™æ€ï¼Œä¾›service_can.cppä¸­çš„CANæ¥æ”¶å›è°ƒä½¿ç”¨
 DJIMotor gimbal_hinge_motor(CAN_CAMERA_LIFTING_ID - 0x200, &hcan2, MotorType::DJI_C620);
 static Pid hinge_speed_pid(PidMode::Position, M3508_HINGE_MOTOR_SPEED_PID_KP,
                            M3508_HINGE_MOTOR_SPEED_PID_KI, M3508_HINGE_MOTOR_SPEED_PID_KD,
@@ -20,7 +20,7 @@ enum HingeInitState : uint8_t {
 };
 static HingeInitState hinge_init_state = HINGE_INIT_DOWN;
 
-// ========== ¿ØÖÆ×´Ì¬±äÁ¿ ==========
+// ========== æ§åˆ¶çŠ¶æ€å˜é‡ ==========
 // struct GimbalState {
 //     float yaw_target_angle = 0.0f;
 //     float pitch_target_angle = 0.0f;
@@ -33,16 +33,16 @@ static HingeInitState hinge_init_state = HINGE_INIT_DOWN;
 static betweenTwoSTM_t *between_two_stm_message_p;
 
 static const uint8_t *robotMode;
-// ¿ØÖÆÖ¸Õë
-// static const fromNUC_t *nuc_p; // NUCÊı¾İÎ»ÖÃ¡£Î´À´ÖÆÔìÈ«×Ô¶¯»úÆ÷ÈËÊ±ĞèÒª
-static const remote_control_t *remoteControl_p;  // Í¼´«Á´Â·¿ØÖÆ
+// æ§åˆ¶æŒ‡é’ˆ
+// static const fromNUC_t *nuc_p; // NUCæ•°æ®ä½ç½®ã€‚æœªæ¥åˆ¶é€ å…¨è‡ªåŠ¨æœºå™¨äººæ—¶éœ€è¦
+static const remote_control_t *remoteControl_p;  // å›¾ä¼ é“¾è·¯æ§åˆ¶
 
 static void init_gimbal_ctrls(void)
 {
-    // ³õÊ¼»¯Ë«°åÍ¨Ñ¶Á´Â·
+    // åˆå§‹åŒ–åŒæ¿é€šè®¯é“¾è·¯
     init_gimbal_chassis_board_link();
 
-    // ÉèÖÃDMµç»ú¿ØÖÆÄ£Ê½ÎªÎ»ÖÃËÙ¶ÈÄ£Ê½
+    // è®¾ç½®DMç”µæœºæ§åˆ¶æ¨¡å¼ä¸ºä½ç½®é€Ÿåº¦æ¨¡å¼
     for (uint8_t j = 0; j < 2; j++) {
         gimbal_yaw_motor.switchControlMode(DMControlMode::DMControlMode_POS_VEL);
         osDelay(10);
@@ -50,7 +50,7 @@ static void init_gimbal_ctrls(void)
         osDelay(10);
     }
 
-    // Ê¹ÄÜDMµç»ú
+    // ä½¿èƒ½DMç”µæœº
     for (uint8_t j = 0; j < 5; j++) {
         gimbal_yaw_motor.enable();
         osDelay(50);
@@ -66,8 +66,8 @@ void motor_reenable(void)
 {
     static uint8_t count = 0;
     count++;
-    if (count % 100 == 0) { // Ã¿100´Îµ÷ÓÃÊ¹ÄÜÒ»´Îµç»ú
-        if (gimbal_yaw_motor.getTemperature() < 80) // µç»úÎÂ¶ÈÕı³£
+    if (count % 100 == 0) { // æ¯100æ¬¡è°ƒç”¨ä½¿èƒ½ä¸€æ¬¡ç”µæœº
+        if (gimbal_yaw_motor.getTemperature() < 80) // ç”µæœºæ¸©åº¦æ­£å¸¸
             gimbal_yaw_motor.enable();
         if (gimbal_pitch_motor.getTemperature() < 80)
             gimbal_pitch_motor.enable();
@@ -83,7 +83,7 @@ fp32 radFormat(fp32 rawAngle)
 
 void limit_angles(fp32 &yawTargetPos, fp32 &pitchTargetPos)
 {
-    // ¾ø¶ÔÎ»ÖÃÏŞ·ù
+    // ç»å¯¹ä½ç½®é™å¹…
     limit_angle(radFormat(pitchTargetPos), pitchTargetPos, PITCH_LIMIT_RAD_MIN, PITCH_LIMIT_RAD_MAX);
     limit_angle(radFormat(yawTargetPos), yawTargetPos, YAW_LIMIT_RAD_MIN, YAW_LIMIT_RAD_MAX);
 }
@@ -94,20 +94,20 @@ void get_control_angles(void)
     static int16_t yaw_channel = 0, pitch_channel = 0;
     static bool hingeCtrlKey[2] = {0};
 
-    betweenTwoSTMMessage_deadband_limit(between_two_stm_message_p->rc_ch[RC_GIMBAL_YAW], yaw_channel, GIMBAL_RC_DEADLINE); // £¿
+    betweenTwoSTMMessage_deadband_limit(between_two_stm_message_p->rc_ch[RC_GIMBAL_YAW], yaw_channel, GIMBAL_RC_DEADLINE); // ï¼Ÿ
     betweenTwoSTMMessage_deadband_limit(
-        between_two_stm_message_p->rc_ch[RC_GIMBAL_PITCH], pitch_channel, GIMBAL_RC_DEADLINE); // £¿
+        between_two_stm_message_p->rc_ch[RC_GIMBAL_PITCH], pitch_channel, GIMBAL_RC_DEADLINE); // ï¼Ÿ
 
     // static uint8_t lastMode = ROBOT_STATE_POWERLESS;
     
-    // Ê¹ÓÃSASMLÖĞ¼ä¼ş¿âµÄ¿ØÖÆÂß¼­
+    // ä½¿ç”¨SASMLä¸­é—´ä»¶åº“çš„æ§åˆ¶é€»è¾‘
     // if (lastMode != (*robotMode)) {
     //     gimbal_state.yaw_target_angle = gimbal_yaw_motor.getPosition();
     //     gimbal_state.pitch_target_angle = gimbal_pitch_motor.getPosition();
     // }
     // lastMode = *robotMode;
     
-    // ÔÆÌ¨yaw/pitch¿ØÖÆ
+    // äº‘å°yaw/pitchæ§åˆ¶
     fp32 yawTargetPos = 0.0f;
     fp32 pitchTargetPos = 0.0f;
     if (*robotMode != ROBOT_STATE_POWERLESS) {
@@ -125,7 +125,7 @@ void get_control_angles(void)
         gimbal_pitch_motor.setTargetPosition(pitchTargetPos);
     }
     
-    // ½ÂÁ´¿ØÖÆ
+    // é“°é“¾æ§åˆ¶
     fp32 hingeTargetVel = 0.0f;
     if (*robotMode == ROBOT_STATE_POWERLESS) {
         hingeTargetVel = 0.0f;
@@ -148,12 +148,12 @@ void CAN_cmd_all(void)
     gimbal_yaw_motor.setTargetVelocity(DM4310_MOTOR_SPD_MAX);
     gimbal_pitch_motor.setTargetVelocity(DM4310_MOTOR_SPD_MAX);
     
-    // ·¢ËÍ¿ØÖÆÃüÁî
+    // å‘é€æ§åˆ¶å‘½ä»¤
     gimbal_yaw_motor.controlPosVel();
     osDelay(2);
     gimbal_pitch_motor.controlPosVel();
     
-    // ½ÂÁ´¿ØÖÆ
+    // é“°é“¾æ§åˆ¶
     djiMotorControl(&hcan2, &gimbal_hinge_motor);
 
 }
@@ -199,12 +199,12 @@ static void hinge_init(void)
         gimbal_hinge_motor.setTargetVelocity(HINGE_SPD_MAX_RC);
         if (whether_hinge_stop()) {
             gimbal_hinge_motor.setTargetVelocity(0.0f);
-            gimbal_hinge_motor.resetPosition(); // ´¥µ×ºóÖÃÁã
+            gimbal_hinge_motor.resetPosition(); // è§¦åº•åç½®é›¶
             hinge_init_state = HINGE_INIT_TO_MID;
         }
         break;
     case HINGE_INIT_TO_MID: {
-        // ½ÂÁ´ÉÏÉıËÙ¶ÈÎª¸ºÖµ£¬Ïò¸ºÎ»ÖÃÔË¶¯£¬´Ë´¦Ä¿±êÎ»ÖÃÈ¡¸ººÅ
+        // é“°é“¾ä¸Šå‡é€Ÿåº¦ä¸ºè´Ÿå€¼ï¼Œå‘è´Ÿä½ç½®è¿åŠ¨ï¼Œæ­¤å¤„ç›®æ ‡ä½ç½®å–è´Ÿå·
         fp32 err = GIMBAL_HINGE_SET_POS - gimbal_hinge_motor.getPosition();
         if (std::abs(err) < GIMBAL_HINGE_INIT_POS_TOL) {
             gimbal_hinge_motor.setTargetVelocity(0.0f);
@@ -227,14 +227,14 @@ extern "C" void gimbal_with_IMU_task(void const *pvParameters)
     init_gimbal_ctrls();
     osDelay(GIMBAL_TASK_INIT_TIME);
     
-    // »ñÈ¡½ÓÊÕ»º³åÇøÖ¸Õë
+    // è·å–æ¥æ”¶ç¼“å†²åŒºæŒ‡é’ˆ
     between_two_stm_message_p = get_board_comm_rx_data();
     robotMode = &(between_two_stm_message_p->robotMode);
     remoteControl_p = get_usart_remote_control_p();
     
     while (1) {
         motor_reenable();
-        get_control_angles();    // »ñÈ¡Ä¿±ê½Ç¶È
+        get_control_angles();    // è·å–ç›®æ ‡è§’åº¦
 
         if (hinge_init_state != HINGE_INIT_DONE)
             hinge_init();
@@ -242,7 +242,7 @@ extern "C" void gimbal_with_IMU_task(void const *pvParameters)
         hinge_ctrl.update();
 
 #ifdef ZERO_CURRENT_SAFE_GIMBAL
-        // °²È«Ä£Ê½£º·¢ËÍÁã¿ØÖÆ
+        // å®‰å…¨æ¨¡å¼ï¼šå‘é€é›¶æ§åˆ¶
         gimbal_yaw_motor.setTargetPosition(gimbal_yaw_motor.getPosition());
         gimbal_yaw_motor.setTargetVelocity(0.0f);
         gimbal_pitch_motor.setTargetPosition(gimbal_pitch_motor.getPosition());
@@ -254,7 +254,7 @@ extern "C" void gimbal_with_IMU_task(void const *pvParameters)
         hinge_ctrl.update();
         djiMotorControl(&hcan2, &gimbal_hinge_motor);
 #else
-        CAN_cmd_all();  // ·¢ËÍ¿ØÖÆÃüÁî
+        CAN_cmd_all();  // å‘é€æ§åˆ¶å‘½ä»¤
 #endif
 
         osDelay(GIMBAL_TASK_CTRL_TIME);
@@ -276,6 +276,7 @@ void oled_gimbal_with_imu(void)
 }
 #endif
 
+#endif
 
 #ifdef OLED_NUC_DECODED
 extern "C" void oled_nuc_decoded(void)
@@ -302,5 +303,4 @@ extern "C" void oled_nuc_decoded(void)
     //     uint8_t found; // 0 or 1
     // }NUC_can_cmd_decoded_t;
 }
-#endif
 #endif

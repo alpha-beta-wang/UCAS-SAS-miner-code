@@ -1,11 +1,11 @@
 #ifndef SAS_GIMBAL_H
 #define SAS_GIMBAL_H
 
-// C++ headers (ĞëÓÃ#ifdef __cplusplus±£»¤£¬±ÜÃâCÎÄ¼ş°üº¬µ¼ÖÂ±àÒë±¨´í
+// C++ headers (é¡»ç”¨#ifdef __cplusplusä¿æŠ¤ï¼Œé¿å…Cæ–‡ä»¶åŒ…å«å¯¼è‡´ç¼–è¯‘æŠ¥é”™
 #ifdef __cplusplus
 #include <cstdlib>
 #include <cmath>
-#include "sasml_bridge.h"  // Ê¹ÓÃÇÅ½ÓÍ·ÎÄ¼ş°üº¬SASML¿â£¬±ÜÃâÓëcomponents/controller/pid.h³åÍ»
+#include "sasml_bridge.h"  // ä½¿ç”¨æ¡¥æ¥å¤´æ–‡ä»¶åŒ…å«SASMLåº“ï¼Œé¿å…ä¸components/controller/pid.hå†²çª
 #include "motor_damiao.h"
 #include "motor_dji.h"
 #include "arm_math.h"
@@ -37,10 +37,10 @@ extern "C" {
 #define GIMBAL_TASK_INIT_TIME 2000
 #define GIMBAL_TASK_CTRL_TIME 2
 
-// ×Ô¶¯Ä£Ê½Ê±£¬µ±×°¼×°å¶ªÊ§Ê±£¬Ê¹ÓÃÊÖ¶¯¿ØÖÆ£¬µ«²»Çå¿Õ²Ù×÷ÊÖÊó±êÆ«ÒÆÁ¿¡£
-// µ±ÖØĞÂ´ÓÊÖ¶¯½øÈë×Ô¶¯Ä£Ê½Ä£Ê½Ê±£¬²Ù×÷ÊÖ¿ÉÄÜÒòÎªÀ´²»¼°·´Ó¦,µ¼ÖÂÆ«ÒÆÁ¿ÆÆ»µ¡£
-// Òò´ËÉè¼Æ°²È«Ê±¼ä£¬µ±ÖØĞÂ½øÈëÊ±£¬ÓĞÒ»¶ÎÊ±¼äÎŞÊÓ²Ù×÷ÊÖĞÂÔöÆ«ÒÆÁ¿¡£
-// Õâ¶ÎÊ±¼äÎªSAFE_AUTO_SHIFT_TIME µ¥Î»ms
+// è‡ªåŠ¨æ¨¡å¼æ—¶ï¼Œå½“è£…ç”²æ¿ä¸¢å¤±æ—¶ï¼Œä½¿ç”¨æ‰‹åŠ¨æ§åˆ¶ï¼Œä½†ä¸æ¸…ç©ºæ“ä½œæ‰‹é¼ æ ‡åç§»é‡ã€‚
+// å½“é‡æ–°ä»æ‰‹åŠ¨è¿›å…¥è‡ªåŠ¨æ¨¡å¼æ¨¡å¼æ—¶ï¼Œæ“ä½œæ‰‹å¯èƒ½å› ä¸ºæ¥ä¸åŠååº”,å¯¼è‡´åç§»é‡ç ´åã€‚
+// å› æ­¤è®¾è®¡å®‰å…¨æ—¶é—´ï¼Œå½“é‡æ–°è¿›å…¥æ—¶ï¼Œæœ‰ä¸€æ®µæ—¶é—´æ— è§†æ“ä½œæ‰‹æ–°å¢åç§»é‡ã€‚
+// è¿™æ®µæ—¶é—´ä¸ºSAFE_AUTO_SHIFT_TIME å•ä½ms
 #define SAFE_AUTO_SHIFT_TIME 1500
 
 #    define PITCH_LIMIT_RAD_MIN (-1.0f)
@@ -48,7 +48,7 @@ extern "C" {
 #    define YAW_LIMIT_RAD_MIN (-1.57f)
 #    define YAW_LIMIT_RAD_MAX (1.57f)
 
-/**********************¿ØÖÆ²ÎÊı********************/
+/**********************æ§åˆ¶å‚æ•°********************/
 #    define GIMBAL_HINGE_SET_POS 10
 
 #    define DM4310_MOTOR_SPD_MAX 4.0f
@@ -56,9 +56,9 @@ extern "C" {
 #    define HINGE_SPD_MAX_RC 10.0f
 #    define HINGE_RC_SEN (HINGE_SPD_MAX_RC / RC_CH_MAX)
 
-#    define HINGE_DELTA_MAX_KEY 500.0f  // ÔÚ5msÄÚ×î´ó¸Ä±äÁ¿£¨¼üÊó¿ØÖÆ£© ´ı²â
+#    define HINGE_DELTA_MAX_KEY 500.0f  // åœ¨5mså†…æœ€å¤§æ”¹å˜é‡ï¼ˆé”®é¼ æ§åˆ¶ï¼‰ å¾…æµ‹
 
-// ½ÂÁ´³õÊ¼»¯²ÎÊı
+// é“°é“¾åˆå§‹åŒ–å‚æ•°
 #    define GIMBAL_HINGE_INIT_WAIT_TICKS 80
 #    define GIMBAL_HINGE_INIT_STOP_TICKS 10
 #    define GIMBAL_HINGE_INIT_POS_TOL 2.0f
@@ -67,7 +67,7 @@ extern "C" {
 #    define M3508_HINGE_MOTOR_SPEED_PID_KI 100.0f
 #    define M3508_HINGE_MOTOR_SPEED_PID_KD 0.5f
 
-#define PID_DEATH_AREA 0.005  // ·ÀÖ¹I²»¶ÏÀÛ»ı
+#define PID_DEATH_AREA 0.005  // é˜²æ­¢Iä¸æ–­ç´¯ç§¯
 
 #define limit_angle(input, output, min, max) \
     {                                        \
@@ -121,7 +121,7 @@ void gimbal_with_IMU_task(void const *pvParameters);
 void oled_gimbal_with_imu(void);
 #endif
 
-#if defined(OLED_NUC_DECODED) && defined(MINER_GIMBAL_CHASSIS)
+#ifdef OLED_NUC_DECODED
 #ifdef __cplusplus
 extern "C" {
 #endif

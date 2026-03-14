@@ -26,7 +26,7 @@
 // #define OLED_SENTRY_GIMBAL_WITHOUT_IMU
 // #define OLED_GIMBAL_WITH_IMU
 // #define OLED_CAN_RECEIVE
-#    define OLED_NUC_DECODED
+// #    define OLED_NUC_DECODED
 
 #    define USE_LED
 #    ifdef USE_LED

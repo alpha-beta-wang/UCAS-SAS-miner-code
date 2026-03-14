@@ -12,30 +12,30 @@
 #include "CRC8_CRC16.h"
 #include "robot_config.h"
 
-//***************ÈÎÎñÏà¹Øºê¶¨Òå***************************//
-#define ROBOT_NUC_TASK_INIT_TIME 1000  // 1000ms³õÊ¼»¯
-#define ROBOT_NUC_TASK_TIME 100  // 100msÖ´ĞĞÒ»´Î
+//***************ä»»åŠ¡ç›¸å…³å®å®šä¹‰***************************//
+#define ROBOT_NUC_TASK_INIT_TIME 1000  // 1000msåˆå§‹åŒ–
+#define ROBOT_NUC_TASK_TIME 100  // 100msæ‰§è¡Œä¸€æ¬¡
 
-//***************È«¾Ö±äÁ¿*******************************//
+//***************å…¨å±€å˜é‡*******************************//
 extern UART_HandleTypeDef huart1;
 extern DMA_HandleTypeDef hdma_usart1_rx;
-static uint8_t nucinfo_rx_buf[2][NUCINFO_RX_BUF_NUM]; //·ÀÖ¹DMA´«ÊäÔ½½ç
-static remote_control_t remote_control; //²ÃÅĞÏµÍ³Í¼´«Á´Â·
+static uint8_t nucinfo_rx_buf[2][NUCINFO_RX_BUF_NUM]; //é˜²æ­¢DMAä¼ è¾“è¶Šç•Œ
+static remote_control_t remote_control; //è£åˆ¤ç³»ç»Ÿå›¾ä¼ é“¾è·¯
 static custom_robot_data_t custom_robot_p;
 static custom_controller_arm_cmd_t custom_controller_arm_cmd;
 
-void NUC_com_init(uint8_t *rx1_buf, uint8_t *rx2_buf, uint16_t dma_buf_num)
+void USART_com_init(uint8_t *rx1_buf, uint8_t *rx2_buf, uint16_t dma_buf_num)
 {
     //enable the DMA transfer for the receiver request
-    //Ê¹ÄÜDMA´®¿Ú½ÓÊÕ
+    //ä½¿èƒ½DMAä¸²å£æ¥æ”¶
     SET_BIT(huart1.Instance->CR3, USART_CR3_DMAR);
 
     //enalbe idle interrupt
-    //Ê¹ÄÜ¿ÕÏĞÖĞ¶Ï
+    //ä½¿èƒ½ç©ºé—²ä¸­æ–­
     __HAL_UART_ENABLE_IT(&huart1, UART_IT_IDLE);
 
     //disable DMA
-    //Ê§Ğ§DMA
+    //å¤±æ•ˆDMA
     __HAL_DMA_DISABLE(&hdma_usart1_rx);
     while(hdma_usart1_rx.Instance->CR & DMA_SxCR_EN)
     {
@@ -44,39 +44,39 @@ void NUC_com_init(uint8_t *rx1_buf, uint8_t *rx2_buf, uint16_t dma_buf_num)
 
     hdma_usart1_rx.Instance->PAR = (uint32_t) & (USART1->DR);
     //memory buffer 1
-    //ÄÚ´æ»º³åÇø1
+    //å†…å­˜ç¼“å†²åŒº1
     hdma_usart1_rx.Instance->M0AR = (uint32_t)(rx1_buf);
     //memory buffer 2
-    //ÄÚ´æ»º³åÇø2
+    //å†…å­˜ç¼“å†²åŒº2
     hdma_usart1_rx.Instance->M1AR = (uint32_t)(rx2_buf);
     //data length
-    //Êı¾İ³¤¶È
+    //æ•°æ®é•¿åº¦
     hdma_usart1_rx.Instance->NDTR = dma_buf_num;
     //enable double memory buffer
-    //Ê¹ÄÜË«»º³åÇø
+    //ä½¿èƒ½åŒç¼“å†²åŒº
     SET_BIT(hdma_usart1_rx.Instance->CR, DMA_SxCR_DBM);
 
     //enable DMA
-    //Ê¹ÄÜDMA
+    //ä½¿èƒ½DMA
     __HAL_DMA_ENABLE(&hdma_usart1_rx);
 
 }
 
-// Ìá¹©¸ß²ã´Î·â×°
-void nuc_control_init(void)
+// æä¾›é«˜å±‚æ¬¡å°è£…
+void usart_control_init(void)
 {
-    NUC_com_init(nucinfo_rx_buf[0], nucinfo_rx_buf[1], NUCINFO_RX_BUF_NUM);
+    USART_com_init(nucinfo_rx_buf[0], nucinfo_rx_buf[1], NUCINFO_RX_BUF_NUM);
 }
 
-//Í¼´«Á´Â·´®¿ÚÖĞ¶Ï
+//å›¾ä¼ é“¾è·¯ä¸²å£ä¸­æ–­
 
-/// @brief ÓÃÓÚ´Ó´ó¶Ë×Ö½ÚĞòµÄ payload ÖĞ½âÎö³öÒ»¸ö uint16_t ÊıÖµ
+/// @brief ç”¨äºä»å¤§ç«¯å­—èŠ‚åºçš„ payload ä¸­è§£æå‡ºä¸€ä¸ª uint16_t æ•°å€¼
 static uint16_t unpack_u16_be(const uint8_t *data)
 {
     return ((uint16_t)data[0] << 8) | data[1];
 }
 
-/// @brief ½âÎö×Ô¶¨Òå¿ØÖÆÆ÷ÃüÁî 
+/// @brief è§£æè‡ªå®šä¹‰æ§åˆ¶å™¨å‘½ä»¤ 
 static void update_custom_controller_arm_cmd(void)
 {
     uint8_t i = 0;
@@ -91,10 +91,10 @@ static void update_custom_controller_arm_cmd(void)
     custom_controller_arm_cmd.is_valid = 1;
 }
 
-/// @brief ¸ù¾İ cmd_id ·Ö·¢´¦Àí²ÃÅĞÏµÍ³Í¼´«Á´Â·µ¥Ö¡ payload
-/// @param cmd_id     Ğ­ÒéÃüÁî ID
-/// @param payload    payload Êı¾İÖ¸Õë£¨ÒÑÍ¨¹ı CRC Ğ£Ñé
-/// @param payload_len payload ×Ö½Ú³¤¶È
+/// @brief æ ¹æ® cmd_id åˆ†å‘å¤„ç†è£åˆ¤ç³»ç»Ÿå›¾ä¼ é“¾è·¯å•å¸§ payload
+/// @param cmd_id     åè®®å‘½ä»¤ ID
+/// @param payload    payload æ•°æ®æŒ‡é’ˆï¼ˆå·²é€šè¿‡ CRC æ ¡éªŒ
+/// @param payload_len payload å­—èŠ‚é•¿åº¦
 static void process_referee_imaTr_cmd(uint16_t cmd_id, const uint8_t *payload, uint16_t payload_len)
 {
     switch (cmd_id) {
@@ -131,19 +131,19 @@ static void process_referee_imaTr_cmd(uint16_t cmd_id, const uint8_t *payload, u
     }
 }
 
-/// @brief  É¨Ãè²ÃÅĞÏµÍ³Í¼´«Á´Â·½ÓÊÕ»º³åÇø£¬´¦ÀíÍêÕûµÄIMATrĞ­ÒéÖ¡£¬Ã¿´Î DMA ÖĞ¶Ï±»µ÷ÓÃ
-/// @param rx_buf ½ÓÊÕ»º³åÇøÖ¸Õë
-/// @param rx_len ½ÓÊÕÊı¾İ³¤¶È
+/// @brief  æ‰«æè£åˆ¤ç³»ç»Ÿå›¾ä¼ é“¾è·¯æ¥æ”¶ç¼“å†²åŒºï¼Œå¤„ç†å®Œæ•´çš„IMATråè®®å¸§ï¼Œæ¯æ¬¡ DMA ä¸­æ–­è¢«è°ƒç”¨
+/// @param rx_buf æ¥æ”¶ç¼“å†²åŒºæŒ‡é’ˆ
+/// @param rx_len æ¥æ”¶æ•°æ®é•¿åº¦
 static void process_referee_imaTr_rx_buffer(uint8_t *rx_buf, uint16_t rx_len)
 {
     uint16_t offset = 0;
 
-    // Ñ­»·Ìõ¼ş£ºµ±Ç° offset ¿ªÊ¼£¬»º³åÇøÊ£Óà×Ö½ÚÊı»¹ÄÜ·ÅµÃÏÂÒ»Ö¡µÄ×îĞ¡¹Ç¼Ü£¨Ö¡Í·(HEADER) + ÃüÁîID(CMD) + Î²²¿CRC16
-    // ×¢Òâ£ºpayload ³¤¶È²»¹Ì¶¨£¬ÎŞ·¨ÄÉÈëÑ­»·Ìõ¼şÖĞ£»µ«Ö¡Í·ÖĞ°üº¬ payload ³¤¶ÈĞÅÏ¢£¬ÔÚ½âÎöµ½Ö¡Í·Ê±»á½øĞĞÍêÕûĞÔĞ£Ñé
-    // Ñ­»·ÍË³öÇé¿ö£º
-    // 1. Ç¡ºÃ»º³åÇø×îºóÒ»×Ö½ÚÎªÒ»Ö¡Ä©Î²£¬¸ÃÖ¡´¦Àí½áÊøºó offset Ö¸Ïò»º³åÇøÄ©Î²£¬Ê£Óà 0 ×Ö½Ú£¬ÍË³ö
-    // 2. Õı³£´¦ÀíÍêËùÓĞÖ¡ºó£¬»º³åÇøÄ©Î²Ö»Ê£¼¸¸ö×Ö½Ú£¨¿ÉÄÜÊÇÏÂÒ»Ö¡µÄ¿ªÍ·±»½Ø¶Ï£¬Ê£Óà²¿·ÖÔÚÏÂÒ»´Î DMA ÖĞ¶ÏÀï£©£¬Õâ¼¸¸ö×Ö½ÚÁ¬Ö¡Í·¶¼·Å²»ÏÂ£¬¶ªÆú¸Ã¶ÎÄÚÈİ£¬Ñ­»·ÍË³ö£¬µÈ´ıÏÂ´ÎÖĞ¶Ï
-    // 3. ½ÓÊÕÁË´óÁ¿»µÊı¾İ/ÔëÉùÊı¾İ£¬»º³åÇøÄÚÃ»ÓĞºÏ·¨Ö¡£¬Ã¿´Î¶¼ offset++ ÍùºóÕÒ 0xA5£¬×îÖÕ offset ÍÆµ½ÁË½Ó½üÄ©Î²£¬Ê£Óà×Ö½Ú²»×ãÒÔ¹¹³É×îĞ¡Ö¡£¬Ñ­»·ÍË³ö¶ªÆúÕâ¶ÎÊı¾İ
+    // å¾ªç¯æ¡ä»¶ï¼šå½“å‰ offset å¼€å§‹ï¼Œç¼“å†²åŒºå‰©ä½™å­—èŠ‚æ•°è¿˜èƒ½æ”¾å¾—ä¸‹ä¸€å¸§çš„æœ€å°éª¨æ¶ï¼ˆå¸§å¤´(HEADER) + å‘½ä»¤ID(CMD) + å°¾éƒ¨CRC16
+    // æ³¨æ„ï¼špayload é•¿åº¦ä¸å›ºå®šï¼Œæ— æ³•çº³å…¥å¾ªç¯æ¡ä»¶ä¸­ï¼›ä½†å¸§å¤´ä¸­åŒ…å« payload é•¿åº¦ä¿¡æ¯ï¼Œåœ¨è§£æåˆ°å¸§å¤´æ—¶ä¼šè¿›è¡Œå®Œæ•´æ€§æ ¡éªŒ
+    // å¾ªç¯é€€å‡ºæƒ…å†µï¼š
+    // 1. æ°å¥½ç¼“å†²åŒºæœ€åä¸€å­—èŠ‚ä¸ºä¸€å¸§æœ«å°¾ï¼Œè¯¥å¸§å¤„ç†ç»“æŸå offset æŒ‡å‘ç¼“å†²åŒºæœ«å°¾ï¼Œå‰©ä½™ 0 å­—èŠ‚ï¼Œé€€å‡º
+    // 2. æ­£å¸¸å¤„ç†å®Œæ‰€æœ‰å¸§åï¼Œç¼“å†²åŒºæœ«å°¾åªå‰©å‡ ä¸ªå­—èŠ‚ï¼ˆå¯èƒ½æ˜¯ä¸‹ä¸€å¸§çš„å¼€å¤´è¢«æˆªæ–­ï¼Œå‰©ä½™éƒ¨åˆ†åœ¨ä¸‹ä¸€æ¬¡ DMA ä¸­æ–­é‡Œï¼‰ï¼Œè¿™å‡ ä¸ªå­—èŠ‚è¿å¸§å¤´éƒ½æ”¾ä¸ä¸‹ï¼Œä¸¢å¼ƒè¯¥æ®µå†…å®¹ï¼Œå¾ªç¯é€€å‡ºï¼Œç­‰å¾…ä¸‹æ¬¡ä¸­æ–­
+    // 3. æ¥æ”¶äº†å¤§é‡åæ•°æ®/å™ªå£°æ•°æ®ï¼Œç¼“å†²åŒºå†…æ²¡æœ‰åˆæ³•å¸§ï¼Œæ¯æ¬¡éƒ½ offset++ å¾€åæ‰¾ 0xA5ï¼Œæœ€ç»ˆ offset æ¨åˆ°äº†æ¥è¿‘æœ«å°¾ï¼Œå‰©ä½™å­—èŠ‚ä¸è¶³ä»¥æ„æˆæœ€å°å¸§ï¼Œå¾ªç¯é€€å‡ºä¸¢å¼ƒè¿™æ®µæ•°æ®
     while ((offset + REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CMD_SIZE + REF_PROTOCOL_CRC16_SIZE) <= rx_len) {
         frame_header_struct_t header;
         uint16_t cmd_id = 0;
@@ -156,60 +156,60 @@ static void process_referee_imaTr_rx_buffer(uint8_t *rx_buf, uint16_t rx_len)
             continue;
         }
          
-        // É¨Ãèµ½ÆğÊ¼·ûÊ±¿ªÊ¼½âÎöÖ¡Í·
+        // æ‰«æåˆ°èµ·å§‹ç¬¦æ—¶å¼€å§‹è§£æå¸§å¤´
         memcpy(&header, rx_buf + offset, sizeof(header));
 
-        // Ö¡Í· CRC8 Ğ£Ñé£º·ÀÖ¹Ç¡ºÃÔÚÔëÉù×Ö½ÚÉÏÓöµ½ 0xA5 µÄÎóÅĞ
+        // å¸§å¤´ CRC8 æ ¡éªŒï¼šé˜²æ­¢æ°å¥½åœ¨å™ªå£°å­—èŠ‚ä¸Šé‡åˆ° 0xA5 çš„è¯¯åˆ¤
         if (!verify_CRC8_check_sum(rx_buf + offset, REF_PROTOCOL_HEADER_SIZE)) {
             offset++;
             continue;
         }
 
-        // ¼ÆËãÍêÕûÖ¡³¤£ºÖ¡Í· + CMD×Ö¶Î + payload + CRC16Î²
+        // è®¡ç®—å®Œæ•´å¸§é•¿ï¼šå¸§å¤´ + CMDå­—æ®µ + payload + CRC16å°¾
         frame_len = REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CMD_SIZE + header.data_length + REF_PROTOCOL_CRC16_SIZE;
-        // frame_len == 0 ·ÀÓù data_length Òç³öµ¼ÖÂµÄ»ØÈÆ
-        // offset + frame_len > rx_len ËµÃ÷±¾Ö¡Êı¾İÔÚ±¾´Î DMA »º³åÇøÄÚ²»ÍêÕû£¬¶ªÆú
+        // frame_len == 0 é˜²å¾¡ data_length æº¢å‡ºå¯¼è‡´çš„å›ç»•
+        // offset + frame_len > rx_len è¯´æ˜æœ¬å¸§æ•°æ®åœ¨æœ¬æ¬¡ DMA ç¼“å†²åŒºå†…ä¸å®Œæ•´ï¼Œä¸¢å¼ƒ
         if ((frame_len == 0) || (offset + frame_len > rx_len)) {
             offset++;
             continue;
         }
 
-        // ÕûÖ¡ CRC16 Ğ£Ñé£ºÈ·ÈÏ payload Êı¾İÍêÕûÎŞÎó
+        // æ•´å¸§ CRC16 æ ¡éªŒï¼šç¡®è®¤ payload æ•°æ®å®Œæ•´æ— è¯¯
         if (!verify_CRC16_check_sum(rx_buf + offset, frame_len)) {
             offset++;
             continue;
         }
 
-        // Ìø¹ıÖ¡Í·£¬¶ÁÈ¡ 2 ×Ö½Ú CMD ID£¨Ğ¡¶Ë£¬Ö±½Ó memcpy
+        // è·³è¿‡å¸§å¤´ï¼Œè¯»å– 2 å­—èŠ‚ CMD IDï¼ˆå°ç«¯ï¼Œç›´æ¥ memcpy
         index = offset + REF_PROTOCOL_HEADER_SIZE;
         memcpy(&cmd_id, rx_buf + index, sizeof(cmd_id));
-        index += sizeof(cmd_id);   // index ´ËÊ±Ö¸Ïò payload ÆğÊ¼Î»ÖÃ
+        index += sizeof(cmd_id);   // index æ­¤æ—¶æŒ‡å‘ payload èµ·å§‹ä½ç½®
 
-        // ¸ù¾İ cmd_id ·Ö·¢´¦Àí£¬payload ½ô¸úÔÚ CMD ID Ö®ºó
+        // æ ¹æ® cmd_id åˆ†å‘å¤„ç†ï¼Œpayload ç´§è·Ÿåœ¨ CMD ID ä¹‹å
         payload_len = header.data_length;
         process_referee_imaTr_cmd(cmd_id, rx_buf + index, payload_len);
 
-        // ³É¹¦½âÎöÒ»Ö¡£¬offset Ìøµ½ÏÂÒ»Ö¡ÆğÊ¼Î»ÖÃ
+        // æˆåŠŸè§£æä¸€å¸§ï¼Œoffset è·³åˆ°ä¸‹ä¸€å¸§èµ·å§‹ä½ç½®
         offset += frame_len;
     }
 }
 
-/// @brief USART1 ÖĞ¶Ï´¦Àíº¯Êı
-/// @note  ´¦ÀíÁ½ÀàÖĞ¶Ï£º
-///        - RXNE£º½ÓÊÕ¼Ä´æÆ÷·Ç¿Õ£¬½öÇå³ı±êÖ¾Î»
-///        - IDLE£º×ÜÏß¿ÕÏĞ£¬ËµÃ÷Ò»Ö¡Êı¾İ½ÓÊÕÍê±Ï£»
-///          ¸ù¾İ DMA Ë«»º³åµ±Ç°Ä¿±ê£¨CT Î»£©ÅĞ¶Ï±¾´ÎÊı¾İÔÚ buf[0] »¹ÊÇ buf[1]
-///          ¼ÆËãÊµ¼Ê½ÓÊÕ³¤¶ÈºóÇĞ»»»º³åÇø²¢ÖØÆô DMA£¬ÔÙ½âÎöĞ­ÒéÖ¡
+/// @brief USART1 ä¸­æ–­å¤„ç†å‡½æ•°
+/// @note  å¤„ç†ä¸¤ç±»ä¸­æ–­ï¼š
+///        - RXNEï¼šæ¥æ”¶å¯„å­˜å™¨éç©ºï¼Œä»…æ¸…é™¤æ ‡å¿—ä½
+///        - IDLEï¼šæ€»çº¿ç©ºé—²ï¼Œè¯´æ˜ä¸€å¸§æ•°æ®æ¥æ”¶å®Œæ¯•ï¼›
+///          æ ¹æ® DMA åŒç¼“å†²å½“å‰ç›®æ ‡ï¼ˆCT ä½ï¼‰åˆ¤æ–­æœ¬æ¬¡æ•°æ®åœ¨ buf[0] è¿˜æ˜¯ buf[1]
+///          è®¡ç®—å®é™…æ¥æ”¶é•¿åº¦ååˆ‡æ¢ç¼“å†²åŒºå¹¶é‡å¯ DMAï¼Œå†è§£æåè®®å¸§
 void USART1_IRQHandler(void)
 {
     #ifdef LED_USART
     // aRGB_led_show(0xFFFF0000);
     #endif
-    if(huart1.Instance->SR & UART_FLAG_RXNE)//½ÓÊÕµ½Êı¾İ//½ÓÊÜÖĞ¶Ï
+    if(huart1.Instance->SR & UART_FLAG_RXNE)//æ¥æ”¶åˆ°æ•°æ®//æ¥å—ä¸­æ–­
     {
         __HAL_UART_CLEAR_PEFLAG(&huart1);
     }
-    else if(USART1->SR & UART_FLAG_IDLE)//¿ÕÏĞÖĞ¶Ï
+    else if(USART1->SR & UART_FLAG_IDLE)//ç©ºé—²ä¸­æ–­
     {
        static uint16_t this_time_rx_len = 0;
 
@@ -220,23 +220,23 @@ void USART1_IRQHandler(void)
             /* Current memory buffer used is Memory 0 */
     
             //disable DMA
-            //Ê§Ğ§DMA
+            //å¤±æ•ˆDMA
             __HAL_DMA_DISABLE(&hdma_usart1_rx);
 
             //get receive data length, length = set_data_length - remain_length
-            //»ñÈ¡½ÓÊÕÊı¾İ³¤¶È,³¤¶È = Éè¶¨³¤¶È - Ê£Óà³¤¶È
+            //è·å–æ¥æ”¶æ•°æ®é•¿åº¦,é•¿åº¦ = è®¾å®šé•¿åº¦ - å‰©ä½™é•¿åº¦
             this_time_rx_len = NUCINFO_RX_BUF_NUM- hdma_usart1_rx.Instance->NDTR;
 
             //reset set_data_lenght
-            //ÖØĞÂÉè¶¨Êı¾İ³¤¶È
+            //é‡æ–°è®¾å®šæ•°æ®é•¿åº¦
             hdma_usart1_rx.Instance->NDTR = NUCINFO_RX_BUF_NUM;
 
             //set memory buffer 1
-            //Éè¶¨»º³å??1
+            //è®¾å®šç¼“å†²??1
             hdma_usart1_rx.Instance->CR |= DMA_SxCR_CT;
             
             //enable DMA
-            //Ê¹ÄÜDMA
+            //ä½¿èƒ½DMA
             __HAL_DMA_ENABLE(&hdma_usart1_rx);
             process_referee_imaTr_rx_buffer(nucinfo_rx_buf[0], this_time_rx_len);
         }
@@ -244,23 +244,23 @@ void USART1_IRQHandler(void)
         {
             /* Current memory buffer used is Memory 1 */
             //disable DMA
-            //Ê§Ğ§DMA
+            //å¤±æ•ˆDMA
             __HAL_DMA_DISABLE(&hdma_usart1_rx);
 
             //get receive data length, lengh = set_data_length - remain_length
-            //»ñÈ¡½ÓÊÕÊı¾İ³¤¶È,³¤¶È = Éè¶¨³¤¶È - Ê£Óà³¤¶È
+            //è·å–æ¥æ”¶æ•°æ®é•¿åº¦,é•¿åº¦ = è®¾å®šé•¿åº¦ - å‰©ä½™é•¿åº¦
             this_time_rx_len = NUCINFO_RX_BUF_NUM - hdma_usart1_rx.Instance->NDTR;
 
             //reset set_data_lenght
-            //ÖØĞÂÉè¶¨Êı¾İ³¤¶È
+            //é‡æ–°è®¾å®šæ•°æ®é•¿åº¦
             hdma_usart1_rx.Instance->NDTR = NUCINFO_RX_BUF_NUM;
 
             //set memory buffer 
-            //Éè¶¨»º³å
+            //è®¾å®šç¼“å†²
             DMA2_Stream5->CR &= ~(DMA_SxCR_CT);
             
             //enable DMA
-            //Ê¹ÄÜDMA
+            //ä½¿èƒ½DMA
             __HAL_DMA_ENABLE(&hdma_usart1_rx);
 
             process_referee_imaTr_rx_buffer(nucinfo_rx_buf[1], this_time_rx_len);
