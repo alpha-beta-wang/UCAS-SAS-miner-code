@@ -80,15 +80,50 @@ static uint16_t unpack_u16_be(const uint8_t *data)
 static void update_custom_controller_arm_cmd(void)
 {
     uint8_t i = 0;
+    uint8_t changed = 0;
+    custom_controller_arm_cmd_t new_cmd = {0};
+    const uint32_t now_tick = HAL_GetTick();
 
+    // 先解包到临时结构，后续与上一帧内容做比较
     for (i = 0; i < CUSTOM_CONTROLLER_ARM_JOINT_COUNT; i++) {
-        custom_controller_arm_cmd.joint_raw[i] = unpack_u16_be(&custom_robot_p.data[i * 2]);
+        new_cmd.joint_raw[i] = unpack_u16_be(&custom_robot_p.data[i * 2]);
+    }
+    new_cmd.gripper_signal = custom_robot_p.data[12];
+    new_cmd.hinge_signal = custom_robot_p.data[13];
+
+    // 首帧直接认为“有变化”
+    if (!custom_controller_arm_cmd.is_valid) {
+        changed = 1;
+    } else {
+        for (i = 0; i < CUSTOM_CONTROLLER_ARM_JOINT_COUNT; i++) {
+            if (new_cmd.joint_raw[i] != custom_controller_arm_cmd.joint_raw[i]) {
+                changed = 1;
+                break;
+            }
+        }
+        if ((!changed) && (new_cmd.gripper_signal != custom_controller_arm_cmd.gripper_signal)) {
+            changed = 1;
+        }
+        if ((!changed) && (new_cmd.hinge_signal != custom_controller_arm_cmd.hinge_signal)) {
+            changed = 1;
+        }
     }
 
-    custom_controller_arm_cmd.gripper_signal = custom_robot_p.data[12];
-    custom_controller_arm_cmd.hinge_signal = custom_robot_p.data[13];
-    custom_controller_arm_cmd.update_tick = HAL_GetTick();
+    // 覆盖最新值
+    for (i = 0; i < CUSTOM_CONTROLLER_ARM_JOINT_COUNT; i++) {
+        custom_controller_arm_cmd.joint_raw[i] = new_cmd.joint_raw[i];
+    }
+    custom_controller_arm_cmd.gripper_signal = new_cmd.gripper_signal;
+    custom_controller_arm_cmd.hinge_signal = new_cmd.hinge_signal;
     custom_controller_arm_cmd.is_valid = 1;
+
+    // 只要收到帧就更新“帧新鲜度”
+    custom_controller_arm_cmd.update_tick = now_tick;
+
+    // 仅在“内容变化”时刷新“内容新鲜度”；持续发同一内容不会续期
+    if (changed) {
+        custom_controller_arm_cmd.content_update_tick = now_tick;
+    }
 }
 
 /// @brief 根据 cmd_id 分发处理裁判系统图传链路单帧 payload
@@ -277,6 +312,7 @@ const custom_controller_arm_cmd_t* get_custom_controller_arm_cmd_p(void)
     return &custom_controller_arm_cmd;
 }
 
+// 帧新鲜度：timeout_ms 内是否收到过自定义控制器帧
 uint8_t custom_controller_arm_cmd_is_fresh(uint32_t timeout_ms)
 {
     if ((!custom_controller_arm_cmd.is_valid) || (custom_controller_arm_cmd.update_tick == 0)) {
@@ -284,6 +320,16 @@ uint8_t custom_controller_arm_cmd_is_fresh(uint32_t timeout_ms)
     }
 
     return (HAL_GetTick() - custom_controller_arm_cmd.update_tick) <= timeout_ms;
+}
+
+// 内容新鲜度：timeout_ms 内控制内容（关节/夹爪/铰链）是否发生过变化
+uint8_t custom_controller_arm_cmd_content_is_fresh(uint32_t timeout_ms)
+{
+    if (!custom_controller_arm_cmd_is_fresh(500) || (!custom_controller_arm_cmd.is_valid) || (custom_controller_arm_cmd.content_update_tick == 0)) {
+        return 0;
+    }
+
+    return (HAL_GetTick() - custom_controller_arm_cmd.content_update_tick) <= timeout_ms;
 }
 
 const custom_robot_data_t* get_custom_robot_P(void){

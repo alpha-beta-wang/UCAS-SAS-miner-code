@@ -13,6 +13,19 @@ static const remote_control_t* remoteControl_p; // 键鼠遥控数据指针
 
 #ifdef USE_ARM_CUSTOM_CONTROLLER
 static const custom_controller_arm_cmd_t* custom_controller_arm_cmd_p; // 自定义控制器指令指针
+
+/**
+ * @brief 当前周期自定义控制器是否拥有机械臂控制权
+ *
+ * 仅当启用了自定义控制器来源（controller==1）且指令在超时窗口内刷新，
+ * 才允许其接管机械臂；一旦超时，自动释放给键鼠/遥控器分支。
+ */
+static bool custom_controller_has_arm_control(void)
+{
+    if (controller != 1)
+        return false;
+    return custom_controller_arm_cmd_content_is_fresh(CUSTOM_CONTROLLER_ARM_RX_CONTENT_TIMEOUT_MS) != 0;
+}
 #endif
 
 /**
@@ -180,7 +193,7 @@ static void init_arm_ctrls(void)
 {
     armMode      = DIRECTION; // 默认进入笛卡尔平移模式
 #ifdef USE_ARM_CUSTOM_CONTROLLER
-    controller = 1; // 使用专用控制器
+    controller = 1; // 使用自定义控制器
 #else
     controller = 0; // 使用遥控器/键鼠
 #endif
@@ -212,17 +225,28 @@ static void get_storage_keyboard(uint8_t minePOS, uint8_t mineMODE)
 /**
  * @brief 解析遥控/键鼠/自定义控制器输入，生成机械臂本周期控制指令
  *
- * 优先级顺序：
- *  1. 机器人无力状态 → 进入掉电保护（锁定关节+停升降）；
- *  2. 自定义控制器模式（USE_ARM_CUSTOM_CONTROLLER）→ 专用解析；
- *  3. 键盘模式（key_has_changed()）→ 解析键值位掩码，切换模式/发送增量指令；
- *  4. 遥控器模式（RC拨杆）→ 映射摇杆通道到笛卡尔/姿态增量指令。
+ * 优先级：无力保护 > 自定义控制器 > 键鼠模式 > 遥控器模式
  *
- * 模式说明：
- *  - DIRECTION   : 末端执行器XYZ平移
- *  - ORIENTATION : 末端执行器pitch/yaw/roll旋转
- *  - STORE/STORE_TEM : 存取矿石（预留）
- *  - ARM_NULL    : 机械臂放弃控制权，交予底盘
+ * 键鼠控制逻辑（key_has_changed()==1 时生效）：
+ *  【全局，每周期均执行】
+ *    Z 长按（≥GRIPPER_LONG_PRESS_TICKS 周期）→ 张开夹爪（防误触）
+ *    X 长按（≥GRIPPER_LONG_PRESS_TICKS 周期）→ 闭合夹爪（防误触）
+ *  【模式切换】
+ *    V  → 底盘模式（chassisOrArm=0），arm_task 锁关节+停铰链，控制权交底盘板
+ *    F  → 机械臂平移模式（DIRECTION，chassisOrArm=1）
+ *    G  → 机械臂姿态模式（ORIENTATION，chassisOrArm=1）
+ *  【底盘模式】
+ *    arm_task 不干预关节，键盘值转发到底盘板由其自行处理
+ *  【机械臂平移模式 DIRECTION】
+ *    W/S=末端±X，A/D=末端±Y，Q/E=末端±Z
+ *    SHIFT：精细控制（速度×0.5）
+ *    R/C：臂铰链升/降
+ *  【机械臂姿态模式 ORIENTATION】
+ *    W/S=Pitch±，A/D=Yaw±，Q/E=Roll±
+ *    SHIFT：精细控制（速度×0.5）
+ *    R/C：臂铰链升/降
+ *
+ * 遥控器逻辑（key_has_changed()==0 时生效，与原版保持一致）
  */
 void get_arm_control_sig(void)
 {
@@ -231,14 +255,10 @@ void get_arm_control_sig(void)
     static int16_t left_BF_channel  = 0; // 左摇杆前后
     static int16_t right_BF_channel = 0; // 右摇杆前后
     static int16_t right_LR_channel = 0; // 右摇杆左右
-    static uint8_t minePOS  = 3;         // 能量单元位置（3=未选择）
-    static uint8_t mineMODE = 3;         // 操作模式（3=未选择）
-    // 键盘按键状态（DIRECTION模式：+x/-x/+y/-y/+z/-z）
-    static bool armCtrlKeyDir[6] = {0};
-    // 键盘按键状态（ORIENTATION模式：pitch+/pitch-/yaw+/yaw-/roll+/roll-）
-    static bool armCtrlKeyOri[6] = {0};
-    // 升降键盘按键状态（上/下）
-    static bool hingeCtrlKey[2]  = {0};
+
+    // 夹爪长按计数器（每控制周期+1，独立于 key_has_changed()，两键互斥清零）
+    static uint32_t gripper_open_ticks  = 0;
+    static uint32_t gripper_close_ticks = 0;
 
     // 无力状态：锁定所有目标，停止运动
     if (*robotMode == ROBOT_STATE_POWERLESS) {
@@ -247,92 +267,94 @@ void get_arm_control_sig(void)
     }
 
 #ifdef USE_ARM_CUSTOM_CONTROLLER
-    // 自定义控制器模式：走专用解析分支，不处理遥控器
-    if (controller == 1) {
+    // 自定义控制器有效时：接管机械臂；超时后自动释放给键鼠/遥控器
+    if (custom_controller_has_arm_control()) {
         apply_custom_controller_arm_control();
         return;
     }
 #endif
 
-    if (key_has_changed()) {
-        // ---- 键盘模式 ----
-        static arm_mode lastArmMode = DIRECTION;
+    const uint16_t kv         = remoteControl_p->keyboard_value;
+    const bool     key_active = (bool)key_has_changed(); // 1=键鼠模式，0=遥控器模式
 
-        // 模式切换键
-        if (remoteControl_p->keyboard_value & MINER_ARM_DIR_MODE) {
-            armMode = DIRECTION;   // 切换到平移模式
-            chassisOrArm = 1;
+
+    //   全局：夹爪长按检测（任意模式，每周期执行
+    //   Z 持续按住 ≥ GRIPPER_LONG_PRESS_TICKS 周期 → 张开
+    //   X 持续按住 ≥ GRIPPER_LONG_PRESS_TICKS 周期 → 闭合
+    if (key_active) {
+        if (kv & MINER_GRIPPER_OPEN_KEY) {
+            gripper_open_ticks  = (gripper_open_ticks  < GRIPPER_LONG_PRESS_TICKS + 1u)
+                                  ? gripper_open_ticks  + 1u : gripper_open_ticks;
+            gripper_close_ticks = 0;
+        } else if (kv & MINER_GRIPPER_CLOSE_KEY) {
+            gripper_close_ticks = (gripper_close_ticks < GRIPPER_LONG_PRESS_TICKS + 1u)
+                                  ? gripper_close_ticks + 1u : gripper_close_ticks;
+            gripper_open_ticks  = 0;
+        } else {
+            gripper_open_ticks  = 0;
+            gripper_close_ticks = 0;
         }
-        if (remoteControl_p->keyboard_value & MINER_ARM_ORI_MODE) {
-            armMode = ORIENTATION; // 切换到姿态旋转模式
-            chassisOrArm = 1;
-        }
-        if (armMode != STORE && (remoteControl_p->keyboard_value & MINER_ARM_STO_MODE)) {
-            armMode = STORE_TEM;   // 进入存矿临时状态（等待选择位置）
-            chassisOrArm = 1;
-            mineMODE = 1;          // 存入模式
-        }
-        if (armMode != STORE && (remoteControl_p->keyboard_value & MINER_ARM_FET_MODE)) {
-            armMode = STORE_TEM;   // 进入取矿临时状态
-            chassisOrArm = 1;
-            mineMODE = 0;          // 取出模式
-        }
-        if (remoteControl_p->keyboard_value & CHASSIS_OR_ARM) {
-            armMode = ARM_NULL;    // 机械臂放弃控制权
+
+        if      (gripper_open_ticks  >= GRIPPER_LONG_PRESS_TICKS) gripper_open();
+        else if (gripper_close_ticks >= GRIPPER_LONG_PRESS_TICKS) gripper_close();
+    } else {
+        // 遥控器模式下清零
+        gripper_open_ticks  = 0;
+        gripper_close_ticks = 0;
+    }
+
+    // 键鼠模式
+    if (key_active) {
+        // 模式切换
+        // V：切到底盘模式，机械臂释放控制权
+        if (kv & CHASSIS_OR_ARM) {
+            armMode      = ARM_NULL;
             chassisOrArm = 0;
         }
-        // 在 STORE_TEM 状态下选择矿石位置
-        if (armMode == STORE_TEM) {
-            if (remoteControl_p->keyboard_value & MINER_STO_MODE_1)
-                minePOS = 0; // 位置1
-            if (remoteControl_p->keyboard_value & MINER_STO_MODE_2)
-                minePOS = 1; // 位置2
+        // F：切到（或保持）机械臂平移模式
+        if (kv & MINER_ARM_DIR_MODE) {
+            armMode      = DIRECTION;
+            chassisOrArm = 1;
+        }
+        // G：切到（或保持）机械臂姿态模式
+        if (kv & MINER_ARM_ORI_MODE) {
+            armMode      = ORIENTATION;
+            chassisOrArm = 1;
         }
 
-        // 平移模式：解析XYZ方向键并发送增量指令
+        // 底盘模式：arm_task 仅锁关节，控制权全归底盘板
+        if (chassisOrArm == 0) {
+            hold_arm_joint_targets();
+            arm_controller().stopHinge(); // ？
+            return;
+        }
+
+        // 机械臂模式
+        // SHIFT：精细控制，速度减半
+        const fp32 sp = (kv & MINER_ARM_FINE_CTRL) ? 0.5f : 1.0f;
+
         if (armMode == DIRECTION) {
-            armCtrlKeyDir[0] = (remoteControl_p->keyboard_value & MINER_ARM_X_FORTH) != 0; // X正
-            armCtrlKeyDir[1] = (remoteControl_p->keyboard_value & MINER_ARM_X_BACK)  != 0; // X负
-            armCtrlKeyDir[2] = (remoteControl_p->keyboard_value & MINER_ARM_Y_LEFT)  != 0; // Y正
-            armCtrlKeyDir[3] = (remoteControl_p->keyboard_value & MINER_ARM_Y_RIGHT) != 0; // Y负
-            armCtrlKeyDir[4] = (remoteControl_p->keyboard_value & MINER_ARM_Z_UP)    != 0; // Z正
-            armCtrlKeyDir[5] = (remoteControl_p->keyboard_value & MINER_ARM_Z_DOWN)  != 0; // Z负
-            get_direction_control((armCtrlKeyDir[0] - armCtrlKeyDir[1]) * TRANSLATION_DELTA_MAX_KEY,
-                                  (armCtrlKeyDir[2] - armCtrlKeyDir[3]) * TRANSLATION_DELTA_MAX_KEY,
-                                  (armCtrlKeyDir[4] - armCtrlKeyDir[5]) * TRANSLATION_DELTA_MAX_KEY);
+            // W/S=末端±X，A/D=末端±Y，Q/E=末端±Z
+            get_direction_control(
+                (fp32)((int)(bool)(kv & MINER_ARM_X_FORTH) - (int)(bool)(kv & MINER_ARM_X_BACK))  * TRANSLATION_DELTA_MAX_KEY * sp,
+                (fp32)((int)(bool)(kv & MINER_ARM_Y_LEFT)  - (int)(bool)(kv & MINER_ARM_Y_RIGHT)) * TRANSLATION_DELTA_MAX_KEY * sp,
+                (fp32)((int)(bool)(kv & MINER_ARM_Z_UP)    - (int)(bool)(kv & MINER_ARM_Z_DOWN))  * TRANSLATION_DELTA_MAX_KEY * sp);
+        } else if (armMode == ORIENTATION) {
+            // W/S=Pitch±，A/D=Yaw±，Q/E=Roll±
+            get_orientation_control(
+                (fp32)((int)(bool)(kv & MINER_ARM_PITCH_UP)   - (int)(bool)(kv & MINER_ARM_PITCH_DOWN)) * ORIENTATION_DELTA_MAX_KEY * sp,
+                (fp32)((int)(bool)(kv & MINER_ARM_YAW_LEFT)   - (int)(bool)(kv & MINER_ARM_YAW_RIGHT))  * ORIENTATION_DELTA_MAX_KEY * sp,
+                (fp32)((int)(bool)(kv & MINER_ARM_ROLL_POS)   - (int)(bool)(kv & MINER_ARM_ROLL_NEG))   * ORIENTATION_DELTA_MAX_KEY * sp);
         }
-        // 姿态模式：解析Pitch/Yaw/Roll方向键并发送增量指令
-        if (armMode == ORIENTATION) {
-            armCtrlKeyOri[0] = (remoteControl_p->keyboard_value & MINER_ARM_PITCH_UP)   != 0;
-            armCtrlKeyOri[1] = (remoteControl_p->keyboard_value & MINER_ARM_PITCH_DOWN) != 0;
-            armCtrlKeyOri[2] = (remoteControl_p->keyboard_value & MINER_ARM_YAW_LEFT)   != 0;
-            armCtrlKeyOri[3] = (remoteControl_p->keyboard_value & MINER_ARM_YAW_RIGHT)  != 0;
-            armCtrlKeyOri[4] = (remoteControl_p->keyboard_value & MINER_ARM_ROLL_POS)   != 0;
-            armCtrlKeyOri[5] = (remoteControl_p->keyboard_value & MINER_ARM_ROLL_NEG)   != 0;
-            get_orientation_control((armCtrlKeyOri[0] - armCtrlKeyOri[1]) * ORIENTATION_DELTA_MAX_KEY,
-                                    (armCtrlKeyOri[2] - armCtrlKeyOri[3]) * ORIENTATION_DELTA_MAX_KEY,
-                                    (armCtrlKeyOri[4] - armCtrlKeyOri[5]) * ORIENTATION_DELTA_MAX_KEY);
+
+        // R/C：机械臂铰链升/降（须完成初始化
+        if (arm_controller().isHingeInitialized()) {
+            arm_controller().setHingeTargetVelocity(
+                (fp32)((int)(bool)(kv & MINER_ARM_HINGE_UP) - (int)(bool)(kv & MINER_ARM_HINGE_DOWN))
+                * HINGE_ARM_DELTA_MAX_KEY);
         }
-        // 升降控制（须完成初始化且机械臂持有控制权）
-        if (chassisOrArm && arm_controller().isHingeInitialized()) {
-            hingeCtrlKey[0] = (remoteControl_p->keyboard_value & HINGE_UP)   != 0;
-            hingeCtrlKey[1] = (remoteControl_p->keyboard_value & HINGE_DOWN) != 0;
-            arm_controller().setHingeTargetVelocity((hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_ARM_DELTA_MAX_KEY);
-        }
-        // 存取矿石：位置和模式均已选定时执行
-        if (armMode == STORE_TEM) {
-            if (minePOS != 3 && mineMODE != 3)
-                get_storage_keyboard(minePOS, mineMODE);
-        }
-        // STORE完成后复位选择状态
-        if (armMode == STORE) {
-            minePOS  = 3;
-            mineMODE = 3;
-        }
-        if (armMode != lastArmMode)
-            lastArmMode = armMode;
     } else {
-        // ---- 遥控器模式（无键盘输入变化时） ----
+        // 遥控器模式（无键盘输入变化时
 
         // RC_CHASSIS_OR_ARM 拨杆拨下 → 机械臂获得控制权
         if (switch_is_down(rc_p->rc.ch[RC_CHASSIS_OR_ARM])) {
@@ -366,7 +388,6 @@ void get_arm_control_sig(void)
             }
         } else if (switch_is_up(rc_p->rc.ch[RC_CHASSIS_OR_ARM]) && switch_is_down(rc_p->rc.ch[RC_ARM_MODE]) &&
                    arm_controller().isHingeInitialized()) {
-            // RC_CHASSIS_OR_ARM 拨上 + RC_ARM_MODE 拨下 → 仅升降控制模式
             rc_deadband_limit(rc_p->rc.ch[HANDLE_RIGHT_BF], right_BF_channel, GIMBAL_RC_DEADLINE);
             arm_controller().setHingeTargetVelocity(-right_BF_channel * HINGE_ARM_RC_SEN);
         }

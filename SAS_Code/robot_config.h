@@ -23,8 +23,8 @@
 #    ifdef MINER_ARM
 #        define RC_OFFLINE_PROTECT  // 遥控器掉线保护开关（开启此宏，检测到遥控器掉线和数据错误后会清零遥控器通道并重启 dma
 #        define MINER_ARM_1_TO_6_USE_POS_VEL // 开启此宏机械臂 1-6 号（关节）电机使用位置速度模式，否则使用 mit 模式
-// #        define ARM_WITH_NUC // 开启此宏使用位姿和力矩解算
-// #        define USE_ARM_CUSTOM_CONTROLLER // 开启此宏使用自定义控制器，注释此宏切回遥控器/图传键鼠链路
+#        define ARM_WITH_NUC // 开启此宏使用位姿和力矩解算
+#        define USE_ARM_CUSTOM_CONTROLLER // 开启此宏使用自定义控制器，注释此宏切回遥控器/图传键鼠链路
 #    endif
 #endif
 
@@ -58,7 +58,8 @@
 #define HINGE_DOWN KEY_PRESSED_OFFSET_B  // 铰链下降
 
 #ifdef MINER_ARM
-#    define CUSTOM_CONTROLLER_ARM_RX_TIMEOUT_MS 100u
+#    define CUSTOM_CONTROLLER_ARM_RX_TIMEOUT_MS 500u
+#    define CUSTOM_CONTROLLER_ARM_RX_CONTENT_TIMEOUT_MS 100u
 #    define CUSTOM_CONTROLLER_GRIPPER_CLOSE_SIGNAL 0xFFu
 #    define CUSTOM_CONTROLLER_HINGE_UP_SIGNAL 0x01u
 #    define CUSTOM_CONTROLLER_HINGE_DOWN_SIGNAL 0xFFu
@@ -68,8 +69,8 @@
 #    define MINER_ARM_Y_RIGHT KEY_PRESSED_OFFSET_D    // 右平移
 #    define MINER_ARM_Z_UP KEY_PRESSED_OFFSET_E       // 上升
 #    define MINER_ARM_Z_DOWN KEY_PRESSED_OFFSET_Q     // 下降
-#    define MINER_ARM_LASER KEY_PRESSED_OFFSET_SHIFT  // 气泵开关
-#    define MINER_ARM_DIR_MODE KEY_PRESSED_OFFSET_F   // 方向模式
+#    define MINER_ARM_FINE_CTRL KEY_PRESSED_OFFSET_SHIFT  // 精细控制（速度减半）
+#    define MINER_ARM_DIR_MODE  KEY_PRESSED_OFFSET_F     // 切换到平移模式
 
 #    define MINER_ARM_PITCH_UP KEY_PRESSED_OFFSET_W    // 俯仰向上
 #    define MINER_ARM_PITCH_DOWN KEY_PRESSED_OFFSET_S  // 俯仰向下
@@ -77,18 +78,18 @@
 #    define MINER_ARM_YAW_RIGHT KEY_PRESSED_OFFSET_D   // 扭动向右
 #    define MINER_ARM_ROLL_POS KEY_PRESSED_OFFSET_Q    // 滚转正向
 #    define MINER_ARM_ROLL_NEG KEY_PRESSED_OFFSET_E    // 滚转负向
-#    define MINER_ARM_ORI_MODE KEY_PRESSED_OFFSET_G    // 角度模式
-// #    define MINER_ARM_HINGE_MODE KEY_PRESSED_OFFSET_R  // 机械臂铰链模式
+#    define MINER_ARM_ORI_MODE KEY_PRESSED_OFFSET_G    // 切换到姿态模式
 
-#    define MINER_STO_MODE_1 KEY_PRESSED_OFFSET_Q    // 第一个矿位
-#    define MINER_STO_MODE_2 KEY_PRESSED_OFFSET_E    // 第二个矿位
-#    define MINER_ARM_STO_MODE KEY_PRESSED_OFFSET_Z  // 自动放矿
-#    define MINER_ARM_FET_MODE KEY_PRESSED_OFFSET_X  // 自动取矿
+// 夹爪长按控制（防误触）：持续按住达 GRIPPER_LONG_PRESS_MS 后生效
+#    define MINER_GRIPPER_OPEN_KEY  KEY_PRESSED_OFFSET_Z  // 长按张开夹爪
+#    define MINER_GRIPPER_CLOSE_KEY KEY_PRESSED_OFFSET_X  // 长按闭合夹爪
+#    define GRIPPER_LONG_PRESS_MS   300u                  // 夹爪触发所需连续按住时长（ms）
 
-// #    define MINER_ARM_POS_OFF KEY_PRESSED_OFFSET_Q
-// #    define MINER_ARM_POS_ON KEY_PRESSED_OFFSET_W
+// 机械臂铰链（臂模式下有效）
+#    define MINER_ARM_HINGE_UP   KEY_PRESSED_OFFSET_R  // 机械臂铰链上升
+#    define MINER_ARM_HINGE_DOWN KEY_PRESSED_OFFSET_C  // 机械臂铰链下降
 
-#    define CHASSIS_OR_ARM KEY_PRESSED_OFFSET_V  // 切回底盘模式
+#    define CHASSIS_OR_ARM KEY_PRESSED_OFFSET_V  // 底盘模式 ↔ 机械臂模式
 
 #endif
 
