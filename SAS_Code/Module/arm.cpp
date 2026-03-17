@@ -791,7 +791,7 @@ void ArmController::controlStep()
 #endif
 #endif
 
-    sendAllMotorCmd(0);   // 步骤6：发送全部关节电机指令
+    sendAllMotorCmd(1);   // 步骤6：发送全部关节电机指令
     cmdHingeMotor();      // 步骤7：升降电机控制
     if (!is_hinge_init_)
         updateHingeInitState(); // 步骤8：升降未初始化则继续检测
