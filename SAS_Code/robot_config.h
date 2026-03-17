@@ -13,8 +13,8 @@
 // 两者互斥，不可同时开启！
 // =====================================================================
 
-#    define MINER_ARM          // ← 上 c 板
-// #    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
+// #    define MINER_ARM          // ← 上 c 板
+#    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
 
 #    ifdef MINER_GIMBAL_CHASSIS
 
@@ -117,8 +117,8 @@
 // 鼠标控制云台灵敏度设置
 #ifdef MINER_GIMBAL_CHASSIS
 
-#    define YAW_DELTA_MAX_RC 0.01f  // 在5ms内最大角度改变量(遥控器控制)
-#    define PITCH_DELTA_MAX_RC 0.005f
+#    define YAW_DELTA_MAX_RC 0.10f  // 在5ms内最大角度改变量(遥控器控制)
+#    define PITCH_DELTA_MAX_RC 0.08f
 
 #    define PITCH_DELTA_MAX_MOUSE 0.00001f
 #    define YAW_DELTA_MAX_MOUSE 0.00035f
