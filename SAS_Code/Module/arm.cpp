@@ -460,7 +460,7 @@ void ArmController::applyTauGOrMit()
 }
 
 /**
- * @brief 向所有关节电机（[1]~[7]）发送 MIT 控制指令
+ * @brief 向所有关节电机（[1]~[7]）发送控制指令
  *
  * @param interval 每条指令间的延时（ms
  *                 为防止 can 信箱溢出，interval 应大于 0 
@@ -584,6 +584,20 @@ void ArmController::init()
     gripper_hold_ = 0;
     arm_motor[7].setTargetTorque(0.0f);
     sendAllMotorCmd(100); // 发送初始指令，帧间延时100ms防总线拥塞
+}
+
+
+/**
+ * @brief 清除所有电机的错误码
+ */
+void ArmController::clearErr()
+{
+    for (uint8_t i = 1; i <= 7; i++) {
+        DMErr currentErrCode = arm_motor[i].getErrorCode();
+        if (currentErrCode != DMErr::DMErr_ENABLE && 
+            currentErrCode != DMErr::DMErr_DISABLE) // 当电机处于使能 / 失能之外的错误状态时才进行清除
+            arm_motor[i].clearError();
+    }
 }
 
 /**

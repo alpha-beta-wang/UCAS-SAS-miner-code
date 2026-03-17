@@ -10,6 +10,7 @@ public:
     ArmController();
 
     void init();
+    void clearErr();
     void reenableMotors();
     void controlStep();
 

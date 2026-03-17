@@ -13,8 +13,8 @@
 // 两者互斥，不可同时开启！
 // =====================================================================
 
-// #    define MINER_ARM          // ← 上 c 板
-#    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
+#    define MINER_ARM          // ← 上 c 板
+// #    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
 
 #    ifdef MINER_GIMBAL_CHASSIS
 
@@ -22,8 +22,9 @@
 
 #    ifdef MINER_ARM
 // #        define RC_OFFLINE_PROTECT  // 遥控器掉线保护开关（开启此宏，检测到遥控器掉线和数据错误后会清零遥控器通道并重启 dma
-#        define MINER_ARM_1_TO_6_USE_POS_VEL // 开启此宏机械臂 1-6 号（关节）电机使用位置速度模式，否则使用 mit 模式
-#        define ARM_WITH_NUC // 开启此宏使用位姿和力矩解算
+#        define MINER_ARM_1_TO_6_USE_POS_VEL  // 开启此宏机械臂 1-6 号（关节）电机使用位置速度模式，否则使用 mit 模式
+#        define MINER_ARM_ERR_CLEAR  // 开启此宏进行机械臂电机错误自动清除 （日常调试不开启，仅赛场强制清除错误码保证不出错
+// #        define ARM_WITH_NUC // 开启此宏使用位姿和力矩解算
 #        define USE_ARM_CUSTOM_CONTROLLER // 开启此宏使用自定义控制器，注释此宏切回遥控器/图传键鼠链路
 #    endif
 #endif
