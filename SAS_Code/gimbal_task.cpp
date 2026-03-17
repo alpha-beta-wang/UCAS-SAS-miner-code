@@ -74,13 +74,6 @@ void motor_reenable(void)
     }
 }
 
-fp32 radFormat(fp32 rawAngle)
-{
-    while (rawAngle > PI) rawAngle -= (2 * PI);
-    while (rawAngle < (-PI)) rawAngle += (2 * PI);
-    return rawAngle;
-}
-
 void limit_angles(fp32 &yawTargetPos, fp32 &pitchTargetPos)
 {
     // 绝对位置限幅
