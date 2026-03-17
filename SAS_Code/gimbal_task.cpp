@@ -20,21 +20,10 @@ enum HingeInitState : uint8_t {
 };
 static HingeInitState hinge_init_state = HINGE_INIT_DOWN;
 
-// ========== 控制状态变量 ==========
-// struct GimbalState {
-//     float yaw_target_angle = 0.0f;
-//     float pitch_target_angle = 0.0f;
-//     bool zero_output = false;
-//     bool hinge_init = false;
-//     int16_t hinge_revolutions = 0;
-// };
-// static GimbalState gimbal_state;
-
 static betweenTwoSTM_t *between_two_stm_message_p;
 
 static const uint8_t *robotMode;
 // 控制指针
-// static const fromNUC_t *nuc_p; // NUC数据位置。未来制造全自动机器人时需要
 static const remote_control_t *remoteControl_p;  // 图传链路控制
 
 static void init_gimbal_ctrls(void)
@@ -87,18 +76,9 @@ void get_control_angles(void)
     static int16_t yaw_channel = 0, pitch_channel = 0;
     static bool hingeCtrlKey[2] = {0};
 
-    betweenTwoSTMMessage_deadband_limit(between_two_stm_message_p->rc_ch[RC_GIMBAL_YAW], yaw_channel, GIMBAL_RC_DEADLINE); // ？
+    betweenTwoSTMMessage_deadband_limit(between_two_stm_message_p->rc_ch[RC_GIMBAL_YAW], yaw_channel, GIMBAL_RC_DEADLINE);
     betweenTwoSTMMessage_deadband_limit(
-        between_two_stm_message_p->rc_ch[RC_GIMBAL_PITCH], pitch_channel, GIMBAL_RC_DEADLINE); // ？
-
-    // static uint8_t lastMode = ROBOT_STATE_POWERLESS;
-    
-    // 使用SASML中间件库的控制逻辑
-    // if (lastMode != (*robotMode)) {
-    //     gimbal_state.yaw_target_angle = gimbal_yaw_motor.getPosition();
-    //     gimbal_state.pitch_target_angle = gimbal_pitch_motor.getPosition();
-    // }
-    // lastMode = *robotMode;
+        between_two_stm_message_p->rc_ch[RC_GIMBAL_PITCH], pitch_channel, GIMBAL_RC_DEADLINE);
     
     // 云台yaw/pitch控制
     fp32 yawTargetPos = 0.0f;
