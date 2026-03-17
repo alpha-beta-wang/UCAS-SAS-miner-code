@@ -21,7 +21,7 @@
 static int8_t robotAuxiliaryTarget = 0;             // 用于记录机器人的自瞄状态
 static const RC_ctrl_t* rc_p;                       // 遥控器位置指针，需要初始化
 static const remote_control_t* remoteControl_p; //图传链路控制
-static uint8_t robotState = ROBOT_STATE_POWERLESS;  // 机器人初始状态
+static uint8_t robotState = ROBOT_STATE_COMMON;  // 机器人初始状态
 static uint8_t keyBoardAndMouseHasChanged = 0;      // 记录是否有键盘鼠标操作，避免遥控器的指令把键盘鼠标的指令覆盖了
 static uint16_t data123;
 
@@ -92,17 +92,17 @@ void robot_total_mode_task(void const* pvParameters) {
         if (toe_is_error(MINI_PC_TOE)) {
             robotAuxiliaryTarget = 0;
         }
-        if (toe_is_error(DBUS_TOE)) {
-            robotState = ROBOT_STATE_POWERLESS;
-        }
+        // if (toe_is_error(DBUS_TOE)) {
+        //     robotState = ROBOT_STATE_POWERLESS;
+        // }
         
         // 强制无力
         if (switch_is_down(rc_p->rc.ch[RC_POWERLESS])) {
             robotState = ROBOT_STATE_POWERLESS;
         }
-        if(rc_is_powerless()){
-            robotState = ROBOT_STATE_AUTO;
-        }
+        // if(rc_is_powerless()){
+        //     robotState = ROBOT_STATE_AUTO;
+        // }
         
         osDelay(ROBOT_MODE_TASK_TIME);
     }
