@@ -462,8 +462,8 @@ void ArmController::applyTauGOrMit()
 /**
  * @brief 向所有关节电机（[1]~[7]）发送 MIT 控制指令
  *
- * @param interval 每条指令间的延时（ms），
- *                 初始化时传 100 防止总线拥塞，正常控制传 0。
+ * @param interval 每条指令间的延时（ms
+ *                 为防止 can 信箱溢出，interval 应大于 0 
  */
 void ArmController::sendAllMotorCmd(uint32_t interval)
 {
@@ -551,13 +551,18 @@ void ArmController::init()
 #endif
     }
 
-    // 步骤3：连续发送两轮模式切换（提升电机响应可靠性
-    // for (uint8_t j = 0; j < 2; j++) {
-    //     for (uint8_t i = 1; i <= 7; i++) {
-    //         arm_motor[i].switchControlMode(getJointControlMode(i));
-    //         osDelay(10);
-    //     }
-    // }
+    // 步骤3：带重试的进行模式切换
+    for (uint8_t i = 1; i <= 7; i++) {
+        const DMControlMode target_mode = getJointControlMode(i);
+        uint8_t mode_retry = 0;
+        do { // 模式一致性校验：若反馈模式与目标模式不一致，则迭代“切模式+使能”最多5次
+            arm_motor[i].switchControlMode(target_mode);
+            osDelay(10);
+            mode_retry++;
+        } while (arm_motor[i].getControlMode() != target_mode && mode_retry < 5)
+    }
+
+    osDelay(200); // 等待所有电机完成模式切换（避免可能存在的边切模式边使能导致后续电机切换不成功
 
     // 步骤4：带重试地逐个使能电机，等待确认使能成功
     for (uint8_t i = 1; i <= 7; i++) {
