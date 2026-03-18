@@ -9,7 +9,7 @@ uint8_t err[7] = {0};                               // 各关节错误码（预�
 uint8_t enableArm_NOT_HAL_OK[7] = {2, 2, 2, 2, 2, 2, 2}; // 使能指令HAL返回值（2=未执行）
 uint8_t can_cmd_HAL_OK[7] = {2, 2, 2, 2, 2, 2, 2};        // CAN发送指令HAL返回值（2=未执行）
 
-namespace {
+// namespace {
 DMMotor arm_motor[8] = {
     DMMotor(0, 0, &hcan2, MotorType::DM10010),
     DMMotor(CAN_ARM1_MST_ID, CAN_ARM1_SLV_ID, &hcan2, MotorType::DM10010),
@@ -24,7 +24,7 @@ DMMotor arm_motor[8] = {
 DJIMotor hinge_motor(CAN_ARM_LIFTING_ID - 0x200, &hcan2, MotorType::DJI_C620);
 Pid speed_pid(PidMode::Position, 20.0f, 10.0f, 0.05f, 10000.0f, 1000.0f);
 DJISpeedCtrl speed_ctrl(&hinge_motor, speed_pid);
-}  // namespace
+// }  // namespace
 
 /**
  * @brief ArmController 构造函数
@@ -597,6 +597,7 @@ void ArmController::clearErr()
         if (currentErrCode != DMErr::DMErr_ENABLE && 
             currentErrCode != DMErr::DMErr_DISABLE) // 当电机处于使能 / 失能之外的错误状态时才进行清除
             arm_motor[i].clearError();
+            osDelay(1);
     }
 }
 
