@@ -559,7 +559,7 @@ void ArmController::init()
             arm_motor[i].switchControlMode(target_mode);
             osDelay(10);
             mode_retry++;
-        } while (arm_motor[i].getControlMode() != target_mode && mode_retry < 5)
+        } while (arm_motor[i].getControlMode() != target_mode && mode_retry < 5);
     }
 
     osDelay(200); // 等待所有电机完成模式切换（避免可能存在的边切模式边使能导致后续电机切换不成功

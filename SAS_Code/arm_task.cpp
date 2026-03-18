@@ -433,7 +433,7 @@ void arm_task(void const* pvParameters)
 
     while (1) {
         CAN_board_send();              // 向底盘板同步遥控数据
-#ifdef MINER_ARM_ERR_CLEAR
+#ifdef MINER_ARM_ERR_AUTO_CLEAR
         arm_controller().clearErr(); // 周期性清除错误标志（预防偶发错误导致的失控
 #endif
         arm_controller().reenableMotors(); // 周期性重使能（防掉使能）
