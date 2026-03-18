@@ -282,37 +282,48 @@ void ArmController::closeGripper()
  */
 void ArmController::updateGripperTorque()
 {
-    if (gripper_cmd_ == GRIPPER_CMD_OPEN) {
-        gripper_hold_ = 0;           // 清除保持状态
-        gripper_stall_cnt_ = 0;      // 清除堵转计数
-        gripper_torque_target_ = GRIPPER_OPEN_TORQUE; // 张开力矩
-    } else if (gripper_cmd_ == GRIPPER_CMD_CLOSE) {
-        if (!gripper_hold_) {
-            // 检测夹爪堵转：速度低于阈值则累积计数
+    static GripperCmd lastCmd = GRIPPER_CMD_NONE;
+
+    if (!gripper_hold_) {
+            // 检测夹爪到位：速度低于阈值则累积计数
             if (fabsf(arm_motor[7].getVelocity()) < GRIPPER_STALL_VEL_RAD_S)
                 gripper_stall_cnt_++;
             else
                 gripper_stall_cnt_ = 0;
 
-            // 连续堵转帧数超过阈值，进入保持模式
+            // 连续到位帧数超过阈值，进入保持模式
             if (gripper_stall_cnt_ >= GRIPPER_STALL_COUNT)
                 gripper_hold_ = 1;
-        }
+    }
 
-        // 保持模式用较小力矩维持抓取，否则用大力矩迅速闭合
+    if (gripper_cmd_ == GRIPPER_CMD_OPEN) {
+        if (lastCmd != GRIPPER_CMD_OPEN) {
+            gripper_hold_ = 0;           // 清除保持状态
+            gripper_stall_cnt_ = 0;      // 清除堵转计数
+        }
+        gripper_torque_target_ = gripper_hold_ ? GRIPPER_OPEN_TORQUE_HOLD : GRIPPER_OPEN_TORQUE_HIGH;
+
+    } else if (gripper_cmd_ == GRIPPER_CMD_CLOSE) {
+
+        if (lastCmd != GRIPPER_CMD_CLOSE) {
+            gripper_hold_ = 0;           // 清除保持状态
+            gripper_stall_cnt_ = 0;      // 清除堵转计数
+        }
+        // 保持模式用较小力矩维持抓取（防止电机过温），否则用大力矩迅速闭合
         gripper_torque_target_ = gripper_hold_ ? -GRIPPER_CLOSE_TORQUE_HOLD : -GRIPPER_CLOSE_TORQUE_HIGH;
     }
 
     // 对力矩目标值进行斜坡限速，每帧最大变化量 = ramp_rate * dt
-    const fp32 max_step = GRIPPER_TORQUE_RAMP_RATE * ARM_TASK_CTRL_PERIOD_S;
-    fp32 delta = gripper_torque_target_ - gripper_torque_cmd_;
-    if (delta > max_step)
-        delta = max_step;
-    else if (delta < -max_step)
-        delta = -max_step;
-    gripper_torque_cmd_ += delta;
+    // const fp32 max_step = GRIPPER_TORQUE_RAMP_RATE * ARM_TASK_CTRL_PERIOD_S;
+    // fp32 delta = gripper_torque_target_ - gripper_torque_cmd_;
+    // if (delta > max_step)
+    //     delta = max_step;
+    // else if (delta < -max_step)
+    //     delta = -max_step;
+    // gripper_torque_cmd_ += delta;
 
-    arm_motor[7].setTargetTorque(gripper_torque_cmd_);
+    // arm_motor[7].setTargetTorque(gripper_torque_cmd_);
+    arm_motor[7].setTargetTorque(gripper_torque_target_);
 }
 
 /**
@@ -577,7 +588,7 @@ void ArmController::init()
     // 步骤5：启动升降电机回零，重置夹爪状态
     hinge_motor.setTargetVelocity(HINGE_ARM_SPD_MAX_RC); // 以最大速度驱动升降回零
     is_hinge_init_ = 0;
-    gripper_cmd_ = GRIPPER_CMD_NONE;
+    gripper_cmd_ = GRIPPER_CMD_OPEN; // 初始指令：张开夹爪
     gripper_torque_target_ = 0.0f;
     gripper_torque_cmd_ = 0.0f;
     gripper_stall_cnt_ = 0;

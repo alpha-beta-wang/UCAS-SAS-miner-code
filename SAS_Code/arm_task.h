@@ -50,9 +50,10 @@
 
 // 夹爪力控参数（单位：N·m
 // 关闭阶段先用较大力矩，检测到位后切到保持力矩
-#define GRIPPER_OPEN_TORQUE 2.0f
-#define GRIPPER_CLOSE_TORQUE_HIGH 6.0f
-#define GRIPPER_CLOSE_TORQUE_HOLD 2.0f
+#define GRIPPER_OPEN_TORQUE_HIGH 0.2f
+#define GRIPPER_OPEN_TORQUE_HOLD 0.02f
+#define GRIPPER_CLOSE_TORQUE_HIGH 0.6f
+#define GRIPPER_CLOSE_TORQUE_HOLD 0.05f
 // 夹爪力矩斜坡（单位：N·m/s
 #define GRIPPER_TORQUE_RAMP_RATE 30.0f
 // 夹爪到位判断（速度阈值 + 连续计数
