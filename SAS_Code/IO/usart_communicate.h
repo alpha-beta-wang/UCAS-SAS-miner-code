@@ -10,14 +10,9 @@
 extern "C" {
 #endif
 
-#define MESSAGE_START 'S'  // 开始标志
-#define MESSAGE_END 'E'    // 结束标志
-
-#define NUC_DATA_AVAILABLE 1
-#define NUC_DATA_NOT_AVAILABLE 0
-
-#define NUCINFO_FRAME_LENGTH 40
-#define NUCINFO_RX_BUF_NUM 2 * NUCINFO_FRAME_LENGTH
+// 接收缓冲区大小设定
+#define USART1_INFO_FRAME_LENGTH 40 // 按经验设置，需足够容纳一帧数据
+#define USART1_INFO_RX_BUF_NUM 2 * USART1_INFO_FRAME_LENGTH
 
 #define CUSTOM_CONTROLLER_ARM_JOINT_COUNT 6
 

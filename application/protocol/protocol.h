@@ -32,7 +32,6 @@ typedef enum
   RFID_STATUS_CMD_ID = 0X0209,
   STUDENT_INTERACTIVE_DATA_CMD_ID = 0x0301,
   CUSTOM_ROBOT_CMD_ID=0x0302,
-  GRAPHIC_LINK_REMOTE_CONTROL_DATA_CMD_ID = 0x0304,
   IDCustomData,
 } referee_cmd_id_t;
 typedef  struct

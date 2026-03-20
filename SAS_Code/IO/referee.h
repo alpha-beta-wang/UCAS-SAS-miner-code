@@ -175,15 +175,22 @@ typedef __packed struct
     uint8_t data[32];
 } ext_download_stream_data_t;
 
-typedef __packed struct  // 0304
+typedef __packed struct // 官方遥控器 & 键鼠控制
 {
+    uint16_t ch[4];
+    uint8_t switch_position;
+    uint8_t pause_button_down;
+    uint8_t custom_button_left_down;
+    uint8_t custom_button_right_down;
+    uint8_t trigger_button_down;
+    uint16_t dial_value;
     int16_t mouse_x;
     int16_t mouse_y;
     int16_t mouse_z;
-    int8_t left_button_down;
-    int8_t right_button_down;
+    uint8_t left_button_down;
+    uint8_t right_button_down;
+    uint8_t mouse_middle_button_down;
     uint16_t keyboard_value;
-    uint16_t reserved;
 } remote_control_t;
 
 extern void init_referee_struct_data(void);
@@ -192,7 +199,6 @@ int game_not_started(void);
 void get_power_limit(uint16_t *powerLimit);
 extern void get_chassis_power_and_buffer(fp32 *power, fp32 *buffer);
 const remote_control_t *get_usart_remote_control_p(void);
-const custom_robot_data_t *get_custom_robot_P(void);
 uint8_t get_robot_id(void);
 // #ifdef SENTRY_CHASSIS
 uint16_t get_shoot_heat_limit(void);

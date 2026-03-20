@@ -8,7 +8,6 @@
 #include "string.h"
 #include "bsp_usart.h"
 #include "referee.h"   
-#include "protocol.h"
 #include "CRC8_CRC16.h"
 #include "robot_config.h"
 
@@ -19,10 +18,14 @@
 //***************全局变量*******************************//
 extern UART_HandleTypeDef huart1;
 extern DMA_HandleTypeDef hdma_usart1_rx;
-static uint8_t nucinfo_rx_buf[2][NUCINFO_RX_BUF_NUM]; //防止DMA传输越界
+static uint8_t nucinfo_rx_buf[2][USART1_INFO_RX_BUF_NUM]; //防止DMA传输越界
 static remote_control_t remote_control; //裁判系统图传链路
 static custom_robot_data_t custom_robot_p;
 static custom_controller_arm_cmd_t custom_controller_arm_cmd;
+
+#define UART1_REMOTE_FRAME_HEADER_0 0xA9u
+#define UART1_REMOTE_FRAME_HEADER_1 0x53u
+#define UART1_REMOTE_FRAME_LENGTH   21u
 
 void USART_com_init(uint8_t *rx1_buf, uint8_t *rx2_buf, uint16_t dma_buf_num)
 {
@@ -65,7 +68,7 @@ void USART_com_init(uint8_t *rx1_buf, uint8_t *rx2_buf, uint16_t dma_buf_num)
 // 提供高层次封装
 void usart_control_init(void)
 {
-    USART_com_init(nucinfo_rx_buf[0], nucinfo_rx_buf[1], NUCINFO_RX_BUF_NUM);
+    USART_com_init(nucinfo_rx_buf[0], nucinfo_rx_buf[1], USART1_INFO_RX_BUF_NUM);
 }
 
 //图传链路串口中断
@@ -74,6 +77,90 @@ void usart_control_init(void)
 static uint16_t unpack_u16_be(const uint8_t *data)
 {
     return ((uint16_t)data[0] << 8) | data[1];
+}
+
+static uint32_t extract_unsigned_bits(const uint8_t *buf, uint16_t bit_offset, uint8_t bit_width)
+{
+    uint8_t bit_index = 0;
+    uint32_t value = 0;
+
+    if (buf == NULL || bit_width == 0u || bit_width > 32u)
+    {
+        return 0u;
+    }
+
+    for (bit_index = 0; bit_index < bit_width; bit_index++)
+    {
+        const uint16_t absolute_bit = bit_offset + bit_index;
+        const uint8_t byte_value = buf[absolute_bit / 8u];
+        const uint8_t bit_value = (byte_value >> (absolute_bit % 8u)) & 0x01u;
+        value |= ((uint32_t)bit_value << bit_index);
+    }
+
+    return value;
+}
+
+static int32_t extract_signed_bits(const uint8_t *buf, uint16_t bit_offset, uint8_t bit_width)
+{
+    uint32_t value = extract_unsigned_bits(buf, bit_offset, bit_width);
+
+    if (bit_width == 0u || bit_width >= 32u)
+    {
+        return (int32_t)value;
+    }
+
+    if ((value & (1u << (bit_width - 1u))) != 0u)
+    {
+        value |= (~0u << bit_width);
+    }
+
+    return (int32_t)value;
+}
+
+static uint8_t decode_remote_control_frame(const uint8_t *frame, uint16_t frame_len, remote_control_t *decoded)
+{
+    remote_control_t temp = {0};
+
+    if (frame == NULL || decoded == NULL)
+    {
+        return 0u;
+    }
+
+    if (frame_len != UART1_REMOTE_FRAME_LENGTH)
+    {
+        return 0u;
+    }
+
+    if (frame[0] != UART1_REMOTE_FRAME_HEADER_0 || frame[1] != UART1_REMOTE_FRAME_HEADER_1)
+    {
+        return 0u;
+    }
+
+    if (verify_CRC16_check_sum((uint8_t *)frame, frame_len) == 0u)
+    {
+        return 0u;
+    }
+
+    temp.ch[0] = (uint16_t)extract_unsigned_bits(frame, 16u, 11u);
+    temp.ch[1] = (uint16_t)extract_unsigned_bits(frame, 27u, 11u);
+    temp.ch[2] = (uint16_t)extract_unsigned_bits(frame, 38u, 11u);
+    temp.ch[3] = (uint16_t)extract_unsigned_bits(frame, 49u, 11u);
+    temp.switch_position = (uint8_t)extract_unsigned_bits(frame, 60u, 2u);
+    temp.pause_button_down = (uint8_t)extract_unsigned_bits(frame, 62u, 1u);
+    temp.custom_button_left_down = (uint8_t)extract_unsigned_bits(frame, 63u, 1u);
+    temp.custom_button_right_down = (uint8_t)extract_unsigned_bits(frame, 64u, 1u);
+    temp.dial_value = (uint16_t)extract_unsigned_bits(frame, 65u, 11u);
+    temp.trigger_button_down = (uint8_t)extract_unsigned_bits(frame, 76u, 1u);
+    temp.mouse_x = (int16_t)extract_signed_bits(frame, 80u, 16u);
+    temp.mouse_y = (int16_t)extract_signed_bits(frame, 96u, 16u);
+    temp.mouse_z = (int16_t)extract_signed_bits(frame, 112u, 16u);
+    temp.left_button_down = (uint8_t)(extract_unsigned_bits(frame, 128u, 2u) != 0u);
+    temp.right_button_down = (uint8_t)(extract_unsigned_bits(frame, 130u, 2u) != 0u);
+    temp.mouse_middle_button_down = (uint8_t)(extract_unsigned_bits(frame, 132u, 2u) != 0u);
+    temp.keyboard_value = (uint16_t)extract_unsigned_bits(frame, 136u, 16u);
+
+    *decoded = temp;
+    return 1u;
 }
 
 /// @brief 解析自定义控制器命令 
@@ -133,20 +220,6 @@ static void update_custom_controller_arm_cmd(void)
 static void process_referee_imaTr_cmd(uint16_t cmd_id, const uint8_t *payload, uint16_t payload_len)
 {
     switch (cmd_id) {
-        case GRAPHIC_LINK_REMOTE_CONTROL_DATA_CMD_ID:
-        {
-            if (payload_len < sizeof(remote_control_t)) {
-                return;
-            }
-
-            memcpy(&remote_control, payload, sizeof(remote_control_t));
-            detect_hook(REFEREE_CONTROL_TOE);
-#ifdef LED_USART
-            aRGB_led_show(0xFF00FF00);
-#endif
-        }
-        break;
-
         case CUSTOM_ROBOT_CMD_ID:
         {
             if (payload_len < sizeof(custom_robot_p)) {
@@ -179,12 +252,35 @@ static void process_referee_imaTr_rx_buffer(uint8_t *rx_buf, uint16_t rx_len)
     // 1. 恰好缓冲区最后一字节为一帧末尾，该帧处理结束后 offset 指向缓冲区末尾，剩余 0 字节，退出
     // 2. 正常处理完所有帧后，缓冲区末尾只剩几个字节（可能是下一帧的开头被截断，剩余部分在下一次 DMA 中断里），这几个字节连帧头都放不下，丢弃该段内容，循环退出，等待下次中断
     // 3. 接收了大量坏数据/噪声数据，缓冲区内没有合法帧，每次都 offset++ 往后找 0xA5，最终 offset 推到了接近末尾，剩余字节不足以构成最小帧，循环退出丢弃这段数据
-    while ((offset + REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CMD_SIZE + REF_PROTOCOL_CRC16_SIZE) <= rx_len) {
+    while (offset < rx_len) {
         frame_header_struct_t header;
         uint16_t cmd_id = 0;
         uint16_t frame_len = 0;
         uint16_t payload_len = 0;
         uint16_t index = 0;
+
+        // 优先解析键鼠控制帧：A9 53 + 21字节固定长度
+        if ((offset + UART1_REMOTE_FRAME_LENGTH) <= rx_len &&
+            rx_buf[offset] == UART1_REMOTE_FRAME_HEADER_0 &&
+            rx_buf[offset + 1u] == UART1_REMOTE_FRAME_HEADER_1)
+        {
+            if (decode_remote_control_frame(rx_buf + offset, UART1_REMOTE_FRAME_LENGTH, &remote_control))
+            {
+                detect_hook(REFEREE_CONTROL_TOE);
+#ifdef LED_USART
+                aRGB_led_show(0xFF00FF00);
+#endif
+                offset += UART1_REMOTE_FRAME_LENGTH;
+                continue;
+            }
+
+            offset++;
+            continue;
+        }
+
+        if ((offset + REF_PROTOCOL_HEADER_SIZE + REF_PROTOCOL_CMD_SIZE + REF_PROTOCOL_CRC16_SIZE) > rx_len) {
+            break;
+        }
 
         if (rx_buf[offset] != HEADER_SOF) {
             offset++;
@@ -260,11 +356,11 @@ void USART1_IRQHandler(void)
 
             //get receive data length, length = set_data_length - remain_length
             //获取接收数据长度,长度 = 设定长度 - 剩余长度
-            this_time_rx_len = NUCINFO_RX_BUF_NUM- hdma_usart1_rx.Instance->NDTR;
+            this_time_rx_len = USART1_INFO_RX_BUF_NUM- hdma_usart1_rx.Instance->NDTR;
 
             //reset set_data_lenght
             //重新设定数据长度
-            hdma_usart1_rx.Instance->NDTR = NUCINFO_RX_BUF_NUM;
+            hdma_usart1_rx.Instance->NDTR = USART1_INFO_RX_BUF_NUM;
 
             //set memory buffer 1
             //设定缓冲??1
@@ -284,11 +380,11 @@ void USART1_IRQHandler(void)
 
             //get receive data length, lengh = set_data_length - remain_length
             //获取接收数据长度,长度 = 设定长度 - 剩余长度
-            this_time_rx_len = NUCINFO_RX_BUF_NUM - hdma_usart1_rx.Instance->NDTR;
+            this_time_rx_len = USART1_INFO_RX_BUF_NUM - hdma_usart1_rx.Instance->NDTR;
 
             //reset set_data_lenght
             //重新设定数据长度
-            hdma_usart1_rx.Instance->NDTR = NUCINFO_RX_BUF_NUM;
+            hdma_usart1_rx.Instance->NDTR = USART1_INFO_RX_BUF_NUM;
 
             //set memory buffer 
             //设定缓冲
@@ -330,8 +426,4 @@ uint8_t custom_controller_arm_cmd_content_is_fresh(uint32_t timeout_ms)
     }
 
     return (HAL_GetTick() - custom_controller_arm_cmd.content_update_tick) <= timeout_ms;
-}
-
-const custom_robot_data_t* get_custom_robot_P(void){
-    return &custom_robot_p;
 }
