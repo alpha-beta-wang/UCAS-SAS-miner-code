@@ -51,6 +51,11 @@ static void init_gimbal_ctrls(void)
     hinge_init_state = HINGE_INIT_DOWN;
 }
 
+void motor_err_clear(void) {
+    gimbal_yaw_motor.clearError();
+    gimbal_pitch_motor.clearError();
+}
+
 void motor_reenable(void)
 {
     static uint8_t count = 0;
@@ -222,6 +227,9 @@ extern "C" void gimbal_with_IMU_task(void const *pvParameters)
     remoteControl_p = get_usart_remote_control_p();
     
     while (1) {
+#ifdef GIMBAL_ERR_AUTO_CLEAR
+        motor_err_clear(); // 周期性清除错误标志（预防偶发错误导致的失控
+#endif
         motor_reenable();
         get_control_angles();    // 获取目标角度
 
