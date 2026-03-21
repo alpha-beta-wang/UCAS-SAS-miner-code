@@ -92,8 +92,8 @@ void get_control_angles(void)
             // 官方遥控器：在拥有控制权且拨杆 C/N 位置时，摇杆控制云台朝向；否则锁定当前位置
             if (between_two_stm_message_p->official_switch_position == OFFICIAL_REMOTE_SWITCH_C) {
                 const fp32 speed_scale = (fp32)between_two_stm_message_p->official_speed_scale / 100.0f;
-                yawTargetPos += official_yaw_channel * YAW_RC_SEN * speed_scale;
-                pitchTargetPos += official_pitch_channel * PITCH_RC_SEN * speed_scale;
+                yawTargetPos = gimbal_yaw_motor.getPosition() + official_yaw_channel * YAW_RC_SEN * speed_scale;
+                pitchTargetPos = gimbal_pitch_motor.getPosition() + official_pitch_channel * PITCH_RC_SEN * speed_scale;
             }
         } else {
             // 键鼠控制
