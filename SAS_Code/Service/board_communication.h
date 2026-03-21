@@ -3,7 +3,8 @@
 
 #include <string.h>
 
-// C++头文件必须在 extern "C" 之前包含
+#define BOARD_COMM_FRAME_COUNT 5
+
 #ifdef __cplusplus
 #include "can_link.h"
 #include "service_can.h"
@@ -24,6 +25,11 @@ typedef struct
     uint8_t whetherKeyChange;  // 双板通讯的键鼠信号是否改变
     int16_t mouseX;
     int16_t mouseY;
+    uint8_t official_has_control;
+    uint8_t official_switch_position;
+    uint16_t official_speed_scale;
+    uint8_t official_chassis_mode;
+    int16_t official_rc_ch[4];
 } betweenTwoSTM_t;
 
 #ifdef __cplusplus

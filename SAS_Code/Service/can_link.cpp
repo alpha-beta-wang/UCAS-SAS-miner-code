@@ -94,6 +94,7 @@ bool CanLink::send(void* data)
             all_success = false;
             // 继续发送剩余帧，不中断
         }
+        osDelay(5); //发送间隔，避免 can 信箱溢出
     }
     
     return all_success;

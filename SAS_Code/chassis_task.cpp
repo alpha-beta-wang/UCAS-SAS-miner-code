@@ -292,6 +292,25 @@ static void parseChassisControl(const betweenTwoSTM_t* msg, uint8_t robotMode,
         return;
     }
     else{
+        // 官方遥控器
+        if (msg->official_has_control) {
+            if (msg->official_switch_position == OFFICIAL_REMOTE_SWITCH_C) {
+                int16_t vx_channel = 0;
+                int16_t lateral_channel = 0;
+                const fp32 speed_scale = (fp32)msg->official_speed_scale / 100.0f;
+
+                betweenTwoSTMMessage_deadband_limit(msg->official_rc_ch[RC_CHASSIS_X], vx_channel, CHASSIS_RC_DEADLINE);
+                betweenTwoSTMMessage_deadband_limit(msg->official_rc_ch[RC_CHASSIS_Y_OR_W], lateral_channel, CHASSIS_RC_DEADLINE);
+
+                vx =  vx_channel * CHASSIS_SPEED_OFFICIAL_RC * speed_scale;
+                if (msg->official_chassis_mode == OFFICIAL_REMOTE_CHASSIS_MODE_ROTATE) {
+                    w = -lateral_channel * CHASSIS_OMEGA_OFFICIAL_RC * speed_scale;
+                } else {
+                    vy = -lateral_channel * CHASSIS_SPEED_OFFICIAL_RC * speed_scale;
+                }
+            }
+            return;
+        }
         // 键盘
         if (msg->whetherKeyChange && !msg->chassisOrArm) {
             if (msg->keyboard_value & CHASSIS_FORTH)
