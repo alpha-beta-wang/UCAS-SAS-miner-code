@@ -29,6 +29,7 @@ extern "C" {
 
 #include "drv_can.h"
 #include "main.h"
+#include "cmsis_os.h"
 #include "struct_typedef.h"
 
 #ifdef __cplusplus

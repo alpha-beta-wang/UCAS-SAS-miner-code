@@ -28,7 +28,7 @@ typedef enum {
     CAN_G_STM1_CAN_ID = 0x2FF,  // 双主板通信通道
     CAN_G_STM2_CAN_ID = 0x2FE,
     CAN_G_STM3_CAN_ID = 0x2FD,
-    CAN_G_STM4_CAN_ID = 0x2FC,
+    CAN_G_STM4_CAN_ID = 0x2FA,
     CAN_G_STM5_CAN_ID = 0x2FB,
 
     // CHASSIS — can1 

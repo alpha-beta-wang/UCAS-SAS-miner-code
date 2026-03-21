@@ -58,7 +58,7 @@ void pack_board_comm_data(void* data, CanFrame* frames, uint8_t* count)
     frames[2].data[6] = 0;
     frames[2].data[7] = 0;
 
-    // 第四帧 (0x2FC): 官方遥控器控制状态
+    // 第四帧 (0x2FA): 官方遥控器控制状态
     frames[3].id = CAN_G_STM4_CAN_ID;
     frames[3].len = 8;
     frames[3].data[0] = msg->official_has_control;
