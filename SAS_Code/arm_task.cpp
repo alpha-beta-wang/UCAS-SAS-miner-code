@@ -145,13 +145,13 @@ static void apply_official_remote_arm_control(void)
     if (official_remote_get_arm_mode() == OFFICIAL_REMOTE_ARM_MODE_ORIENTATION) {
         armMode = ORIENTATION;
         get_orientation_control(left_LR_channel * ORIENTATION_RC_SEN * speed_scale,
-                                left_BF_channel * ORIENTATION_RC_SEN * speed_scale,
+                                -left_BF_channel * ORIENTATION_RC_SEN * speed_scale,
                                 right_LR_channel * ORIENTATION_RC_SEN * speed_scale);
     } else {
         armMode = DIRECTION;
-        get_direction_control(left_BF_channel * TRANSLATION_RC_SEN * speed_scale,
-                              left_LR_channel * TRANSLATION_RC_SEN * speed_scale,
-                              right_BF_channel * TRANSLATION_RC_SEN * speed_scale);
+        get_direction_control(-left_BF_channel * TRANSLATION_RC_SEN * speed_scale,
+                              -left_LR_channel * TRANSLATION_RC_SEN * speed_scale,
+                              -right_LR_channel * TRANSLATION_RC_SEN * speed_scale);
     }
 
     // 夹爪控制：在拥有控制权且拨杆 C 位置时，按下右自定义键闭合夹爪；否则张开
