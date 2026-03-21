@@ -367,12 +367,10 @@ void get_arm_control_sig(void)
     //   X 持续按住 ≥ GRIPPER_LONG_PRESS_TICKS 周期 → 闭合
     if (key_active) {
         if (kv & MINER_GRIPPER_OPEN_KEY) {
-            gripper_open_ticks  = (gripper_open_ticks  < GRIPPER_LONG_PRESS_TICKS + 1u)
-                                  ? gripper_open_ticks  + 1u : gripper_open_ticks;
+            gripper_open_ticks++;
             gripper_close_ticks = 0;
         } else if (kv & MINER_GRIPPER_CLOSE_KEY) {
-            gripper_close_ticks = (gripper_close_ticks < GRIPPER_LONG_PRESS_TICKS + 1u)
-                                  ? gripper_close_ticks + 1u : gripper_close_ticks;
+            gripper_close_ticks++;
             gripper_open_ticks  = 0;
         } else {
             gripper_open_ticks  = 0;

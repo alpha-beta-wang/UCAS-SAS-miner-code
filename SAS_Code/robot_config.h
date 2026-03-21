@@ -84,7 +84,7 @@
 // 夹爪长按控制（防误触）：持续按住达 GRIPPER_LONG_PRESS_MS 后生效
 #    define MINER_GRIPPER_OPEN_KEY  KEY_PRESSED_OFFSET_Z  // 长按张开夹爪
 #    define MINER_GRIPPER_CLOSE_KEY KEY_PRESSED_OFFSET_X  // 长按闭合夹爪
-#    define GRIPPER_LONG_PRESS_MS   300u                  // 夹爪触发所需连续按住时长（ms）
+#    define GRIPPER_LONG_PRESS_MS   30                  // 夹爪触发所需连续按住时长（ms
 
 // 机械臂铰链（臂模式下有效）
 #    define MINER_ARM_HINGE_UP   KEY_PRESSED_OFFSET_R  // 机械臂铰链上升
@@ -106,8 +106,8 @@
 #    define CHASSIS_MAX_NUC_OMEGA 0.5f * PI  // 单位为rad/s
 #    define CHASSIS_WITH_SUPPER_CAP 2        // 使用超级电容时的增益倍数
 
-#    define CHASSIS_KEYBOARD_SPEED 1500.0f    // 使用键盘时的速度
-#    define CHASSIS_KEYBOARD_OMEGA 1.5f * PI  // 使用键盘时的速度
+#    define CHASSIS_KEYBOARD_SPEED 300.0f    // 使用键盘时的速度
+#    define CHASSIS_KEYBOARD_OMEGA 0.6f * PI  // 使用键盘时的速度
 
 #    define CHASSIS_SPEED_RC -(CHASSIS_MAX_SPEED / RC_CH_MAX)
 #    define CHASSIS_OMEGA_RC -(CHASSIS_MAX_OMEGA / RC_CH_MAX)
@@ -123,8 +123,8 @@
 #    define YAW_DELTA_MAX_RC 0.10f  // 在5ms内最大角度改变量(遥控器控制)
 #    define PITCH_DELTA_MAX_RC 0.08f
 
-#    define PITCH_DELTA_MAX_MOUSE 0.00001f
-#    define YAW_DELTA_MAX_MOUSE 0.00035f
+#    define PITCH_DELTA_MAX_MOUSE 0.0008f
+#    define YAW_DELTA_MAX_MOUSE 0.0035f
 #    define YAW_RC_SEN (-YAW_DELTA_MAX_RC / RC_CH_MAX)
 #    define PITCH_RC_SEN (-PITCH_DELTA_MAX_RC / RC_CH_MAX)
 #    define YAW_OFFICIAL_RC_SEN (-1.5 * YAW_DELTA_MAX_RC / RC_CH_MAX)

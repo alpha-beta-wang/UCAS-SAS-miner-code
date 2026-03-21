@@ -102,9 +102,10 @@ void get_control_angles(void)
             }
         } else {
             // 键鼠控制
-            yawTargetPos = gimbal_yaw_motor.getPosition() + between_two_stm_message_p->mouseX * YAW_MOUSE_SEN * 0.5f;
-            pitchTargetPos = gimbal_pitch_motor.getPosition() + between_two_stm_message_p->mouseY * PITCH_MOUSE_SEN * 3.0f;
+            yawTargetPos = gimbal_yaw_motor.getPosition() + between_two_stm_message_p->mouseX * YAW_MOUSE_SEN;
+            pitchTargetPos = gimbal_pitch_motor.getPosition() + between_two_stm_message_p->mouseY * PITCH_MOUSE_SEN;
 
+            // 遥控器控制
             if (!switch_is_down(between_two_stm_message_p->switch_A) && switch_is_up(between_two_stm_message_p->switch_B)) {
                 yawTargetPos = gimbal_yaw_motor.getPosition() + (yaw_channel * YAW_RC_SEN);
                 pitchTargetPos = gimbal_pitch_motor.getPosition() + (pitch_channel * PITCH_RC_SEN);

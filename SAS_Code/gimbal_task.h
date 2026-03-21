@@ -56,7 +56,7 @@ extern "C" {
 #    define HINGE_SPD_MAX_RC 10.0f
 #    define HINGE_RC_SEN (HINGE_SPD_MAX_RC / RC_CH_MAX)
 
-#    define HINGE_DELTA_MAX_KEY 500.0f  // 在5ms内最大改变量（键鼠控制） 待测
+#    define HINGE_DELTA_MAX_KEY 15.0f  // 在5ms内最大改变量（键鼠控制
 
 // 铰链初始化参数
 #    define GIMBAL_HINGE_INIT_WAIT_TICKS 80

@@ -287,6 +287,8 @@ static void parseChassisControl(const betweenTwoSTM_t* msg, uint8_t robotMode,
     vx = 0;
     vy = 0;
     w = 0;
+
+    static bool chassis_control_key[6] = {0}; // W、S、A、D、Q、E 键状态缓存
     
     if (robotMode == ROBOT_STATE_POWERLESS) {
         return;
@@ -313,18 +315,16 @@ static void parseChassisControl(const betweenTwoSTM_t* msg, uint8_t robotMode,
         }
         // 键盘
         if (msg->whetherKeyChange && !msg->chassisOrArm) {
-            if (msg->keyboard_value & CHASSIS_FORTH)
-                vx = CHASSIS_KEYBOARD_SPEED;
-            if (msg->keyboard_value & CHASSIS_BACK)
-                vx = -CHASSIS_KEYBOARD_SPEED;
-            if (msg->keyboard_value & CHASSIS_LEFT_MOVE)
-                vy = CHASSIS_KEYBOARD_SPEED;
-            if (msg->keyboard_value & CHASSIS_RIGHT_MOVE)
-                vy = -CHASSIS_KEYBOARD_SPEED;
-            if (msg->keyboard_value & CHASSIS_RIGHT_ROTATE)
-                w = -CHASSIS_KEYBOARD_OMEGA;
-            if (msg->keyboard_value & CHASSIS_LEFT_ROTATE)
-                w = CHASSIS_KEYBOARD_OMEGA;
+            chassis_control_key[0] = (msg->keyboard_value & CHASSIS_FORTH) != 0;
+            chassis_control_key[1] = (msg->keyboard_value & CHASSIS_BACK) != 0;
+            chassis_control_key[2] = (msg->keyboard_value & CHASSIS_LEFT_MOVE) != 0;
+            chassis_control_key[3] = (msg->keyboard_value & CHASSIS_RIGHT_MOVE) != 0;
+            chassis_control_key[4] = (msg->keyboard_value & CHASSIS_RIGHT_ROTATE) != 0;
+            chassis_control_key[5] = (msg->keyboard_value & CHASSIS_LEFT_ROTATE) != 0;
+
+            vx = (chassis_control_key[0] - chassis_control_key[1]) * CHASSIS_KEYBOARD_SPEED;
+            vy = (chassis_control_key[2] - chassis_control_key[3]) * CHASSIS_KEYBOARD_SPEED;
+            w = (chassis_control_key[5] - chassis_control_key[4]) * CHASSIS_KEYBOARD_OMEGA;
         }
         // 遥控器
         else {
