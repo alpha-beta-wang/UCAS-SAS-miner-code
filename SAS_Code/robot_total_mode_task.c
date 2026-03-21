@@ -149,6 +149,7 @@ void robot_total_mode_task(void const *pvParameters)
 
     rc_p = get_remote_control_point();
     remoteControl_p=get_usart_remote_control_p();
+    officialRemote_p = get_official_remote_control_p();
     robotAuxiliaryTarget = 0;
     static int8_t lastRcMode;  // 记录遥控器值
     static uint16_t keyMouseIdleTicks = 0;
