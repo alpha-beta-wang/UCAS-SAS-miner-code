@@ -72,24 +72,38 @@ void limit_angles(fp32 &yawTargetPos, fp32 &pitchTargetPos)
 
 void get_control_angles(void)
 {
-    static fp32 Manual_selfTargetOffsetPitch = 0, Manual_selfTargetOffsetYaw = 0;
     static int16_t yaw_channel = 0, pitch_channel = 0;
+    static int16_t official_yaw_channel = 0, official_pitch_channel = 0;
     static bool hingeCtrlKey[2] = {0};
 
     betweenTwoSTMMessage_deadband_limit(between_two_stm_message_p->rc_ch[RC_GIMBAL_YAW], yaw_channel, GIMBAL_RC_DEADLINE);
     betweenTwoSTMMessage_deadband_limit(
         between_two_stm_message_p->rc_ch[RC_GIMBAL_PITCH], pitch_channel, GIMBAL_RC_DEADLINE);
+    betweenTwoSTMMessage_deadband_limit(
+        between_two_stm_message_p->official_rc_ch[RC_GIMBAL_YAW], official_yaw_channel, GIMBAL_RC_DEADLINE);
+    betweenTwoSTMMessage_deadband_limit(
+        between_two_stm_message_p->official_rc_ch[RC_GIMBAL_PITCH], official_pitch_channel, GIMBAL_RC_DEADLINE);
     
     // 云台yaw/pitch控制
     fp32 yawTargetPos = 0.0f;
     fp32 pitchTargetPos = 0.0f;
     if (*robotMode != ROBOT_STATE_POWERLESS) {
-        yawTargetPos = gimbal_yaw_motor.getPosition() + between_two_stm_message_p->mouseX * YAW_MOUSE_SEN * 0.5f;
-        pitchTargetPos = gimbal_pitch_motor.getPosition() + between_two_stm_message_p->mouseY * PITCH_MOUSE_SEN * 3.0f;
-        
-        if (!switch_is_down(between_two_stm_message_p->switch_A) && switch_is_up(between_two_stm_message_p->switch_B)) {
-            yawTargetPos = gimbal_yaw_motor.getPosition() + (yaw_channel * YAW_RC_SEN);
-            pitchTargetPos = gimbal_pitch_motor.getPosition() + (pitch_channel * PITCH_RC_SEN);
+        if (between_two_stm_message_p->official_has_control) {
+            // 官方遥控器：在拥有控制权且拨杆 C/N 位置时，摇杆控制云台朝向；否则锁定当前位置
+            if (between_two_stm_message_p->official_switch_position == OFFICIAL_REMOTE_SWITCH_C) {
+                const fp32 speed_scale = (fp32)between_two_stm_message_p->official_speed_scale / 100.0f;
+                yawTargetPos += official_yaw_channel * YAW_RC_SEN * speed_scale;
+                pitchTargetPos += official_pitch_channel * PITCH_RC_SEN * speed_scale;
+            }
+        } else {
+            // 键鼠控制
+            yawTargetPos = gimbal_yaw_motor.getPosition() + between_two_stm_message_p->mouseX * YAW_MOUSE_SEN * 0.5f;
+            pitchTargetPos = gimbal_pitch_motor.getPosition() + between_two_stm_message_p->mouseY * PITCH_MOUSE_SEN * 3.0f;
+
+            if (!switch_is_down(between_two_stm_message_p->switch_A) && switch_is_up(between_two_stm_message_p->switch_B)) {
+                yawTargetPos = gimbal_yaw_motor.getPosition() + (yaw_channel * YAW_RC_SEN);
+                pitchTargetPos = gimbal_pitch_motor.getPosition() + (pitch_channel * PITCH_RC_SEN);
+            }
         }
 
         limit_angles(yawTargetPos, pitchTargetPos);
@@ -102,6 +116,8 @@ void get_control_angles(void)
     fp32 hingeTargetVel = 0.0f;
     if (*robotMode == ROBOT_STATE_POWERLESS) {
         hingeTargetVel = 0.0f;
+    } else if (between_two_stm_message_p->official_has_control) {
+        hingeTargetVel = 0.0f; // 官方遥控器不控制云台图传铰链升降
     } else if (between_two_stm_message_p->whetherKeyChange && !between_two_stm_message_p->chassisOrArm) {
         hingeCtrlKey[0] = (between_two_stm_message_p->keyboard_value & HINGE_UP) != 0;
         hingeCtrlKey[1] = (between_two_stm_message_p->keyboard_value & HINGE_DOWN) != 0;

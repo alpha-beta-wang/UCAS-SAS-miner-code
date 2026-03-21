@@ -22,6 +22,7 @@ static uint8_t nucinfo_rx_buf[2][USART1_INFO_RX_BUF_NUM]; //防止DMA传输越�
 static remote_control_t remote_control; //裁判系统图传链路
 static custom_robot_data_t custom_robot_p;
 static custom_controller_arm_cmd_t custom_controller_arm_cmd;
+static official_remote_control_t official_remote_control;
 
 #define UART1_REMOTE_FRAME_HEADER_0 0xA9u
 #define UART1_REMOTE_FRAME_HEADER_1 0x53u
@@ -117,6 +118,55 @@ static int32_t extract_signed_bits(const uint8_t *buf, uint16_t bit_offset, uint
     return (int32_t)value;
 }
 
+// 将官方遥控器的通道值从原始的 11 位无符号整数映射到以 0 为中心的 int16_t 范围
+static int16_t map_official_remote_channel(uint16_t raw)
+{
+    int32_t centered = (int32_t)raw - (int32_t)RC_CH_VALUE_OFFSET;
+
+    return (int16_t)centered;
+}
+
+// 将官方遥控器的拨轮值从原始的 11 位无符号整数映射到 50~150 
+static uint16_t map_official_remote_speed_scale_q100(uint16_t dial_raw)
+{
+    uint32_t clamped = dial_raw;
+    const uint32_t dial_span = (uint32_t)RC_CH_VALUE_MAX - (uint32_t)RC_CH_VALUE_MIN;
+
+    if (clamped < RC_CH_VALUE_MIN)
+    {
+        clamped = RC_CH_VALUE_MIN;
+    }
+    else if (clamped > RC_CH_VALUE_MAX)
+    {
+        clamped = RC_CH_VALUE_MAX;
+    }
+
+    return (uint16_t)(50 + ((clamped - RC_CH_VALUE_MIN) * 100) / dial_span);
+}
+
+// 更新官方遥控器状态
+static void update_official_remote_control_state(const remote_control_t *decoded)
+{
+    if (decoded == NULL)
+    {
+        return;
+    }
+
+    official_remote_control.ch[HANDLE_RIGHT_LR] = map_official_remote_channel(decoded->ch[0]);
+    official_remote_control.ch[HANDLE_RIGHT_BF] = map_official_remote_channel(decoded->ch[1]);
+    official_remote_control.ch[HANDLE_LEFT_LR] = map_official_remote_channel(decoded->ch[3]);
+    official_remote_control.ch[HANDLE_LEFT_BF] = map_official_remote_channel(decoded->ch[2]);
+    official_remote_control.switch_position = decoded->switch_position;
+    official_remote_control.pause_button_down = decoded->pause_button_down;
+    official_remote_control.custom_button_left_down = decoded->custom_button_left_down;
+    official_remote_control.custom_button_right_down = decoded->custom_button_right_down;
+    official_remote_control.trigger_button_down = decoded->trigger_button_down;
+    official_remote_control.dial_value = decoded->dial_value;
+    official_remote_control.speed_scale_q100 = map_official_remote_speed_scale_q100(decoded->dial_value);
+    official_remote_control.update_tick = HAL_GetTick();
+    official_remote_control.is_valid = 1;
+}
+
 static uint8_t decode_remote_control_frame(const uint8_t *frame, uint16_t frame_len, remote_control_t *decoded)
 {
     remote_control_t temp = {0};
@@ -160,6 +210,9 @@ static uint8_t decode_remote_control_frame(const uint8_t *frame, uint16_t frame_
     temp.keyboard_value = (uint16_t)extract_unsigned_bits(frame, 136u, 16u);
 
     *decoded = temp;
+
+    update_official_remote_control_state(&temp);
+
     return 1u;
 }
 
@@ -403,9 +456,24 @@ const remote_control_t* get_usart_remote_control_p(void){
     return &remote_control;
 }
 
+const official_remote_control_t* get_official_remote_control_p(void)
+{
+    return &official_remote_control;
+}
+
 const custom_controller_arm_cmd_t* get_custom_controller_arm_cmd_p(void)
 {
     return &custom_controller_arm_cmd;
+}
+
+// 帧新鲜度：timeout_ms 内是否收到过官方遥控器帧
+uint8_t official_remote_is_fresh(uint32_t timeout_ms)
+{
+    if ((!official_remote_control.is_valid) || (official_remote_control.update_tick == 0)) {
+        return 0;
+    }
+
+    return (HAL_GetTick() - official_remote_control.update_tick) <= timeout_ms;
 }
 
 // 帧新鲜度：timeout_ms 内是否收到过自定义控制器帧

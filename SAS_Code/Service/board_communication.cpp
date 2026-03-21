@@ -57,8 +57,32 @@ void pack_board_comm_data(void* data, CanFrame* frames, uint8_t* count)
     frames[2].data[5] = 0;
     frames[2].data[6] = 0;
     frames[2].data[7] = 0;
-    
-    *count = 3;  // 总共3帧
+
+    // 第四帧 (0x2FC): 官方遥控器控制状态
+    frames[3].id = CAN_G_STM4_CAN_ID;
+    frames[3].len = 8;
+    frames[3].data[0] = msg->official_has_control;
+    frames[3].data[1] = msg->official_switch_position;
+    frames[3].data[2] = (uint8_t)(msg->official_speed_scale >> 8);
+    frames[3].data[3] = (uint8_t)(msg->official_speed_scale & 0xFF);
+    frames[3].data[4] = msg->official_chassis_mode;
+    frames[3].data[5] = 0;
+    frames[3].data[6] = 0;
+    frames[3].data[7] = 0;
+
+    // 第五帧 (0x2FB): 官方遥控器通道值
+    frames[4].id = CAN_G_STM5_CAN_ID;
+    frames[4].len = 8;
+    frames[4].data[0] = (uint8_t)(msg->official_rc_ch[0] >> 8);
+    frames[4].data[1] = (uint8_t)(msg->official_rc_ch[0] & 0xFF);
+    frames[4].data[2] = (uint8_t)(msg->official_rc_ch[1] >> 8);
+    frames[4].data[3] = (uint8_t)(msg->official_rc_ch[1] & 0xFF);
+    frames[4].data[4] = (uint8_t)(msg->official_rc_ch[2] >> 8);
+    frames[4].data[5] = (uint8_t)(msg->official_rc_ch[2] & 0xFF);
+    frames[4].data[6] = (uint8_t)(msg->official_rc_ch[3] >> 8);
+    frames[4].data[7] = (uint8_t)(msg->official_rc_ch[3] & 0xFF);
+
+    *count = BOARD_COMM_FRAME_COUNT;
 }
 
 /**
@@ -78,7 +102,7 @@ void unpack_board_comm_data(CanFrame* frame, void* data)
             msg->robotMode = frame->data[0];
             msg->switch_A = frame->data[1];
             msg->switch_B = frame->data[2];
-            msg->keyboard_value = (int16_t)((frame->data[3] << 8) | frame->data[4]);
+            msg->keyboard_value = (uint16_t)((frame->data[3] << 8) | frame->data[4]);
             msg->chassisOrArm = frame->data[5];
             msg->whetherKeyChange = frame->data[6];
             break;
@@ -99,7 +123,25 @@ void unpack_board_comm_data(CanFrame* frame, void* data)
             msg->mouseY = (int16_t)((frame->data[2] << 8) | frame->data[3]);
             break;
         }
-        
+
+        case CAN_G_STM4_CAN_ID:  // 0x2FC
+        {
+            msg->official_has_control = frame->data[0];
+            msg->official_switch_position = frame->data[1];
+            msg->official_speed_scale = (uint16_t)((frame->data[2] << 8) | frame->data[3]);
+            msg->official_chassis_mode = frame->data[4];
+            break;
+        }
+
+        case CAN_G_STM5_CAN_ID:  // 0x2FB
+        {
+            msg->official_rc_ch[0] = (int16_t)((frame->data[0] << 8) | frame->data[1]);
+            msg->official_rc_ch[1] = (int16_t)((frame->data[2] << 8) | frame->data[3]);
+            msg->official_rc_ch[2] = (int16_t)((frame->data[4] << 8) | frame->data[5]);
+            msg->official_rc_ch[3] = (int16_t)((frame->data[6] << 8) | frame->data[7]);
+            break;
+        }
+
         default:
             break;
     }
@@ -110,33 +152,36 @@ void unpack_board_comm_data(CanFrame* frame, void* data)
  */
 CanLink* init_arm_board_link(void)
 {
-    // 配置发送ID列表（机械臂板发送3个ID的数据
-    uint16_t tx_ids[] = {CAN_G_STM1_CAN_ID, CAN_G_STM2_CAN_ID, CAN_G_STM3_CAN_ID};
-    
-    // 初始化链路
-    if (!arm_board_link.init(&hcan1, tx_ids, 3)) {
+    uint16_t tx_ids[BOARD_COMM_FRAME_COUNT] = {
+        CAN_G_STM1_CAN_ID,
+        CAN_G_STM2_CAN_ID,
+        CAN_G_STM3_CAN_ID,
+        CAN_G_STM4_CAN_ID,
+        CAN_G_STM5_CAN_ID,
+    };
+
+    if (!arm_board_link.init(&hcan1, tx_ids, BOARD_COMM_FRAME_COUNT)) {
         return NULL;
     }
-    
-    // 设置打包函数（发送时使用
+
     arm_board_link.setPackCallback(pack_board_comm_data);
-    
-    // 清空发送缓冲
     memset(&arm_tx_data, 0, sizeof(arm_tx_data));
-    
     return &arm_board_link;
 }
 
-/**
- * @brief 初始化接收端双板通讯链路（数据同时用于云台和底盘）
- */
-CanLink* init_gimbal_chassis_board_link(void)
+CanLink *init_gimbal_chassis_board_link(void)
 {
-    // 配置发送ID列表（虽然主要是接收，但为了兼容也配置相同的ID）
-    uint16_t tx_ids[] = {CAN_G_STM1_CAN_ID, CAN_G_STM2_CAN_ID, CAN_G_STM3_CAN_ID};
-    
+    // 配置发送ID列表（机械臂板发送 5 个 ID 的数据
+    uint16_t tx_ids[BOARD_COMM_FRAME_COUNT] = {
+        CAN_G_STM1_CAN_ID,
+        CAN_G_STM2_CAN_ID,
+        CAN_G_STM3_CAN_ID,
+        CAN_G_STM4_CAN_ID,
+        CAN_G_STM5_CAN_ID,
+    };
+
     // 初始化链路
-    if (!gimbal_chassis_board_link.init(&hcan1, tx_ids, 3)) {
+    if (!gimbal_chassis_board_link.init(&hcan1, tx_ids, BOARD_COMM_FRAME_COUNT)) {
         return NULL;
     }
     

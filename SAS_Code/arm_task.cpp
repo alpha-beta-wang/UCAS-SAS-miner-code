@@ -10,6 +10,7 @@ uint8_t chassisOrArm;                      // 1=机械臂获得控制权，0=底
 static betweenTwoSTM_t board_tx_data;      // 向底盘板发送的数据帧缓冲
 static const RC_ctrl_t* rc_p;              // 遥控器原始通道数据指针
 static const remote_control_t* remoteControl_p; // 键鼠遥控数据指针
+static const official_remote_control_t* officialRemote_p; // 官方遥控器数据指针
 
 #ifdef USE_ARM_CUSTOM_CONTROLLER
 static const custom_controller_arm_cmd_t* custom_controller_arm_cmd_p; // 自定义控制器指令指针
@@ -97,6 +98,73 @@ static void get_orientation_control(fp32 yaw, fp32 pit, fp32 roll)
     arm_controller().applyOrientationControl(yaw, pit, roll);
 }
 
+/** 
+ * @brief 将官方遥控器的拨轮值映射到速度缩放比例，用以乘以基准速度，得到最终的速度控制增量 
+ */
+static fp32 official_remote_speed_scale(void)
+{
+    if (officialRemote_p == NULL) {
+        return 1.0f;
+    }
+
+    return (fp32)officialRemote_p->speed_scale_q100 / 100.0f;
+}
+
+/**
+ * @brief 计算官方遥控器控制信号量
+ */
+static void apply_official_remote_arm_control(void)
+{
+    int16_t left_LR_channel = 0;
+    int16_t left_BF_channel = 0;
+    int16_t right_BF_channel = 0;
+    int16_t right_LR_channel = 0;
+    const fp32 speed_scale = official_remote_speed_scale();
+
+    if (officialRemote_p == NULL) {
+        hold_arm_joint_targets();
+        arm_controller().stopHinge();
+        return;
+    }
+
+    // 若档位切换开关不在 C/N 位置，则认为没有控制权，锁定关节并停止升降
+    if (officialRemote_p->switch_position != OFFICIAL_REMOTE_SWITCH_N) {
+        armMode = ARM_NULL;
+        hold_arm_joint_targets();
+        arm_controller().stopHinge();
+        return;
+    }
+
+    // 摇杆死区处理
+    rc_deadband_limit(officialRemote_p->ch[HANDLE_LEFT_LR], left_LR_channel, GIMBAL_RC_DEADLINE);
+    rc_deadband_limit(officialRemote_p->ch[HANDLE_LEFT_BF], left_BF_channel, GIMBAL_RC_DEADLINE);
+    rc_deadband_limit(officialRemote_p->ch[HANDLE_RIGHT_BF], right_BF_channel, GIMBAL_RC_DEADLINE);
+    rc_deadband_limit(officialRemote_p->ch[HANDLE_RIGHT_LR], right_LR_channel, GIMBAL_RC_DEADLINE);
+
+    // 根据档位切换开关位置选择控制模式：C位置为方向控制，N位置为朝向控制
+    if (official_remote_get_arm_mode() == OFFICIAL_REMOTE_ARM_MODE_ORIENTATION) {
+        armMode = ORIENTATION;
+        get_orientation_control(left_LR_channel * ORIENTATION_RC_SEN * speed_scale,
+                                left_BF_channel * ORIENTATION_RC_SEN * speed_scale,
+                                right_LR_channel * ORIENTATION_RC_SEN * speed_scale);
+    } else {
+        armMode = DIRECTION;
+        get_direction_control(left_BF_channel * TRANSLATION_RC_SEN * speed_scale,
+                              left_LR_channel * TRANSLATION_RC_SEN * speed_scale,
+                              right_BF_channel * TRANSLATION_RC_SEN * speed_scale);
+    }
+
+    // 夹爪控制：在拥有控制权且拨杆 C 位置时，按下右自定义键闭合夹爪；否则张开
+    if (official_remote_get_gripper_toggle_state()) {
+        gripper_close();
+    } else {
+        gripper_open();
+    }
+
+    // 官方遥控器不控制机械臂铰链升降
+    arm_controller().stopHinge();
+}
+
 #ifdef USE_ARM_CUSTOM_CONTROLLER
 /**
  * @brief 处理自定义控制器发来的机械臂控制指令
@@ -179,6 +247,16 @@ static void CAN_board_send(void)
     board_tx_data.rc_ch[3] = rc_p->rc.ch[3];
     board_tx_data.mouseX = remoteControl_p->mouse_x;
     board_tx_data.mouseY = remoteControl_p->mouse_y;
+    board_tx_data.official_has_control = official_remote_has_control();
+    board_tx_data.official_switch_position =
+        (officialRemote_p != NULL) ? officialRemote_p->switch_position : OFFICIAL_REMOTE_SWITCH_S;
+    board_tx_data.official_speed_scale =
+        (officialRemote_p != NULL) ? officialRemote_p->speed_scale_q100 : 100;
+    board_tx_data.official_chassis_mode = official_remote_get_chassis_mode();
+    board_tx_data.official_rc_ch[0] = (officialRemote_p != NULL) ? officialRemote_p->ch[0] : 0;
+    board_tx_data.official_rc_ch[1] = (officialRemote_p != NULL) ? officialRemote_p->ch[1] : 0;
+    board_tx_data.official_rc_ch[2] = (officialRemote_p != NULL) ? officialRemote_p->ch[2] : 0;
+    board_tx_data.official_rc_ch[3] = (officialRemote_p != NULL) ? officialRemote_p->ch[3] : 0;
 
     send_board_comm_data(&board_tx_data); // 发送板间通信帧
 }
@@ -273,6 +351,12 @@ void get_arm_control_sig(void)
         return;
     }
 #endif
+
+    // 官方遥控器有效时：接管机械臂；切换档位或失去控制权后自动释放给键鼠/遥控器
+    if (official_remote_has_control()) {
+        apply_official_remote_arm_control();
+        return;
+    }
 
     const uint16_t kv         = remoteControl_p->keyboard_value;
     const bool     key_active = (bool)key_has_changed(); // 1=键鼠模式，0=遥控器模式
@@ -427,6 +511,7 @@ void arm_task(void const* pvParameters)
     robotMode       = get_robot_present_mode();
     rc_p            = get_remote_control_point();
     remoteControl_p = get_usart_remote_control_p();
+    officialRemote_p = get_official_remote_control_p();
 #ifdef USE_ARM_CUSTOM_CONTROLLER
     custom_controller_arm_cmd_p = get_custom_controller_arm_cmd_p();
 #endif
