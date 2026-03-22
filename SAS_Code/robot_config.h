@@ -13,8 +13,8 @@
 // 两者互斥，不可同时开启！
 // =====================================================================
 
-// #    define MINER_ARM          // ← 上 c 板
-#    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
+#    define MINER_ARM          // ← 上 c 板
+// #    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
 
 #    ifdef MINER_GIMBAL_CHASSIS
 #       define GIMBAL_ERR_AUTO_CLEAR  // 开启此宏进行云台 yaw pitch 电机错误自动清除 （日常调试不开启，仅赛场强制清除错误码保证不出错
@@ -60,7 +60,7 @@
 
 #ifdef MINER_ARM
 #    define CUSTOM_CONTROLLER_ARM_RX_TIMEOUT_MS 500u
-#    define CUSTOM_CONTROLLER_ARM_RX_CONTENT_TIMEOUT_MS 100u
+#    define CUSTOM_CONTROLLER_ARM_RX_CONTENT_TIMEOUT_MS 1500u
 #    define CUSTOM_CONTROLLER_GRIPPER_CLOSE_SIGNAL 0xFFu
 #    define CUSTOM_CONTROLLER_HINGE_UP_SIGNAL 0x01u
 #    define CUSTOM_CONTROLLER_HINGE_DOWN_SIGNAL 0xFFu

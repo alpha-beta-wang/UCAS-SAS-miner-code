@@ -25,7 +25,7 @@ static bool custom_controller_has_arm_control(void)
 {
     if (controller != 1)
         return false;
-    return custom_controller_arm_cmd_content_is_fresh(CUSTOM_CONTROLLER_ARM_RX_CONTENT_TIMEOUT_MS) != 0;
+    return custom_controller_arm_cmd_is_fresh(CUSTOM_CONTROLLER_ARM_RX_TIMEOUT_MS) != 0;
 }
 #endif
 
@@ -194,13 +194,6 @@ static void apply_custom_controller_arm_control(void)
                                             MOTOR_4_MAX_LIMIT_ANGLE,
                                             MOTOR_5_MAX_LIMIT_ANGLE,
                                             MOTOR_6_MAX_LIMIT_ANGLE};
-
-    // 超时保护：锁定关节并停止升降
-    if (!custom_controller_arm_cmd_is_fresh(CUSTOM_CONTROLLER_ARM_RX_TIMEOUT_MS)) {
-        hold_arm_joint_targets();
-        arm_controller().stopHinge();
-        return;
-    }
 
     // 将原始值映射为目标角度并下发
     for (uint8_t i = 1; i <= 6; i++) {
