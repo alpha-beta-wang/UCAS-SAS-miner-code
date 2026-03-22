@@ -189,18 +189,18 @@ static void apply_custom_controller_arm_control(void)
     }
 
     // 夹爪控制
-    if (custom_controller_arm_cmd_p->gripper_signal == CUSTOM_CONTROLLER_GRIPPER_CLOSE_SIGNAL)
-        gripper_close();
-    else
-        gripper_open();
+    // if (custom_controller_arm_cmd_p->gripper_signal == CUSTOM_CONTROLLER_GRIPPER_CLOSE_SIGNAL)
+    //     gripper_close();
+    // else
+    //     gripper_open();
 
     // 升降控制（须完成初始化后才允许运动）
-    if (arm_controller().isHingeInitialized()) {
-        const int8_t hinge_dir = decode_custom_controller_hinge_dir(custom_controller_arm_cmd_p->hinge_signal);
-        arm_controller().setHingeTargetVelocity((fp32)hinge_dir * HINGE_ARM_SPD_MAX_RC);
-    } else {
-        arm_controller().stopHinge();
-    }
+    // if (arm_controller().isHingeInitialized()) {
+    //     const int8_t hinge_dir = decode_custom_controller_hinge_dir(custom_controller_arm_cmd_p->hinge_signal);
+    //     arm_controller().setHingeTargetVelocity((fp32)hinge_dir * HINGE_ARM_SPD_MAX_RC);
+    // } else {
+    //     arm_controller().stopHinge();
+    // }
 }
 #endif
 
@@ -322,20 +322,6 @@ void get_arm_control_sig(void)
         return;
     }
 
-#ifdef USE_ARM_CUSTOM_CONTROLLER
-    // 自定义控制器有效时：接管机械臂；超时后自动释放给键鼠/遥控器
-    if (custom_controller_has_arm_control()) {
-        apply_custom_controller_arm_control();
-        return;
-    }
-#endif
-
-    // 官方遥控器有效时：接管机械臂；切换档位或失去控制权后自动释放给键鼠/遥控器
-    if (official_remote_has_control()) {
-        apply_official_remote_arm_control();
-        return;
-    }
-
     const uint16_t kv         = remoteControl_p->keyboard_value;
     const bool     key_active = (bool)key_has_changed(); // 1=键鼠模式，0=遥控器模式
 
@@ -451,15 +437,27 @@ void get_arm_control_sig(void)
             rc_deadband_limit(rc_p->rc.ch[HANDLE_RIGHT_BF], right_BF_channel, GIMBAL_RC_DEADLINE);
             arm_controller().setHingeTargetVelocity(-right_BF_channel * HINGE_ARM_RC_SEN);
         }
+
         // 夹爪拨杆控制（独立于模式，任何时候有效）
-        if (*robotMode != ROBOT_STATE_POWERLESS) {
-            if (switch_is_up(rc_p->rc.ch[RC_GRIPPER])) {
-                gripper_open();  // 夹爪张开
-            } else if (switch_is_down(rc_p->rc.ch[RC_GRIPPER])) {
-                gripper_close(); // 夹爪闭合
-            }
+        if (switch_is_up(rc_p->rc.ch[RC_GRIPPER])) {
+            gripper_open();  // 夹爪张开
+        } else if (switch_is_down(rc_p->rc.ch[RC_GRIPPER])) {
+            gripper_close(); // 夹爪闭合
         }
     }
+
+    // 后来信号自动覆盖先来信号，优先级：无力保护 > 自定义控制器 > 键鼠模式 > 遥控器模式
+    // 官方遥控器有效时：接管机械臂；切换档位或失去控制权后自动释放给键鼠/遥控器
+    if (official_remote_has_control()) {
+        apply_official_remote_arm_control();
+    }
+
+#ifdef USE_ARM_CUSTOM_CONTROLLER
+    // 自定义控制器有效时：接管机械臂；超时后自动释放给键鼠/遥控器
+    if (custom_controller_has_arm_control()) {
+        apply_custom_controller_arm_control();
+    }
+#endif
 }
 
 /**
