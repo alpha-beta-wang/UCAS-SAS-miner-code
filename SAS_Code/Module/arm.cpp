@@ -22,7 +22,9 @@ DMMotor arm_motor[8] = {
 };
 
 DJIMotor hinge_motor(CAN_ARM_LIFTING_ID - 0x200, &hcan2, MotorType::DJI_C620);
-Pid speed_pid(PidMode::Position, 20.0f, 10.0f, 0.05f, 10000.0f, 1000.0f);
+Pid speed_pid(PidMode::Position, M3508_HINGE_ARM_MOTOR_SPEED_PID_KP, 
+    M3508_HINGE_ARM_MOTOR_SPEED_PID_KI, M3508_HINGE_ARM_MOTOR_SPEED_PID_KD, 
+    HINGE_VOLT_MAX_OUT, HINGE_VOLT_MAX_IOUT);
 DJISpeedCtrl speed_ctrl(&hinge_motor, speed_pid);
 // }  // namespace
 
@@ -258,6 +260,7 @@ void ArmController::cmdHingeMotor()
 {
     speed_ctrl.update();                     // 更新速度PID
     djiMotorControl(&hcan2, &hinge_motor);   // 发送CAN控制指令
+    osDelay(1); // 延时，避免 can 信箱溢出
 }
 
 /** @brief 发出张开夹爪指令 */

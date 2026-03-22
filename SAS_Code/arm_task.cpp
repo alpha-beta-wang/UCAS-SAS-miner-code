@@ -397,7 +397,7 @@ void get_arm_control_sig(void)
         if (arm_controller().isHingeInitialized()) {
             arm_controller().setHingeTargetVelocity(
                 (fp32)((int)(bool)(kv & MINER_ARM_HINGE_UP) - (int)(bool)(kv & MINER_ARM_HINGE_DOWN))
-                * HINGE_ARM_DELTA_MAX_KEY);
+                * HINGE_ARM_DELTA_MAX_KEY * sp);
         }
     } else {
         // 遥控器模式（无键盘输入变化时

@@ -139,7 +139,7 @@ void get_control_angles(void)
     } else if (between_two_stm_message_p->whetherKeyChange && !between_two_stm_message_p->chassisOrArm) {
         hingeCtrlKey[0] = (between_two_stm_message_p->keyboard_value & HINGE_UP) != 0;
         hingeCtrlKey[1] = (between_two_stm_message_p->keyboard_value & HINGE_DOWN) != 0;
-        hingeTargetVel = (hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_DELTA_MAX_KEY;
+        hingeTargetVel = -(hingeCtrlKey[0] - hingeCtrlKey[1]) * HINGE_DELTA_MAX_KEY;
     } else {
         if (!switch_is_down(between_two_stm_message_p->switch_A) &&
             switch_is_mid(between_two_stm_message_p->switch_B)) {

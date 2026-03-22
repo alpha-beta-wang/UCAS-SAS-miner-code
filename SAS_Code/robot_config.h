@@ -13,8 +13,8 @@
 // 两者互斥，不可同时开启！
 // =====================================================================
 
-// #    define MINER_ARM          // ← 上 c 板
-#    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
+#    define MINER_ARM          // ← 上 c 板
+// #    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
 
 #    ifdef MINER_GIMBAL_CHASSIS
 #       define GIMBAL_ERR_AUTO_CLEAR  // 开启此宏进行云台 yaw pitch 电机错误自动清除 （日常调试不开启，仅赛场强制清除错误码保证不出错
@@ -88,7 +88,7 @@
 
 // 机械臂铰链（臂模式下有效）
 #    define MINER_ARM_HINGE_UP   KEY_PRESSED_OFFSET_R  // 机械臂铰链上升
-#    define MINER_ARM_HINGE_DOWN KEY_PRESSED_OFFSET_C  // 机械臂铰链下降
+#    define MINER_ARM_HINGE_DOWN KEY_PRESSED_OFFSET_B  // 机械臂铰链下降
 
 #    define CHASSIS_OR_ARM KEY_PRESSED_OFFSET_V  // 底盘模式 ↔ 机械臂模式
 
