@@ -66,8 +66,8 @@ void pack_board_comm_data(void* data, CanFrame* frames, uint8_t* count)
     frames[3].data[2] = (uint8_t)(msg->official_speed_scale >> 8);
     frames[3].data[3] = (uint8_t)(msg->official_speed_scale & 0xFF);
     frames[3].data[4] = msg->official_chassis_mode;
-    frames[3].data[5] = 0;
-    frames[3].data[6] = 0;
+    frames[3].data[5] = msg->official_custom_button_left_down;
+    frames[3].data[6] = msg->official_custom_button_right_down;
     frames[3].data[7] = 0;
 
     // 第五帧 (0x2FB): 官方遥控器通道值
@@ -130,6 +130,8 @@ void unpack_board_comm_data(CanFrame* frame, void* data)
             msg->official_switch_position = frame->data[1];
             msg->official_speed_scale = (uint16_t)((frame->data[2] << 8) | frame->data[3]);
             msg->official_chassis_mode = frame->data[4];
+            msg->official_custom_button_left_down = frame->data[5];
+            msg->official_custom_button_right_down = frame->data[6];
             break;
         }
 

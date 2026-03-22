@@ -111,7 +111,9 @@ void get_control_angles(void)
             if (between_two_stm_message_p->official_switch_position == OFFICIAL_REMOTE_SWITCH_C) {
                 const fp32 speed_scale = (fp32)between_two_stm_message_p->official_speed_scale / 100.0f;
                 yawTargetPos = gimbal_yaw_motor.getPosition() + official_yaw_channel * YAW_RC_SEN * speed_scale;
-                pitchTargetPos = gimbal_pitch_motor.getPosition() - official_pitch_channel * PITCH_RC_SEN * speed_scale;
+                if (!between_two_stm_message_p->official_custom_button_left_down) {
+                    pitchTargetPos = gimbal_pitch_motor.getPosition() - official_pitch_channel * PITCH_RC_SEN * speed_scale;
+                }
             }
         } else if (between_two_stm_message_p->whetherKeyChange) {
             // 键鼠控制
@@ -135,7 +137,14 @@ void get_control_angles(void)
     if (*robotMode == ROBOT_STATE_POWERLESS) {
         hingeTargetVel = 0.0f;
     } else if (between_two_stm_message_p->official_has_control) {
-        hingeTargetVel = 0.0f; // 官方遥控器不控制云台图传铰链升降
+        // C档按住左自定义键：右摇杆前后控制云台图传铰链升降；否则保持不控铰链
+        if (between_two_stm_message_p->official_switch_position == OFFICIAL_REMOTE_SWITCH_C &&
+            between_two_stm_message_p->official_custom_button_left_down) {
+            const fp32 speed_scale = (fp32)between_two_stm_message_p->official_speed_scale / 100.0f;
+            hingeTargetVel = official_pitch_channel * HINGE_RC_SEN * speed_scale;
+        } else {
+            hingeTargetVel = 0.0f;
+        }
     } else if (between_two_stm_message_p->whetherKeyChange && !between_two_stm_message_p->chassisOrArm) {
         hingeCtrlKey[0] = (between_two_stm_message_p->keyboard_value & HINGE_UP) != 0;
         hingeCtrlKey[1] = (between_two_stm_message_p->keyboard_value & HINGE_DOWN) != 0;

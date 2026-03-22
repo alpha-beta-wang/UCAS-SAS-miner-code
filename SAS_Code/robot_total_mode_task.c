@@ -102,15 +102,15 @@ static void update_official_remote_control_state(void)
     if (fresh && officialRemoteHasControl &&
         (officialRemote_p->switch_position == OFFICIAL_REMOTE_SWITCH_N)) {
         
-        // 模式切换：在拥有控制权且拨杆N时，按下左自定义键切换机械臂模式；按下右自定义键切换底盘模式；长按扳机键切换夹爪状态
-        if (currentLeftCustomButton && !lastLeftCustomButton) {
+        // 模式切换：在拥有控制权且拨杆N时，按下右自定义键切换机械臂模式
+        if (currentRightCustomButton && !lastRightCustomButton) {
             officialRemoteArmMode =
                 (officialRemoteArmMode == OFFICIAL_REMOTE_ARM_MODE_DIRECTION)
                     ? OFFICIAL_REMOTE_ARM_MODE_ORIENTATION
                     : OFFICIAL_REMOTE_ARM_MODE_DIRECTION;
         }
 
-        // 长按扳机开启夹爪
+        // 长按扳机开/闭夹爪
         if (currentTriggerButton) {
             if (triggerHoldTicks < OFFICIAL_REMOTE_GRIPPER_LONG_PRESS_TICKS) {
                 triggerHoldTicks++;

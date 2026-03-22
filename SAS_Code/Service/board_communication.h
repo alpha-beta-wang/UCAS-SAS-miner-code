@@ -29,6 +29,8 @@ typedef struct
     uint8_t official_switch_position;
     uint16_t official_speed_scale;
     uint8_t official_chassis_mode;
+    uint8_t official_custom_button_left_down;
+    uint8_t official_custom_button_right_down;
     int16_t official_rc_ch[4];
 } betweenTwoSTM_t;
 

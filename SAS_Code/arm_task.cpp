@@ -164,8 +164,12 @@ static void apply_official_remote_arm_control(void)
         gripper_open();
     }
 
-    // 官方遥控器不控制机械臂铰链升降
-    arm_controller().stopHinge();
+    // N档按住左自定义键：右摇杆前后控制机械臂铰链升降；否则停止铰链
+    if (arm_controller().isHingeInitialized() && officialRemote_p->custom_button_left_down) {
+        arm_controller().setHingeTargetVelocity(-right_BF_channel * HINGE_ARM_RC_SEN * speed_scale);
+    } else {
+        arm_controller().stopHinge();
+    }
 }
 
 #ifdef USE_ARM_CUSTOM_CONTROLLER
@@ -231,6 +235,10 @@ static void CAN_board_send(void)
     board_tx_data.official_speed_scale =
         (officialRemote_p != NULL) ? officialRemote_p->speed_scale_q100 : 100;
     board_tx_data.official_chassis_mode = official_remote_get_chassis_mode();
+    board_tx_data.official_custom_button_left_down =
+        (officialRemote_p != NULL) ? officialRemote_p->custom_button_left_down : 0;
+    board_tx_data.official_custom_button_right_down =
+        (officialRemote_p != NULL) ? officialRemote_p->custom_button_right_down : 0;
     board_tx_data.official_rc_ch[0] = (officialRemote_p != NULL) ? officialRemote_p->ch[0] : 0;
     board_tx_data.official_rc_ch[1] = (officialRemote_p != NULL) ? officialRemote_p->ch[1] : 0;
     board_tx_data.official_rc_ch[2] = (officialRemote_p != NULL) ? officialRemote_p->ch[2] : 0;
