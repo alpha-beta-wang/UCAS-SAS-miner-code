@@ -52,8 +52,21 @@ static void init_gimbal_ctrls(void)
 }
 
 void motor_err_clear(void) {
-    gimbal_yaw_motor.clearError();
-    gimbal_pitch_motor.clearError();
+    DMErr currentYawErrCode = gimbal_yaw_motor.getErrorCode();
+    if (currentYawErrCode != DMErr::DMErr_ENABLE && 
+        currentYawErrCode != DMErr::DMErr_DISABLE)
+    {
+        gimbal_yaw_motor.clearError();
+        osDelay(1); // 防止 can 信箱溢出
+    }
+
+    DMErr currentPitchErrCode = gimbal_pitch_motor.getErrorCode();
+    if (currentPitchErrCode != DMErr::DMErr_ENABLE && 
+        currentPitchErrCode != DMErr::DMErr_DISABLE)
+    {
+        gimbal_pitch_motor.clearError();
+        osDelay(1); // 防止 can 信箱溢出
+    }
 }
 
 void motor_reenable(void)
