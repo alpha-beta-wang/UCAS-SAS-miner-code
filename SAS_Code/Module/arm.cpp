@@ -606,9 +606,10 @@ void ArmController::clearErr()
     for (uint8_t i = 1; i <= 7; i++) {
         DMErr currentErrCode = arm_motor[i].getErrorCode();
         if (currentErrCode != DMErr::DMErr_ENABLE && 
-            currentErrCode != DMErr::DMErr_DISABLE) // 当电机处于使能 / 失能之外的错误状态时才进行清除
+            currentErrCode != DMErr::DMErr_DISABLE) { // 当电机处于使能 / 失能之外的错误状态时才进行清除
             arm_motor[i].clearError();
             osDelay(1);
+        }
     }
 }
 
