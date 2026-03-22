@@ -13,8 +13,8 @@
 // 两者互斥，不可同时开启！
 // =====================================================================
 
-#    define MINER_ARM          // ← 上 c 板
-// #    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
+// #    define MINER_ARM          // ← 上 c 板
+#    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
 
 #    ifdef MINER_GIMBAL_CHASSIS
 #       define GIMBAL_ERR_AUTO_CLEAR  // 开启此宏进行云台 yaw pitch 电机错误自动清除 （日常调试不开启，仅赛场强制清除错误码保证不出错
@@ -123,8 +123,8 @@
 #    define YAW_DELTA_MAX_RC 0.10f  // 在5ms内最大角度改变量(遥控器控制)
 #    define PITCH_DELTA_MAX_RC 0.08f
 
-#    define PITCH_DELTA_MAX_MOUSE 0.0008f
-#    define YAW_DELTA_MAX_MOUSE 0.0035f
+#    define PITCH_DELTA_MAX_MOUSE 0.0024f
+#    define YAW_DELTA_MAX_MOUSE 0.0015f
 #    define YAW_RC_SEN (-YAW_DELTA_MAX_RC / RC_CH_MAX)
 #    define PITCH_RC_SEN (-PITCH_DELTA_MAX_RC / RC_CH_MAX)
 #    define YAW_OFFICIAL_RC_SEN (-1.5 * YAW_DELTA_MAX_RC / RC_CH_MAX)

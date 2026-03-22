@@ -371,7 +371,7 @@ void get_arm_control_sig(void)
         // 底盘模式：arm_task 仅锁关节，控制权全归底盘板
         if (chassisOrArm == 0) {
             hold_arm_joint_targets();
-            arm_controller().stopHinge(); // ？
+            arm_controller().stopHinge();
             return;
         }
 
@@ -382,9 +382,9 @@ void get_arm_control_sig(void)
         if (armMode == DIRECTION) {
             // W/S=末端±X，A/D=末端±Y，Q/E=末端±Z
             get_direction_control(
-                (fp32)((int)(bool)(kv & MINER_ARM_X_FORTH) - (int)(bool)(kv & MINER_ARM_X_BACK))  * TRANSLATION_DELTA_MAX_KEY * sp,
+                (fp32)((int)(bool)(kv & MINER_ARM_X_FORTH) - (int)(bool)(kv & MINER_ARM_X_BACK))  * -TRANSLATION_DELTA_MAX_KEY * sp,
                 (fp32)((int)(bool)(kv & MINER_ARM_Y_LEFT)  - (int)(bool)(kv & MINER_ARM_Y_RIGHT)) * TRANSLATION_DELTA_MAX_KEY * sp,
-                (fp32)((int)(bool)(kv & MINER_ARM_Z_UP)    - (int)(bool)(kv & MINER_ARM_Z_DOWN))  * TRANSLATION_DELTA_MAX_KEY * sp);
+                (fp32)((int)(bool)(kv & MINER_ARM_Z_UP)    - (int)(bool)(kv & MINER_ARM_Z_DOWN))  * -TRANSLATION_DELTA_MAX_KEY * 0.45 * sp);
         } else if (armMode == ORIENTATION) {
             // W/S=Pitch±，A/D=Yaw±，Q/E=Roll±
             get_orientation_control(

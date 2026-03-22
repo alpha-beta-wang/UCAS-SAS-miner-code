@@ -122,8 +122,8 @@
 #define ORIENTATION_RC_SEN (ORIENTATION_DELTA_MAX_RC / RC_CH_MAX)
 #define HINGE_ARM_RC_SEN (HINGE_ARM_SPD_MAX_RC / RC_CH_MAX)
 
-#define TRANSLATION_DELTA_MAX_KEY 0.5f  // 在2ms内最大平移改变量(键鼠控制)  待测
-#define ORIENTATION_DELTA_MAX_KEY 0.01f // 在2ms内最大朝向角度改变量(键鼠控制) 待测
+#define TRANSLATION_DELTA_MAX_KEY 0.5f  // 在2ms内最大平移改变量(键鼠控制
+#define ORIENTATION_DELTA_MAX_KEY 0.25f // 在2ms内最大朝向角度改变量(键鼠控制
 #define PRESS_LONG_TIME 1000            // 长时间保持
 #define GRIPPER_LONG_PRESS_TICKS (GRIPPER_LONG_PRESS_MS / ARM_TASK_CTRL_TIME) // 夹爪长按判定周期数
 #define LASER_CTRL_TIME ARM_TASK_CTRL_TIME
