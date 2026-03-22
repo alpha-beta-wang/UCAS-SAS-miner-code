@@ -30,17 +30,20 @@ static bool custom_controller_has_arm_control(void)
 #endif
 
 /**
- * @brief 将自定义控制器的关节原始值（0~65535）线性映射到角度范围
+ * @brief 将自定义控制器的关节原始值（0~65535）线性映射到 -π~π 角度范围
  *
  * @param raw       控制器原始16位无符号值
- * @param min_angle 对应关节的最小角度限位（rad）
- * @param max_angle 对应关节的最大角度限位（rad）
  * @return 映射后的目标角度（rad）
  */
-static fp32 map_custom_controller_joint_raw(uint16_t raw, fp32 min_angle, fp32 max_angle)
+static fp32 map_custom_controller_joint_raw(uint16_t raw)
 {
-    const fp32 normalized = (fp32)raw / 65535.0f; // 归一化到 [0, 1]
-    return min_angle + (max_angle - min_angle) * normalized;
+    if (raw <= 32767U) {
+        // [0, 2^15-1] -> [0, PI]
+        return ((fp32)raw / 32767.0f) * PI;
+    }
+
+    // [2^15, 2^16-1] -> [-PI, 0]
+    return (((fp32)(raw - 32768U)) / 32767.0f) * PI - PI;
 }
 
 /**
@@ -178,28 +181,10 @@ static void apply_official_remote_arm_control(void)
  */
 static void apply_custom_controller_arm_control(void)
 {
-    // 各关节角度下限（[0]不使用）
-    static const fp32 joint_min_limit[7] = {0.0f,
-                                            MOTOR_1_MIN_LIMIT_ANGLE,
-                                            MOTOR_2_MIN_LIMIT_ANGLE,
-                                            MOTOR_3_MIN_LIMIT_ANGLE,
-                                            MOTOR_4_MIN_LIMIT_ANGLE,
-                                            MOTOR_5_MIN_LIMIT_ANGLE,
-                                            MOTOR_6_MIN_LIMIT_ANGLE};
-    // 各关节角度上限（[0]不使用）
-    static const fp32 joint_max_limit[7] = {0.0f,
-                                            MOTOR_1_MAX_LIMIT_ANGLE,
-                                            MOTOR_2_MAX_LIMIT_ANGLE,
-                                            MOTOR_3_MAX_LIMIT_ANGLE,
-                                            MOTOR_4_MAX_LIMIT_ANGLE,
-                                            MOTOR_5_MAX_LIMIT_ANGLE,
-                                            MOTOR_6_MAX_LIMIT_ANGLE};
 
     // 将原始值映射为目标角度并下发
     for (uint8_t i = 1; i <= 6; i++) {
-        const fp32 target = map_custom_controller_joint_raw(custom_controller_arm_cmd_p->joint_raw[i - 1],
-                                                            joint_min_limit[i],
-                                                            joint_max_limit[i]);
+        const fp32 target = map_custom_controller_joint_raw(custom_controller_arm_cmd_p->joint_raw[i - 1]);
         arm_controller().setJointTarget(i, target);
     }
 
