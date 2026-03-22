@@ -93,6 +93,8 @@ void get_control_angles(void)
     static int16_t yaw_channel = 0, pitch_channel = 0;
     static int16_t official_yaw_channel = 0, official_pitch_channel = 0;
     static bool hingeCtrlKey[2] = {0};
+    static fp32 yawTargetPos = 0.0f;
+    static fp32 pitchTargetPos = 0.0f;
 
     betweenTwoSTMMessage_deadband_limit(between_two_stm_message_p->rc_ch[RC_GIMBAL_YAW], yaw_channel, GIMBAL_RC_DEADLINE);
     betweenTwoSTMMessage_deadband_limit(
@@ -103,8 +105,6 @@ void get_control_angles(void)
         between_two_stm_message_p->official_rc_ch[RC_GIMBAL_PITCH], official_pitch_channel, GIMBAL_RC_DEADLINE);
     
     // 云台yaw/pitch控制
-    fp32 yawTargetPos = 0.0f;
-    fp32 pitchTargetPos = 0.0f;
     if (*robotMode != ROBOT_STATE_POWERLESS) {
         if (between_two_stm_message_p->official_has_control) {
             // 官方遥控器：在拥有控制权且拨杆 C/N 位置时，摇杆控制云台朝向；否则锁定当前位置
