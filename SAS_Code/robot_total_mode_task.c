@@ -123,7 +123,7 @@ static void update_official_remote_control_state(void)
     }
 
     // 长按扳机开/闭夹爪
-    if (fresh && officialRemoteHasControl && !(officialRemote_p->switch_position == OFFICIAL_REMOTE_SWITCH_S)) {
+    if (fresh && officialRemoteHasControl) {
         // 长按扳机开/闭夹爪
         if (currentTriggerButton) {
             if (triggerHoldTicks < OFFICIAL_REMOTE_GRIPPER_LONG_PRESS_TICKS) {

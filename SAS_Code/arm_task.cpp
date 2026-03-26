@@ -197,7 +197,7 @@ static void apply_custom_controller_arm_control(void)
     for (uint8_t i = 1; i <= 6; i++) {
         const fp32 target = map_custom_controller_joint_raw(custom_controller_arm_cmd_p->joint_raw[i - 1]);
         const fp32 filtered_target = joint_filters[i].update(target);
-        arm_controller().setJointTarget(i, filtered_target);
+        if(i != 3) arm_controller().setJointTarget(i, filtered_target);
     }
 
     // 夹爪控制
