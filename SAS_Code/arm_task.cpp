@@ -14,6 +14,13 @@ static const official_remote_control_t* officialRemote_p; // 官方遥控器数�
 
 #ifdef USE_ARM_CUSTOM_CONTROLLER
 static const custom_controller_arm_cmd_t* custom_controller_arm_cmd_p; // 自定义控制器指令指针
+static KalmanFilter joint_filters[7] = {KalmanFilter(0.06f, 0.1f),
+                                        KalmanFilter(0.06f, 0.1f),
+                                        KalmanFilter(0.06f, 0.1f),
+                                        KalmanFilter(0.06f, 0.1f),
+                                        KalmanFilter(0.06f, 0.1f),
+                                        KalmanFilter(0.06f, 0.1f),
+                                        KalmanFilter(0.06f, 0.1f)};  // 机械臂关节角目标值卡曼滤波
 
 /**
  * @brief 当前周期自定义控制器是否拥有机械臂控制权
@@ -189,7 +196,8 @@ static void apply_custom_controller_arm_control(void)
     // 将原始值映射为目标角度并下发
     for (uint8_t i = 1; i <= 6; i++) {
         const fp32 target = map_custom_controller_joint_raw(custom_controller_arm_cmd_p->joint_raw[i - 1]);
-        arm_controller().setJointTarget(i, target);
+        const fp32 filtered_target = joint_filters[i].update(target);
+        arm_controller().setJointTarget(i, filtered_target);
     }
 
     // 夹爪控制
@@ -505,6 +513,14 @@ void arm_task(void const* pvParameters)
 #endif
         arm_controller().reenableMotors(); // 周期性重使能（防掉使能）
         get_arm_control_sig();         // 解析输入，更新控制目标
+#ifdef USE_ARM_CUSTOM_CONTROLLER
+        // 自定义控制器无效时，清除机械臂关节电机卡曼滤波器状态
+        if (!custom_controller_has_arm_control()) {
+            for (uint8_t i = 1; i <= 6; i++) {
+                joint_filters[i].clear();
+            }
+        }
+#endif
         arm_controller().controlStep(); // 执行控制步：更新力矩+发送CAN
         osDelay(ARM_TASK_CTRL_TIME);   // 等待下一控制周期
     }

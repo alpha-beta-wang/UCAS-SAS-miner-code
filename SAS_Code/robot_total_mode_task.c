@@ -110,23 +110,6 @@ static void update_official_remote_control_state(void)
                     : OFFICIAL_REMOTE_ARM_MODE_DIRECTION;
         }
 
-        // 长按扳机开/闭夹爪
-        if (currentTriggerButton) {
-            if (triggerHoldTicks < OFFICIAL_REMOTE_GRIPPER_LONG_PRESS_TICKS) {
-                triggerHoldTicks++;
-            }
-            if ((triggerHoldTicks >= OFFICIAL_REMOTE_GRIPPER_LONG_PRESS_TICKS) &&
-                (!triggerLongPressHandled)) {
-                officialRemoteGripperClosed ^= 1; // 切换夹爪状态
-                triggerLongPressHandled = 1;
-            }
-        } else {
-            triggerHoldTicks = 0;
-            triggerLongPressHandled = 0;
-        }
-    } else {
-        triggerHoldTicks = 0;
-        triggerLongPressHandled = 0;
     }
 
     // 底盘模式切换：在拥有控制权且拨杆C时，按下右自定义键切换底盘模式
@@ -137,6 +120,24 @@ static void update_official_remote_control_state(void)
             (officialRemoteChassisMode == OFFICIAL_REMOTE_CHASSIS_MODE_TRANSLATE)
                 ? OFFICIAL_REMOTE_CHASSIS_MODE_ROTATE
                 : OFFICIAL_REMOTE_CHASSIS_MODE_TRANSLATE;
+    }
+
+    // 长按扳机开/闭夹爪
+    if (fresh && officialRemoteHasControl && !(officialRemote_p->switch_position == OFFICIAL_REMOTE_SWITCH_S)) {
+        // 长按扳机开/闭夹爪
+        if (currentTriggerButton) {
+            if (triggerHoldTicks < OFFICIAL_REMOTE_GRIPPER_LONG_PRESS_TICKS) {
+                triggerHoldTicks++;
+            }
+            if ((triggerHoldTicks >= OFFICIAL_REMOTE_GRIPPER_LONG_PRESS_TICKS) && (!triggerLongPressHandled)) {
+                officialRemoteGripperClosed ^= 1;  // 切换夹爪状态
+                triggerLongPressHandled = 1;
+            }
+        }
+        else {
+            triggerHoldTicks = 0;
+            triggerLongPressHandled = 0;
+        }
     }
 
     lastLeftCustomButton = currentLeftCustomButton;

@@ -7,6 +7,7 @@
 #include "motor_damiao.h"
 #include "motor_dji.h"
 #include "arm_math.h"
+#include "filter.h"
 #include <math.h>
 #include <stdio.h>
 #endif

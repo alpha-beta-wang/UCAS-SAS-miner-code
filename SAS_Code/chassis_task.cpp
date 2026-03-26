@@ -317,7 +317,7 @@ static void parseChassisControl(const betweenTwoSTM_t* msg, uint8_t robotMode,
                     if (vx_channel < 0) {
                         vx =  vx_channel * CHASSIS_SPEED_OFFICIAL_RC * speed_scale;
                         vy = -lateral_channel * CHASSIS_SPEED_OFFICIAL_RC * speed_scale;
-                        w = (-vx_channel + lateral_channel + w_channel) * CHASSIS_OMEGA_OFFICIAL_RC * speed_scale;
+                        w = (lateral_channel + w_channel) * CHASSIS_OMEGA_OFFICIAL_RC * speed_scale;
                     } else {
                         vx =  vx_channel * CHASSIS_SPEED_OFFICIAL_RC * speed_scale;
                         vy = -lateral_channel * CHASSIS_SPEED_OFFICIAL_RC * speed_scale;

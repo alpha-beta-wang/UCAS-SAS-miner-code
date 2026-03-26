@@ -13,8 +13,8 @@
 // 两者互斥，不可同时开启！
 // =====================================================================
 
-// #    define MINER_ARM          // ← 上 c 板
-#    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
+#    define MINER_ARM          // ← 上 c 板
+// #    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
 
 #    ifdef MINER_GIMBAL_CHASSIS
 #       define GIMBAL_ERR_AUTO_CLEAR  // 开启此宏进行云台 yaw pitch 电机错误自动清除 （日常调试不开启，仅赛场强制清除错误码保证不出错
@@ -111,7 +111,7 @@
 
 #    define CHASSIS_SPEED_RC -(CHASSIS_MAX_SPEED / RC_CH_MAX)
 #    define CHASSIS_OMEGA_RC -(CHASSIS_MAX_OMEGA / RC_CH_MAX)
-#    define CHASSIS_SPEED_OFFICIAL_RC 0.3 * CHASSIS_MAX_SPEED / RC_CH_MAX
+#    define CHASSIS_SPEED_OFFICIAL_RC 0.06 * CHASSIS_MAX_SPEED / RC_CH_MAX
 #    define CHASSIS_OMEGA_OFFICIAL_RC -(0.45 * CHASSIS_MAX_OMEGA / RC_CH_MAX)
 #    define CHASSIS_RC_DEADLINE 10  // 低于这个值的摇杆读数一律为 0
 
