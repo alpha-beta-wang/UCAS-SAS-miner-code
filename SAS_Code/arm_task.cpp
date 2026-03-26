@@ -166,7 +166,7 @@ static void apply_official_remote_arm_control(void)
 
     // N档按住左自定义键：右摇杆前后控制机械臂铰链升降；否则停止铰链
     if (arm_controller().isHingeInitialized() && officialRemote_p->custom_button_left_down) {
-        arm_controller().setHingeTargetVelocity(-right_BF_channel * HINGE_ARM_RC_SEN * speed_scale);
+        arm_controller().setHingeTargetVelocity(right_BF_channel * HINGE_ARM_RC_SEN * speed_scale);
     } else {
         arm_controller().stopHinge();
     }

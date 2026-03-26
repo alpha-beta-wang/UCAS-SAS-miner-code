@@ -141,7 +141,7 @@ void get_control_angles(void)
         if (between_two_stm_message_p->official_switch_position == OFFICIAL_REMOTE_SWITCH_C &&
             between_two_stm_message_p->official_custom_button_left_down) {
             const fp32 speed_scale = (fp32)between_two_stm_message_p->official_speed_scale / 100.0f;
-            hingeTargetVel = official_pitch_channel * HINGE_RC_SEN * speed_scale;
+            hingeTargetVel = -official_pitch_channel * HINGE_RC_SEN * speed_scale;
         } else {
             hingeTargetVel = 0.0f;
         }
