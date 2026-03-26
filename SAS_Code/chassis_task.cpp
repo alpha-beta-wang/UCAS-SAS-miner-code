@@ -299,16 +299,32 @@ static void parseChassisControl(const betweenTwoSTM_t* msg, uint8_t robotMode,
             if (msg->official_switch_position == OFFICIAL_REMOTE_SWITCH_C) {
                 int16_t vx_channel = 0;
                 int16_t lateral_channel = 0;
+                int16_t w_channel = 0;
                 const fp32 speed_scale = (fp32)msg->official_speed_scale / 100.0f;
 
                 betweenTwoSTMMessage_deadband_limit(msg->official_rc_ch[RC_CHASSIS_X], vx_channel, CHASSIS_RC_DEADLINE);
                 betweenTwoSTMMessage_deadband_limit(msg->official_rc_ch[RC_CHASSIS_Y_OR_W], lateral_channel, CHASSIS_RC_DEADLINE);
+                betweenTwoSTMMessage_deadband_limit(msg->official_rc_ch[HANDLE_RIGHT_LR], w_channel, CHASSIS_RC_DEADLINE);
 
-                vx =  vx_channel * CHASSIS_SPEED_OFFICIAL_RC * speed_scale;
-                if (msg->official_chassis_mode == OFFICIAL_REMOTE_CHASSIS_MODE_ROTATE) {
-                    w = lateral_channel * CHASSIS_OMEGA_OFFICIAL_RC * speed_scale;
+                // vx =  vx_channel * CHASSIS_SPEED_OFFICIAL_RC * speed_scale;
+                // if (msg->official_chassis_mode == OFFICIAL_REMOTE_CHASSIS_MODE_TRANSLATE) {
+                //     vy = -lateral_channel * CHASSIS_SPEED_OFFICIAL_RC * speed_scale;
+                //     w = lateral_channel * CHASSIS_OMEGA_OFFICIAL_RC * speed_scale;
+                // } else {
+                    
+                // }
+                if (msg->official_chassis_mode == OFFICIAL_REMOTE_CHASSIS_MODE_TRANSLATE) {
+                    if (vx_channel < 0) {
+                        vx =  vx_channel * CHASSIS_SPEED_OFFICIAL_RC * speed_scale;
+                        vy = -lateral_channel * CHASSIS_SPEED_OFFICIAL_RC * speed_scale;
+                        w = (-vx_channel + lateral_channel + w_channel) * CHASSIS_OMEGA_OFFICIAL_RC * speed_scale;
+                    } else {
+                        vx =  vx_channel * CHASSIS_SPEED_OFFICIAL_RC * speed_scale;
+                        vy = -lateral_channel * CHASSIS_SPEED_OFFICIAL_RC * speed_scale;
+                        w = (-0.5f * vx_channel + lateral_channel + w_channel) * CHASSIS_OMEGA_OFFICIAL_RC * speed_scale;
+                    }
                 } else {
-                    vy = -lateral_channel * CHASSIS_SPEED_OFFICIAL_RC * speed_scale;
+                    
                 }
             }
             return;

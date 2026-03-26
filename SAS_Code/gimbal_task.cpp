@@ -91,7 +91,7 @@ void limit_angles(fp32 &yawTargetPos, fp32 &pitchTargetPos)
 void get_control_angles(void)
 {
     static int16_t yaw_channel = 0, pitch_channel = 0;
-    static int16_t official_yaw_channel = 0, official_pitch_channel = 0;
+    static int16_t official_yaw_channel = 0, official_pitch_channel = 0, official_hinge_channel = 0;
     static bool hingeCtrlKey[2] = {0};
     static fp32 yawTargetPos = 0.0f;
     static fp32 pitchTargetPos = 0.0f;
@@ -100,20 +100,23 @@ void get_control_angles(void)
     betweenTwoSTMMessage_deadband_limit(
         between_two_stm_message_p->rc_ch[RC_GIMBAL_PITCH], pitch_channel, GIMBAL_RC_DEADLINE);
     betweenTwoSTMMessage_deadband_limit(
-        between_two_stm_message_p->official_rc_ch[RC_GIMBAL_YAW], official_yaw_channel, GIMBAL_RC_DEADLINE);
+        between_two_stm_message_p->official_rc_ch[HANDLE_LEFT_LR], official_yaw_channel, GIMBAL_RC_DEADLINE);
     betweenTwoSTMMessage_deadband_limit(
-        between_two_stm_message_p->official_rc_ch[RC_GIMBAL_PITCH], official_pitch_channel, GIMBAL_RC_DEADLINE);
+        between_two_stm_message_p->official_rc_ch[HANDLE_LEFT_BF], official_pitch_channel, GIMBAL_RC_DEADLINE);
+    betweenTwoSTMMessage_deadband_limit(
+        between_two_stm_message_p->official_rc_ch[HANDLE_RIGHT_BF], official_hinge_channel, GIMBAL_RC_DEADLINE);
     
     // 云台yaw/pitch控制
     if (*robotMode != ROBOT_STATE_POWERLESS) {
         if (between_two_stm_message_p->official_has_control) {
             // 官方遥控器：在拥有控制权且拨杆 C/N 位置时，摇杆控制云台朝向；否则锁定当前位置
-            if (between_two_stm_message_p->official_switch_position == OFFICIAL_REMOTE_SWITCH_C) {
+            if (between_two_stm_message_p->official_switch_position == OFFICIAL_REMOTE_SWITCH_C && 
+                between_two_stm_message_p->official_chassis_mode == OFFICIAL_REMOTE_CHASSIS_MODE_ROTATE) {
                 const fp32 speed_scale = (fp32)between_two_stm_message_p->official_speed_scale / 100.0f;
                 yawTargetPos = gimbal_yaw_motor.getPosition() + official_yaw_channel * YAW_RC_SEN * speed_scale;
-                if (!between_two_stm_message_p->official_custom_button_left_down) {
+                // if (!between_two_stm_message_p->official_custom_button_left_down) {
                     pitchTargetPos = gimbal_pitch_motor.getPosition() - official_pitch_channel * PITCH_RC_SEN * speed_scale;
-                }
+                // }
             }
         } else if (between_two_stm_message_p->whetherKeyChange) {
             // 键鼠控制
@@ -139,9 +142,9 @@ void get_control_angles(void)
     } else if (between_two_stm_message_p->official_has_control) {
         // C档按住左自定义键：右摇杆前后控制云台图传铰链升降；否则保持不控铰链
         if (between_two_stm_message_p->official_switch_position == OFFICIAL_REMOTE_SWITCH_C &&
-            between_two_stm_message_p->official_custom_button_left_down) {
+            between_two_stm_message_p->official_chassis_mode == OFFICIAL_REMOTE_CHASSIS_MODE_ROTATE) {
             const fp32 speed_scale = (fp32)between_two_stm_message_p->official_speed_scale / 100.0f;
-            hingeTargetVel = -official_pitch_channel * HINGE_RC_SEN * speed_scale;
+            hingeTargetVel = -official_hinge_channel * HINGE_RC_SEN * speed_scale;
         } else {
             hingeTargetVel = 0.0f;
         }
