@@ -25,7 +25,7 @@
 static int8_t robotAuxiliaryTarget = 0;             // 用于记录机器人的自瞄状态
 static const RC_ctrl_t* rc_p;                       // 遥控器位置指针，需要初始化
 static const remote_control_t* remoteControl_p; //图传链路控制
-static uint8_t robotState = ROBOT_STATE_COMMON;  // 机器人初始状态
+static uint8_t robotState = ROBOT_STATE_POWERLESS;  // 机器人初始状态
 static uint8_t keyBoardAndMouseHasChanged = 0;      // 记录是否有键盘鼠标操作，避免遥控器的指令把键盘鼠标的指令覆盖了
 static uint8_t officialRemoteHasControl = 0;    // 官方遥控器是否拥有控制权（基于信号活动度和超时机制判断
 static uint8_t officialRemoteArmMode = OFFICIAL_REMOTE_ARM_MODE_DIRECTION;  // 官方遥控器的机械臂模式（仅在拥有控制权且拨杆N时有效，默认为方向模式）
@@ -181,10 +181,12 @@ void robot_total_mode_task(void const *pvParameters)
         if (!keyBoardAndMouseHasChanged) {  // 键鼠状态清除
             if (switch_is_up(rc_p->rc.ch[RC_TOTAL_MODE])) {
                 // robotState = ROBOT_STATE_SPINNER;
+                robotState = ROBOT_STATE_COMMON;
             } else if (switch_is_mid(rc_p->rc.ch[RC_TOTAL_MODE])) {
                 robotState = ROBOT_STATE_COMMON;
             } else if (switch_is_down(rc_p->rc.ch[RC_TOTAL_MODE])) {
-                robotState = ROBOT_STATE_AUTO;
+                // robotState = ROBOT_STATE_AUTO;
+                robotState = ROBOT_STATE_COMMON;
             }
         }
         // 右键状态（用于自瞄标志
@@ -211,6 +213,8 @@ void robot_total_mode_task(void const *pvParameters)
         // 强制无力
         if (switch_is_down(rc_p->rc.ch[RC_POWERLESS])) {
             robotState = ROBOT_STATE_POWERLESS;
+        } else {
+            robotState = ROBOT_STATE_COMMON;
         }
         // if(rc_is_powerless()){
         //     robotState = ROBOT_STATE_AUTO;
