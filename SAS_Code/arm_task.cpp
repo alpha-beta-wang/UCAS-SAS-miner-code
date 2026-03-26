@@ -137,6 +137,13 @@ static void apply_official_remote_arm_control(void)
         return;
     }
 
+    // 夹爪控制：在拥有控制权且拨杆 C/N 位置时，按下右自定义键闭合夹爪；否则张开
+    if (official_remote_get_gripper_toggle_state()) {
+        gripper_close();
+    } else {
+        gripper_open();
+    }
+
     // 若档位切换开关不在 C/N 位置，则认为没有控制权，锁定关节并停止升降
     if (officialRemote_p->switch_position != OFFICIAL_REMOTE_SWITCH_N) {
         armMode = ARM_NULL;
@@ -162,13 +169,6 @@ static void apply_official_remote_arm_control(void)
         get_direction_control(-left_BF_channel * TRANSLATION_RC_SEN * speed_scale,
                               -left_LR_channel * TRANSLATION_RC_SEN * speed_scale,
                               -right_LR_channel * TRANSLATION_RC_SEN * speed_scale);
-    }
-
-    // 夹爪控制：在拥有控制权且拨杆 C 位置时，按下右自定义键闭合夹爪；否则张开
-    if (official_remote_get_gripper_toggle_state()) {
-        gripper_close();
-    } else {
-        gripper_open();
     }
 
     // N档按住左自定义键：右摇杆前后控制机械臂铰链升降；否则停止铰链
