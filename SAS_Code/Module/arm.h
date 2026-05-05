@@ -28,6 +28,7 @@ public:
     void enterPowerless();
 
     bool isHingeInitialized() const;
+    fp32 getJointPosition(uint8_t joint) const;
 
 private:
     struct MitIntegralState {

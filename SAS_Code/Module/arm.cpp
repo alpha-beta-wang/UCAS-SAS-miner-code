@@ -621,7 +621,6 @@ void ArmController::clearErr()
  *
  * 每 100 次调用执行一次，温度低于 80°C 时重新使能，
  * 防止因偶发错误（如欠压恢复）导致电机掉使能后无法自动恢复。
- * 夹爪电机（[7]）不在此处重使能。
  */
 void ArmController::reenableMotors()
 {
@@ -779,6 +778,14 @@ void ArmController::enterPowerless()
 bool ArmController::isHingeInitialized() const
 {
     return is_hinge_init_ != 0;
+}
+
+/** @brief 返回指定关节的当前角度（rad），关节编号 1~6，越界返回 0 */
+fp32 ArmController::getJointPosition(uint8_t joint) const
+{
+    if (joint < 1 || joint > 6)
+        return 0.0f;
+    return arm_motor[joint].getPosition();
 }
 
 /**

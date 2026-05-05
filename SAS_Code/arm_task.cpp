@@ -275,6 +275,116 @@ static void init_arm_ctrls(void)
     arm_controller().init(); // 初始化所有电机并启动升降回零
 }
 
+// ==================== 机械臂演示函数 ====================
+
+// 演示各阶段持续周期数（每周期 = ARM_TASK_CTRL_TIME ms = 2ms，总时长约 5.4s）
+#define ARM_DEMO_HINGE_UP_CYCLES 250        // 铰链上升  500ms
+#define ARM_DEMO_JOINTS_FORWARD_CYCLES 600  // 关节正向 1200ms
+#define ARM_DEMO_JOINTS_BACKWARD_CYCLES 600 // 关节反向 1200ms
+#define ARM_DEMO_GRIPPER_OPEN_CYCLES 500    // 夹爪张开 1000ms
+#define ARM_DEMO_GRIPPER_CLOSE_CYCLES 500   // 夹爪闭合 1000ms
+#define ARM_DEMO_HINGE_DOWN_CYCLES 250      // 铰链下降  500ms
+#define ARM_DEMO_HINGE_SPEED 5.0f           // 铰链演示速度 rad/s（最大10.0）
+
+// 演示时各关节目标偏移量 rad（正值=正方向运动）
+static const fp32 demo_joint_offsets[7] = {
+    0.0f,    // [0] 占位
+    0.12f,   // 关节1 (DM10010, 限位 -0.77~0.52)
+    0.12f,   // 关节2 (DM8009,  限位 -1.80~0.06)
+    0.15f,   // 关节3 (DM4310,  限位 -2.20~2.65)
+    0.12f,   // 关节4 (DM4310,  限位 -1.68~2.65)
+    0.15f,   // 关节5 (DM4310,  限位 -3.85~0.96)
+    0.12f    // 关节6 (DM4310,  限位 -0.36~3.43)
+};
+
+static arm_demo_state_t demo_state = ARM_DEMO_IDLE; // 演示状态机当前状态
+static uint32_t demo_step_ticks = 0;                // 当前阶段已执行周期数
+static fp32 demo_start_pos[7] = {0};                // 演示开始时各关节的实际位置
+
+/**
+ * @brief 机械臂演示状态机（每个控制周期调用一次）
+ *
+ * 硬编码轨迹：铰链上升 → 关节正向微动 → 关节反向微动（来回）→ 夹爪张开 → 夹爪闭合 → 铰链下降
+ * 由 RC 遥控器 SB 拨杆拨下（STORE 模式）触发，总时长约 5.4s。
+ * setJointTarget 自动对目标角度做限位保护，电机速度上限由 init 阶段设定。
+ */
+static void run_arm_demo(void)
+{
+    switch (demo_state) {
+    case ARM_DEMO_IDLE:
+        break;
+
+    case ARM_DEMO_HINGE_UP:
+        if (demo_step_ticks == 0) {
+            // 记录各关节起始位置，用于后续阶段计算偏移目标
+            for (uint8_t i = 1; i <= 6; i++)
+                demo_start_pos[i] = arm_controller().getJointPosition(i);
+        }
+        arm_controller().setHingeTargetVelocity(ARM_DEMO_HINGE_SPEED);
+        if (++demo_step_ticks >= ARM_DEMO_HINGE_UP_CYCLES) {
+            demo_step_ticks = 0;
+            demo_state = ARM_DEMO_JOINTS_FORWARD;
+        }
+        break;
+
+    case ARM_DEMO_JOINTS_FORWARD:
+        arm_controller().stopHinge();
+        if (demo_step_ticks == 0) {
+            for (uint8_t i = 1; i <= 6; i++)
+                arm_controller().setJointTarget(i, demo_start_pos[i] + demo_joint_offsets[i]);
+        }
+        if (++demo_step_ticks >= ARM_DEMO_JOINTS_FORWARD_CYCLES) {
+            demo_step_ticks = 0;
+            demo_state = ARM_DEMO_JOINTS_BACKWARD;
+        }
+        break;
+
+    case ARM_DEMO_JOINTS_BACKWARD:
+        if (demo_step_ticks == 0) {
+            // 反向运动：从起始位置向反方向偏移（来回摆动）
+            for (uint8_t i = 1; i <= 6; i++)
+                arm_controller().setJointTarget(i, demo_start_pos[i] - demo_joint_offsets[i]);
+        }
+        if (++demo_step_ticks >= ARM_DEMO_JOINTS_BACKWARD_CYCLES) {
+            demo_step_ticks = 0;
+            demo_state = ARM_DEMO_GRIPPER_OPEN;
+        }
+        break;
+
+    case ARM_DEMO_GRIPPER_OPEN:
+        if (demo_step_ticks == 0)
+            arm_controller().openGripper();
+        if (++demo_step_ticks >= ARM_DEMO_GRIPPER_OPEN_CYCLES) {
+            demo_step_ticks = 0;
+            demo_state = ARM_DEMO_GRIPPER_CLOSE;
+        }
+        break;
+
+    case ARM_DEMO_GRIPPER_CLOSE:
+        if (demo_step_ticks == 0)
+            arm_controller().closeGripper();
+        if (++demo_step_ticks >= ARM_DEMO_GRIPPER_CLOSE_CYCLES) {
+            demo_step_ticks = 0;
+            demo_state = ARM_DEMO_HINGE_DOWN;
+        }
+        break;
+
+    case ARM_DEMO_HINGE_DOWN:
+        arm_controller().setHingeTargetVelocity(-ARM_DEMO_HINGE_SPEED);
+        if (++demo_step_ticks >= ARM_DEMO_HINGE_DOWN_CYCLES) {
+            demo_step_ticks = 0;
+            demo_state = ARM_DEMO_DONE;
+        }
+        break;
+
+    case ARM_DEMO_DONE:
+        arm_controller().holdJointTargets();
+        arm_controller().stopHinge();
+        demo_state = ARM_DEMO_IDLE;
+        break;
+    }
+}
+
 /**
  * @brief 执行遥控器触发的存能量单元动作（预留，暂未实现）
  */
@@ -332,9 +442,16 @@ void get_arm_control_sig(void)
     static uint32_t gripper_open_ticks  = 0;
     static uint32_t gripper_close_ticks = 0;
 
-    // 无力状态：锁定所有目标，停止运动
+    // 无力状态：锁定所有目标，停止运动，复位演示状态
     if (*robotMode == ROBOT_STATE_POWERLESS) {
         arm_controller().enterPowerless();
+        demo_state = ARM_DEMO_IDLE;
+        return;
+    }
+
+    // 演示模式运行中：优先级高于官方遥控器和自定义控制器，阻塞所有其他控制源
+    if (demo_state != ARM_DEMO_IDLE) {
+        run_arm_demo();
         return;
     }
 
@@ -444,9 +561,13 @@ void get_arm_control_sig(void)
                 if (arm_controller().isHingeInitialized())
                     arm_controller().setHingeTargetVelocity(-right_BF_channel * HINGE_ARM_RC_SEN);
             } else if (switch_is_down(rc_p->rc.ch[RC_ARM_MODE])) {
-                // RC_ARM_MODE 拨下 → 存取矿石模式（预留）
-                if (armMode != STORE)
-                    get_storage();
+                // RC_ARM_MODE 拨下 → 演示模式
+                // 仅在铰链已完成回零初始化且演示空闲时触发
+                armMode = STORE;
+                if (demo_state == ARM_DEMO_IDLE && arm_controller().isHingeInitialized()) {
+                    demo_state = ARM_DEMO_HINGE_UP;
+                    demo_step_ticks = 0;
+                }
             }
         } else if (switch_is_up(rc_p->rc.ch[RC_CHASSIS_OR_ARM]) && switch_is_down(rc_p->rc.ch[RC_ARM_MODE]) &&
                    arm_controller().isHingeInitialized()) {

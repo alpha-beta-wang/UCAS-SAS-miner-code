@@ -171,6 +171,19 @@ typedef enum
     ARM_NULL,    ///< 机械臂空闲/无操作模式
 } arm_mode;
 
+/** @brief 机械臂演示状态机 */
+typedef enum
+{
+    ARM_DEMO_IDLE = 0,        ///< 空闲，等待触发
+    ARM_DEMO_HINGE_UP,        ///< 铰链上升
+    ARM_DEMO_JOINTS_FORWARD,  ///< 1~6号关节正向微动
+    ARM_DEMO_JOINTS_BACKWARD, ///< 1~6号关节反向微动（来回）
+    ARM_DEMO_GRIPPER_OPEN,    ///< 夹爪张开
+    ARM_DEMO_GRIPPER_CLOSE,   ///< 夹爪闭合
+    ARM_DEMO_HINGE_DOWN,      ///< 铰链下降
+    ARM_DEMO_DONE             ///< 演示完成，等待复位
+} arm_demo_state_t;
+
 typedef struct
 {
     float data[4][4];
