@@ -13,8 +13,8 @@
 // 两者互斥，不可同时开启！
 // =====================================================================
 
-#    define MINER_ARM          // ← 上 c 板
-// #    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
+// #    define MINER_ARM          // ← 上 c 板
+#    define MINER_GIMBAL_CHASSIS  // ← 下 c 板
 
 #    ifdef MINER_GIMBAL_CHASSIS
 #       define GIMBAL_ERR_AUTO_CLEAR  // 开启此宏进行云台 yaw pitch 电机错误自动清除 （日常调试不开启，仅赛场强制清除错误码保证不出错
@@ -100,7 +100,7 @@
 #    define CHASSIS_RX_ADD_RY 343.0f  // 横纵距离之和
 #    define WHEEL_PERIMETER ((154.0f * PI) / 60)
 
-#    define CHASSIS_MAX_SPEED 2000.0f        // 单位为mm/s
+#    define CHASSIS_MAX_SPEED 500.0f        // 单位为mm/s
 #    define CHASSIS_MAX_OMEGA 0.5f * PI      // 单位为rad/s
 #    define CHASSIS_MAX_NUC_SPEED 2000.0f    // 单位为mm/s
 #    define CHASSIS_MAX_NUC_OMEGA 0.5f * PI  // 单位为rad/s
