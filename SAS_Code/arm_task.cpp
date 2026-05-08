@@ -570,7 +570,7 @@ void get_arm_control_sig(void)
                 armMode = DIRECTION;
                 get_direction_control(left_BF_channel  * TRANSLATION_RC_SEN,
                                       left_LR_channel  * TRANSLATION_RC_SEN,
-                                      right_BF_channel * TRANSLATION_RC_SEN);
+                                      right_LR_channel * TRANSLATION_RC_SEN);
             } else if (switch_is_mid(rc_p->rc.ch[RC_ARM_MODE])) {
                 // RC_ARM_MODE 居中 → 姿态旋转模式
                 // 左摇杆LR → Yaw，左摇杆BF → Pitch，右摇杆LR → Roll
